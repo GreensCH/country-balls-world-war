@@ -457,7 +457,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     ok.addEventListener("click", () => { tutorial.style.display = "none"; eventOpen = false; try { localStorage.setItem("cbww.seen", "1"); } catch { /* ignore */ } });
     tutorial.appendChild(ok);
   }
-  if (!localStorage.getItem("cbww.seen")) {
+  if (!hideUi && !localStorage.getItem("cbww.seen")) {
     tutorial.style.display = "block";
     eventOpen = true;
   }
@@ -620,22 +620,20 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
         refresh();
       }
     }
-    if (tNow > nextEventAt && !eventOpen) { nextEventAt = tNow + 25000 + rnd() * 15000; openEvent(); }
+    if (!hideUi && tNow > nextEventAt && !eventOpen) { nextEventAt = tNow + 25000 + rnd() * 15000; openEvent(); }
     if (aiAcc >= AI.interval && !eventOpen) {
       aiAcc = 0;
       for (const p of map.provinces) {
         const me = owner[p.id];
         if (me !== 1 && me !== 3) continue;
-        let targets = map.adjacency[p.id].filter((q) => owner[q] !== me && troops[q] < troops[p.id] - 1);
-        const neutrals = targets.filter((q) => owner[q] === 0);
-        if (neutrals.length) targets = neutrals;
+        const targets = map.adjacency[p.id].filter((q) => owner[q] !== me && owner[q] !== 0);
         if (!targets.length) continue;
         const t = aiLevel === "hard"
           ? targets.reduce((a, b) => (troops[a] <= troops[b] ? a : b))
           : targets[Math.floor(rnd() * targets.length)];
         if (rnd() < AI.chance) {
           if (!battles.some((b) => b.from === p.id && b.to === t)) {
-            battles.push({ from: p.id, to: t, rate: 3.5 });
+            battles.push({ from: p.id, to: t, rate: 3.5, press: 2 });
             if (owner[t] === 2) {
               const [sx, sy] = renderer.screenOf(t);
               const [px, py] = renderer.project(sx, sy);
@@ -879,6 +877,10 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   (window as unknown as { __GAME__: unknown }).__GAME__ = {
     owner, troops, adjacency: map.adjacency, renderer, map,
     select: (i: number) => { selected = i; refresh(); },
+    battles,
+    ai: AI,
+    aiAcc: () => aiAcc,
+    eventOpen: () => eventOpen,
     attack,
     triggerEvent: openEvent,
     reset: () => { localStorage.removeItem(SAVE_KEY); location.reload(); },

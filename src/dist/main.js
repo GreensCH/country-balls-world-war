@@ -1670,7 +1670,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     });
     tutorial.appendChild(ok);
   }
-  if (!localStorage.getItem("cbww.seen")) {
+  if (!hideUi && !localStorage.getItem("cbww.seen")) {
     tutorial.style.display = "block";
     eventOpen = true;
   }
@@ -1859,7 +1859,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
         refresh();
       }
     }
-    if (tNow > nextEventAt && !eventOpen) {
+    if (!hideUi && tNow > nextEventAt && !eventOpen) {
       nextEventAt = tNow + 25e3 + rnd() * 15e3;
       openEvent();
     }
@@ -1868,14 +1868,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
       for (const p of map.provinces) {
         const me = owner[p.id];
         if (me !== 1 && me !== 3) continue;
-        let targets = map.adjacency[p.id].filter((q) => owner[q] !== me && troops[q] < troops[p.id] - 1);
-        const neutrals = targets.filter((q) => owner[q] === 0);
-        if (neutrals.length) targets = neutrals;
+        const targets = map.adjacency[p.id].filter((q) => owner[q] !== me && owner[q] !== 0);
         if (!targets.length) continue;
         const t = aiLevel === "hard" ? targets.reduce((a, b) => troops[a] <= troops[b] ? a : b) : targets[Math.floor(rnd() * targets.length)];
         if (rnd() < AI.chance) {
           if (!battles.some((b) => b.from === p.id && b.to === t)) {
-            battles.push({ from: p.id, to: t, rate: 3.5 });
+            battles.push({ from: p.id, to: t, rate: 3.5, press: 2 });
             if (owner[t] === 2) {
               const [sx, sy] = renderer.screenOf(t);
               const [px, py] = renderer.project(sx, sy);
@@ -2158,6 +2156,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
       selected = i;
       refresh();
     },
+    battles,
+    ai: AI,
+    aiAcc: () => aiAcc,
+    eventOpen: () => eventOpen,
     attack,
     triggerEvent: openEvent,
     reset: () => {
