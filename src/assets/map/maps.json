@@ -88,5 +88,18 @@
       0.49
     ],
     "enemyFlag": "mexico"
+  },
+  "afghanistan": {
+    "player": [
+      0.89,
+      0.78,
+      0.31
+    ],
+    "enemy": [
+      0.93,
+      0.74,
+      0.37
+    ],
+    "enemyFlag": "af_enemy"
   }
 }

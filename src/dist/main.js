@@ -1073,7 +1073,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const renderer = new MapRenderer2(gl2, map);
   const edges = new EdgeRenderer(gl2, map, renderer.screenCoords());
   const balls = new BallRenderer(gl2);
-  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"];
+  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea", "afghanistan"];
   for (const f of FLAGS) await balls.loadTexture(f, `${base}/map/flags/${f}.png`);
   const enemyFlag = palette.enemyFlag || "mongolia";
   if (!FLAGS.includes(enemyFlag)) await balls.loadTexture(enemyFlag, `${base}/map/flags/${enemyFlag}.png`);
