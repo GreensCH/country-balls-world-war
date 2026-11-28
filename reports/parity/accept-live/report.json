@@ -20,9 +20,9 @@
     "start": true,
     "shot": "reports/parity/accept-live/gameplay_1s.png",
     "metric": {
-      "diffPct": 29.87,
-      "mad": 12.4,
-      "psnr": 17.32
+      "diffPct": 6.18,
+      "mad": 1.07,
+      "psnr": 30.09
     },
     "errors": []
   },
