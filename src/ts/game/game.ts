@@ -601,7 +601,6 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
-    balls.drawFaces(ballsList);
     const threatened: number[] = [];
     for (const p of map.provinces) {
       if (owner[p.id] !== 2) continue;
@@ -611,6 +610,25 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (threatened.length > lastThreat && tNow - lastThreatSfx > 3000) { lastThreatSfx = tNow; sfx("warn"); }
     lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
+    ctx2d.save();
+    for (const b of ballsList) {
+      const r = b.size * 0.5;
+      const ex = r * 0.38, ey = -r * 0.12, er = r * 0.17, pr = r * 0.085;
+      for (const sx of [-1, 1]) {
+        ctx2d.beginPath();
+        ctx2d.ellipse(b.x + sx * ex, b.y + ey, er, er * 1.15, 0, 0, Math.PI * 2);
+        ctx2d.fillStyle = "#fff"; ctx2d.fill();
+        ctx2d.lineWidth = Math.max(1, r * 0.07); ctx2d.strokeStyle = "#1b1b1b"; ctx2d.stroke();
+        ctx2d.beginPath();
+        ctx2d.arc(b.x + sx * ex, b.y + ey + er * 0.15, pr, 0, Math.PI * 2);
+        ctx2d.fillStyle = "#1b1b1b"; ctx2d.fill();
+      }
+      ctx2d.beginPath();
+      ctx2d.arc(b.x, b.y + r * 0.18, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx2d.lineWidth = Math.max(1.2, r * 0.09); ctx2d.strokeStyle = "#1b1b1b"; ctx2d.stroke();
+    }
+    ctx2d.restore();
+
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
       if (id >= 0) {
