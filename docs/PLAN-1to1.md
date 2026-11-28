@@ -208,3 +208,14 @@ selection_china 0%  selection_russia 0%
 ```
 
 联系表可由上图直接看出：对局行差异稀疏、选国行全黑（0%）、菜单行差异集中在球的位置。
+
+### 11. 线上验收通过（2026-11-29）
+
+线上（https://blog.yourenlv.top/country-balls-world-war）完整验收结果与本地一致：
+
+```text
+menu 14.29%  gameplay 1s 6.18%  5s 5.66%  15s 5.98%  60s 6.39%
+selection_china 0%  selection_russia 0%
+```
+
+注意：选中态场景首次加载在线上约需 2–3 秒（2.1MB gz + 纹理），验收脚本对选国流程等待 3.2s。

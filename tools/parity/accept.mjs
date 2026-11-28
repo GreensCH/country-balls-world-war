@@ -75,8 +75,8 @@ async function shotPage(url, actions, wait) {
   return path;
 }
 for (const [country, y] of [["china", 482], ["russia", 516]]) {
-  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 900);
-  const ref = await shotPage(`/src/?scene=menu_${country}`, null, 400);
+  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 3200);
+  const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);
   const metric = compare(ref, flow);
   results.push({ name: `selection_${country}`, ref, shot: flow, metric, errors: [] });
   console.log(`selection_${country}`, JSON.stringify(metric));
