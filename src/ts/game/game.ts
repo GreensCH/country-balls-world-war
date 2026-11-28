@@ -598,11 +598,11 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     for (let i = battles.length - 1; i >= 0; i--) {
       const b = battles[i];
-      if (owner[b.from] !== 2 || owner[b.to] === 2) { battles.splice(i, 1); continue; }
+      if (owner[b.from] === 0 || owner[b.to] === owner[b.from]) { battles.splice(i, 1); continue; }
       const step = b.rate * dt;
       if (troops[b.to] > step) { troops[b.to] -= step; }
       else {
-        owner[b.to] = 2;
+        owner[b.to] = owner[b.from];
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
         battles.splice(i, 1);
@@ -628,18 +628,16 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
           ? targets.reduce((a, b) => (troops[a] <= troops[b] ? a : b))
           : targets[Math.floor(rnd() * targets.length)];
         if (rnd() < AI.chance) {
-          const send = troops[p.id] - 1;
-          const wasPlayer = owner[t] === 2;
-          if (send > troops[t]) {
-            owner[t] = me; troops[t] = send - troops[t]; troops[p.id] = 1;
-            if (wasPlayer) {
+          if (!battles.some((b) => b.from === p.id && b.to === t)) {
+            battles.push({ from: p.id, to: t, rate: 3.5 });
+            if (owner[t] === 2) {
               const [sx, sy] = renderer.screenOf(t);
               const [px, py] = renderer.project(sx, sy);
-              floats.push({ x: px, y: py - 16, text: "失守", color: "#b3261e", t0: performance.now() });
-              logEvent(`失守 #${t}`, "#b3261e");
+              floats.push({ x: px, y: py - 16, text: "遭到进攻", color: "#b3261e", t0: performance.now() });
+              logEvent(`#${t} 遭到进攻`, "#b3261e");
               sfx("attack");
             }
-          } else { troops[t] -= send; troops[p.id] = 1; }
+          }
           refresh();
         }
       }
