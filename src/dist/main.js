@@ -1957,6 +1957,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
       ballsList.push({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k - Math.sin(Math.PI * k) * 14, size: 20, tex: f.tex });
       if (k >= 1) flights.splice(i, 1);
     }
+    for (const b of battles) {
+      const anchor = ballAnchors.get(b.to);
+      const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(b.to);
+      const [px, py] = renderer.project(sx, sy);
+      const k = 1 - Math.min(1, troops[b.to] / 20);
+      ballsList.push({ x: px - 7 - 5 * k, y: py + 2, size: 15 + 7 * k, tex: country });
+    }
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
     if (BALL_SHADE) balls.drawShade(ballsList);
