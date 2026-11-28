@@ -72,6 +72,14 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let bgReplay: SceneReplay | null = null;
   let bgSkip: number[] = [];
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
+  let anchorsLoaded = false;
+  try {
+    const anchorData = await fetch(`${base}/map/${mapName}/anchors.json`).then((r) => r.ok ? r.json() : null);
+    if (anchorData) {
+      for (const [k, v] of Object.entries(anchorData)) ballAnchors.set(Number(k), v as { x: number; y: number; size: number });
+      anchorsLoaded = ballAnchors.size > 0;
+    }
+  } catch { /* no anchors for this map */ }
   try {
     const sceneAssets = await loadScene(`${base}/scene/gameplay`);
     bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
@@ -86,7 +94,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     // Ball anchors from the captured frame: exact original positions/sizes.
     const mul4 = (a: number[], b: number[]) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
     const xf4 = (m: number[], x: number, y: number, z: number) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };
-    for (const d of sceneAssets.scene.draws) {
+    if (!anchorsLoaded) for (const d of sceneAssets.scene.draws) {
       if (d.kind === "clear" || d.program !== 3474) continue;
       const flag = (d.textures || []).find((t) => t.target === 3553 && sceneAssets.textures[t.id]?.w === 256);
       if (!flag || d.count < 20 || d.count > 400) continue;
