@@ -1145,7 +1145,7 @@ var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
 var FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 var FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 async function startGame(gl2, canvas2, base, country = "china") {
-  const hideUi = new URLSearchParams(location.search).get("ui") === "0";
+  const hideUi = new URLSearchParams(location.search).get("ui") !== "1";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
   const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
   const mode = new URLSearchParams(location.search).get("mode") || "conquest";
@@ -2210,7 +2210,10 @@ if (params.get("game") === "1") {
             return;
           }
         }
-        if (x > 330 && x < 632 && y > 520 && y < 582) location.href = `?game=1&country=${selectedCountry}`;
+        if (x > 330 && x < 632 && y > 520 && y < 582) {
+          const ui = new URLSearchParams(location.search).get("ui");
+          location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`;
+        }
       });
     }
     window.__PROBE__ = (x, y, w, h) => {

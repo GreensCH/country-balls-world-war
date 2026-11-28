@@ -88,7 +88,7 @@ if (sceneName) {
       for (const [y0, y1, name] of rows) {
         if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; return; }
       }
-      if (x > 330 && x < 632 && y > 520 && y < 582) location.href = `?game=1&country=${selectedCountry}`;
+      if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }
     });
   }
   (window as unknown as { __PROBE__: (x: number, y: number, w: number, h: number) => unknown }).__PROBE__ = (x, y, w, h) => { replay.setUseStencil(false); return replay.probeRegion(x, y, w, h); };

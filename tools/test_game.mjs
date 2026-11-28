@@ -12,7 +12,7 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 
 // 1. menu -> country select -> start
-await page.goto("http://127.0.0.1:8788/src/?scene=menu", { waitUntil: "networkidle" });
+await page.goto("http://127.0.0.1:8788/src/?scene=menu&ui=1", { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 30000 });
 await page.mouse.click(470, 482);
 await page.mouse.click(480, 551);

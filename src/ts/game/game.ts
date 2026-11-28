@@ -49,7 +49,7 @@ const FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 const FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
-  const hideUi = new URLSearchParams(location.search).get("ui") === "0";
+  const hideUi = new URLSearchParams(location.search).get("ui") !== "1";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
   const aiLevel = (new URLSearchParams(location.search).get("ai") || "normal") as "easy" | "normal" | "hard";
   const mode = (new URLSearchParams(location.search).get("mode") || "conquest") as "conquest" | "timed";
