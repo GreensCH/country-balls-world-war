@@ -1955,6 +1955,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
       if (k >= 1) flights.splice(i, 1);
     }
     for (const b of battles) {
+      const base2 = map.provinces[b.to];
+      if (base2 && base2.color[0] > 0.99 && base2.color[1] > 0.99 && base2.color[2] > 0.99) continue;
       const anchor = ballAnchors.get(b.to);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(b.to);
       const [px, py] = renderer.project(sx, sy);
