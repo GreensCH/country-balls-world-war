@@ -4,10 +4,14 @@ import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { PNG } from "pngjs";
 
-const baseUrl = (process.argv[2] || "http://127.0.0.1:8788").replace(/\/$/, "");
-const outDir = process.argv[3] || "reports/parity/accept";
+const posArgs = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const paceIdx = posArgs.findIndex((a) => !a.startsWith("http") && !a.includes("/"));
+const baseUrl = (posArgs[0] || "http://127.0.0.1:8788").replace(/\/$/, "");
+const outDir = posArgs[1] || "reports/parity/accept";
 const pace = Number((process.argv.find((a) => a.startsWith("--pace=")) || "").split("=")[1] || 0);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const only = (process.argv.find((a) => a.startsWith("--only=")) || "").split("=")[1];
+const want = only ? new Set(only.split(",")) : null;
 mkdirSync(outDir, { recursive: true });
 
 const refDir = "reports/parity/ref";
@@ -45,6 +49,7 @@ function compare(refPath, ourPath) {
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-certificate-errors"] });
 const results = [];
 for (const st of states) {
+  if (want && !want.has(st.name)) continue;
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
   const errors = [];
   page.on("response", (r) => { if (r.status() === 429) errors.push("429"); });
@@ -86,6 +91,7 @@ async function shotPage(url, actions, wait) {
   return path;
 }
 for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
+  if (want && !want.has(`scroll_${name}`)) continue;
   const flow = await shotPage("/src/?scene=menu", async (page) => {
     await page.mouse.move(480, 470);
     for (let i = 0; i < notches; i++) await page.mouse.wheel(0, 120);
@@ -98,6 +104,7 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   console.log(`scroll_${name}`, JSON.stringify(metric));
 }
 for (const [country, y] of [["china", 482], ["russia", 516]]) {
+  if (want && !want.has(`selection_${country}`)) continue;
   const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 3200);
   const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);
   const metric = compare(ref, flow);
