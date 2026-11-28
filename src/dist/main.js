@@ -147,7 +147,14 @@ var MapRenderer = class {
 // src/ts/replay/loader.ts
 async function loadScene(base) {
   const [scene, bufferIndex, textureIndex, buffers] = await Promise.all([
-    fetch(`${base}/scene.json`).then((r) => r.json()),
+    (async () => {
+      const gz = await fetch(`${base}/scene.json.gz`);
+      if (gz.ok && typeof DecompressionStream !== "undefined") {
+        const stream = gz.body.pipeThrough(new DecompressionStream("gzip"));
+        return JSON.parse(await new Response(stream).text());
+      }
+      return fetch(`${base}/scene.json`).then((r) => r.json());
+    })(),
     fetch(`${base}/buffers.json`).then((r) => r.json()),
     fetch(`${base}/textures.json`).then((r) => r.json()),
     (async () => {
