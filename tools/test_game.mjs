@@ -45,10 +45,13 @@ const cardLabel = await page.getByRole("button", { name: /征兵/ }).textContent
 check("card applies + cooldown", t1 >= t0 + 3 && /Lv/.test(cardLabel), `${t0.toFixed(1)} -> ${t1.toFixed(1)} · ${cardLabel}`);
 
 // 5. drag attack
-await page.mouse.move(481, 325);
-await page.mouse.down();
-await page.mouse.move(500, 260, { steps: 6 });
-await page.mouse.up();
+for (let i = 0; i < 3; i++) {
+  await page.mouse.move(481, 325);
+  await page.mouse.down();
+  await page.mouse.move(500, 260, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+}
 let o68 = 0;
 for (let i = 0; i < 90; i++) {
   await page.waitForTimeout(200);
