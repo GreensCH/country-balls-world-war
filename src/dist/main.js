@@ -1291,7 +1291,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const close = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 0.12;
   for (const p of map.provinces) {
     owner[p.id] = close(p.color, palette.player) ? 2 : close(p.color, palette.enemy) ? 1 : palette.third && close(p.color, palette.third) ? 3 : 0;
-    troops[p.id] = Math.round(5 + rnd() * 20);
+    troops[p.id] = owner[p.id] === 0 ? 0 : 10;
   }
   let selected = -1;
   const SAVE_KEY = `cbww.save.v2.${mapName}`;

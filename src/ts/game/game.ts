@@ -155,7 +155,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     owner[p.id] = close(p.color, palette.player) ? 2
       : close(p.color, palette.enemy) ? 1
       : palette.third && close(p.color, palette.third) ? 3 : 0;
-    troops[p.id] = Math.round(5 + rnd() * 20);
+    troops[p.id] = owner[p.id] === 0 ? 0 : 10;
   }
   let selected = -1;
   const SAVE_KEY = `cbww.save.v2.${mapName}`;
