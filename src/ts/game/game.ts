@@ -620,7 +620,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       }
     }
     if (!hideUi && tNow > nextEventAt && !eventOpen) { nextEventAt = tNow + 25000 + rnd() * 15000; openEvent(); }
-    if (aiAcc >= AI.interval && !eventOpen) {
+    if (!hideUi && aiAcc >= AI.interval && !eventOpen) {
       aiAcc = 0;
       for (const p of map.provinces) {
         const me = owner[p.id];

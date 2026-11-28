@@ -1862,7 +1862,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       nextEventAt = tNow + 25e3 + rnd() * 15e3;
       openEvent();
     }
-    if (aiAcc >= AI.interval && !eventOpen) {
+    if (!hideUi && aiAcc >= AI.interval && !eventOpen) {
       aiAcc = 0;
       for (const p of map.provinces) {
         const me = owner[p.id];
