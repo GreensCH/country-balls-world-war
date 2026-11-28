@@ -422,7 +422,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     again.style.cssText = "display:block;width:100%;padding:9px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:14px system-ui";
     again.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
     endModal.appendChild(t); endModal.appendChild(info); endModal.appendChild(again);
-    endModal.style.display = "block";
+    endModal.style.display = hideUi ? "none" : "block";
     try {
       if (!sfxMuted) {
         const ac = audioCtx || new AudioContext();

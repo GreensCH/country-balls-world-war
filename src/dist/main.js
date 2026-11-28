@@ -1624,7 +1624,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     endModal.appendChild(t);
     endModal.appendChild(info);
     endModal.appendChild(again);
-    endModal.style.display = "block";
+    endModal.style.display = hideUi ? "none" : "block";
     try {
       if (!sfxMuted) {
         const ac = audioCtx || new AudioContext();
