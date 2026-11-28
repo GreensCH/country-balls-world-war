@@ -6,6 +6,8 @@ import { PNG } from "pngjs";
 
 const baseUrl = (process.argv[2] || "http://127.0.0.1:8788").replace(/\/$/, "");
 const outDir = process.argv[3] || "reports/parity/accept";
+const pace = Number((process.argv.find((a) => a.startsWith("--pace=")) || "").split("=")[1] || 0);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(outDir, { recursive: true });
 
 const refDir = "reports/parity/ref";
@@ -41,6 +43,7 @@ const results = [];
 for (const st of states) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
   const errors = [];
+  page.on("response", (r) => { if (r.status() === 429) errors.push("429"); });
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${baseUrl}${st.url}`, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
@@ -56,10 +59,12 @@ for (const st of states) {
   results.push({ ...st, shot, metric, errors });
   console.log(st.name, metric ? JSON.stringify(metric) : "no-ref", errors.length ? `errors=${errors.length}` : "");
   await page.close();
+  if (pace) await sleep(pace);
 }
 // selection flow: menu -> click country should render the captured selection scene
 async function shotPage(url, actions, wait) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
+  page.on("response", (r) => { if (r.status() === 429) console.log("WARN 429", r.url().slice(-60)); });
   await page.goto(`${baseUrl}${url}`, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
   if (actions) await actions(page);

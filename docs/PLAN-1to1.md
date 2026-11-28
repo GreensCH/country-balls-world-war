@@ -155,3 +155,15 @@ node tools/research/capture_frame.mjs 420 /tmp/cs --play --play-pump=300 \
 | 战斗过程视觉 | 原版只有球压上，未见粒子/箭头 | 近似（进攻方球） |
 | 占领翻转时序 | 原版 90s 内未观测到翻转，规则为行为反推（多次进攻+僵持） | 近似 |
 | 音频 | 未提取 | 未做 |
+
+### 8. 线上验收注意
+
+GitHub Pages 对同一来源的密集请求会返回 **429**（一次完整 accept 会加载 7 个页面并拉取数 MB 资源）。
+线上验收请降低频率：
+
+```bash
+npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/parity/accept-live --pace=8000
+```
+
+`--pace` 会在状态之间插入等待；脚本也会把 429 记进 `report.json` 的 errors。
+遇到 429 时等待一段时间再复跑，不要连续重试。
