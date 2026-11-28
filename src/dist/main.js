@@ -1175,7 +1175,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
   };
   refresh();
-  const NUM_H = 13;
+  const NUM_H = 11;
   const digitSprites = /* @__PURE__ */ new Map();
   for (const d of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
     const img = new Image();
@@ -1761,7 +1761,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
-      const ny = py + size * 0.95;
+      const ny = py + size * 0.95 + 6;
       let nx = px;
       const widths = [];
       for (const ch of label) {

@@ -143,7 +143,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   };
   refresh();
 
-  const NUM_H = 13;
+  const NUM_H = 11;
   const digitSprites = new Map<string, HTMLCanvasElement>();
   for (const d of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
     const img = new Image();
@@ -636,7 +636,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
-      const ny = py + size * 0.95;
+      const ny = py + size * 0.95 + 6;
       let nx = px;
       const widths: number[] = [];
       for (const ch of label) { const sp = digitSprites.get(ch); widths.push(sp ? sp.width : 7); }
