@@ -1630,6 +1630,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
     balls.drawFaces(ballsList);
+    const threatened = [];
+    for (const p of map.provinces) {
+      if (owner[p.id] !== 2) continue;
+      const danger = map.adjacency[p.id].some((q) => owner[q] !== 2 && owner[q] !== 0 && troops[q] > troops[p.id] * 1.2);
+      if (danger) threatened.push(p.id);
+    }
     ctx2d.clearRect(0, 0, 960, 600);
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
@@ -1659,6 +1665,18 @@ async function startGame(gl2, canvas2, base, country = "china") {
       ctx2d.strokeText(label, px, py + 4);
       ctx2d.fillStyle = "#222";
       ctx2d.fillText(label, px, py + 4);
+    }
+    ctx2d.font = "bold 13px system-ui, sans-serif";
+    for (const id of threatened) {
+      const [tsx, tsy] = renderer.screenOf(id);
+      const [tpx, tpy] = renderer.project(tsx, tsy);
+      const pulse = 0.6 + 0.4 * Math.sin(tNow / 180);
+      ctx2d.fillStyle = `rgba(211,47,47,${pulse.toFixed(2)})`;
+      ctx2d.beginPath();
+      ctx2d.arc(tpx, tpy - 22, 7, 0, Math.PI * 2);
+      ctx2d.fill();
+      ctx2d.fillStyle = "#fff";
+      ctx2d.fillText("!", tpx - 2, tpy - 17);
     }
     if (drag && drag.moved) {
       const [sx, sy] = renderer.screenOf(drag.from);
@@ -1722,7 +1740,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const timeLeft = mode === "timed" ? Math.max(0, timeLimit - (tNow - startedAt) / 1e3) : 0;
     const timeStr = mode === "timed" ? ` \xB7 \u23F1 ${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, "0")}` : "";
     const selInfo = selected >= 0 ? ` \xB7 \u9009\u4E2D #${selected} ${Math.round(troops[selected])}\u5175/${map.adjacency[selected].length}\u90BB` : "";
-    hud2.textContent = `play \xB7 ${country} \xB7 AI ${aiLevel}${timeStr}${comboStr} \xB7 player ${red} \xB7 enemy ${blue}${third ? ` \xB7 third ${third}` : ""}${bonusLeft > 0 ? ` \xB7 \u653B\u51FB+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} \xB7 \u62D6\u62FD\u51FA\u5175 \xB7 \u53F3\u952E\u62D6\u52A8 \xB7 \u6EDA\u8F6E\u7F29\u653E`;
+    hud2.textContent = `play \xB7 ${country} \xB7 AI ${aiLevel}${timeStr}${comboStr} \xB7 player ${red}${threatened.length ? ` \u26A0${threatened.length}` : ""} \xB7 enemy ${blue}${third ? ` \xB7 third ${third}` : ""}${bonusLeft > 0 ? ` \xB7 \u653B\u51FB+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} \xB7 \u62D6\u62FD\u51FA\u5175 \xB7 \u53F3\u952E\u62D6\u52A8 \xB7 \u6EDA\u8F6E\u7F29\u653E`;
     if (!gameOver && (red === 0 || blue === 0 && third === 0)) showEnd(red > 0);
     if (mode === "timed" && !gameOver) {
       const left = timeLimit - (performance.now() - startedAt) / 1e3;
