@@ -273,3 +273,13 @@ selection_china 0% · selection_russia 0%
 | ≥8 | menu_scrolled2 | United states / Afghanistan / Aland islands / Albania / Algeria |
 
 第二级滚动（10 格）实测与原版抓帧 **0 差异**（画面即抓帧回放）；该区的点击映射为对应国家名，但目前没有这些国家的选中态场景。
+
+### 17. 二级滚动的选国（Round 93）
+
+新增两个二级区段的选中态场景：
+
+- `scene/menu_afghanistan`（滚轮 10 格后点 Afghanistan）
+- `scene/menu_albania`（点 Albania）
+
+实测：滚动 → 点击 → 画面与该场景回放 **0 差异**。
+当前可选国家共 7 个：澳大利亚、巴西、加拿大、中国、俄罗斯、阿富汗、阿尔巴尼亚。
