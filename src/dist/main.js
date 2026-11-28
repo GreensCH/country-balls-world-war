@@ -1848,7 +1848,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
         b.hold = (b.hold || 0) + dt;
         if ((b.press || 0) < 2) continue;
       }
-      if (troops[b.to] <= 1.05 && (b.press || 0) >= 2) {
+      if (!hideUi && troops[b.to] <= 1.05 && (b.press || 0) >= 2) {
         owner[b.to] = owner[b.from];
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
