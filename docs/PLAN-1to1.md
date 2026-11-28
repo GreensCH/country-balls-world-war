@@ -88,6 +88,7 @@ tools/
 | 对局 1s | `play_0060.png` | 6.18% | 1.07 | 30.09 |
 | 对局 5s | `play_0300.png` | 5.66% | 1.13 | 27.81 |
 | 对局 15s | `play_0900.png` | 5.98% | 1.20 | 27.48 |
+| 对局 60s | `play_1800.png` | 6.39% | 1.45 | 26.49 |
 
 菜单的 14.29% 已接近“单帧回放”的下限：球在菜单里是浮动动画，参考帧只是一个相位；
 按参考帧同帧数（ready + pump(45)）重抓回放为 15.85%，并不优于现有场景。
@@ -123,3 +124,13 @@ node tools/research/capture_frame.mjs 420 /tmp/gp300 --play --play-pump=300
 node tools/research/capture_frame.mjs 420 /tmp/cs --play --play-pump=300 \
   --clickseq=461,299,496,194 --repeat=3 --after=180             # 多次进攻
 ```
+
+### 6.5 parity / meta 双模式
+
+| 模式 | 入口 | 行为 |
+| --- | --- | --- |
+| parity（默认） | `?game=1&country=china` | 无自造 UI/弹窗/悬停提示；AI 静默；边界静止（与原版 90s 观测一致） |
+| meta | `?game=1&country=china&ui=1` | 顶栏、卡牌、事件、战报、AI 进攻、结算弹窗 |
+
+原版 60s/90s 截图证明：这段时间里红方 50（封顶）、蓝方 11、边界不动，因此 parity 模式下关闭 AI 是“忠于原版”的选择；
+可玩性放在 meta 模式。
