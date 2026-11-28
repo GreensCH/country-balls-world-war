@@ -1,0 +1,61 @@
+// Acceptance run: capture our build at the reference states and diff against refs.
+// usage: node tools/parity/accept.mjs [baseUrl] [outDir]
+import { chromium } from "playwright-core";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { PNG } from "pngjs";
+
+const baseUrl = (process.argv[2] || "http://127.0.0.1:8788").replace(/\/$/, "");
+const outDir = process.argv[3] || "reports/parity/accept";
+mkdirSync(outDir, { recursive: true });
+
+const refDir = "reports/parity/ref";
+const states = [
+  { name: "menu", url: "/src/?scene=menu", ref: `${refDir}/menu.png`, wait: 800 },
+  { name: "gameplay_1s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0060.png`, wait: 1000, start: true },
+  { name: "gameplay_5s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0300.png`, wait: 5000, start: true },
+  { name: "gameplay_15s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0900.png`, wait: 15000, start: true },
+  { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_1800.png`, wait: 60000, start: true },
+];
+
+function compare(refPath, ourPath) {
+  const A = PNG.sync.read(readFileSync(refPath));
+  const B = PNG.sync.read(readFileSync(ourPath));
+  let diff = 0, sum = 0, se = 0;
+  for (let i = 0; i < A.data.length; i += 4) {
+    let d = 0;
+    for (let c = 0; c < 3; c++) { const x = A.data[i + c] - B.data[i + c]; d += Math.abs(x); se += x * x; }
+    if (d > 0) diff++;
+    sum += d;
+  }
+  const px = (A.width * A.height) | 0;
+  const mse = se / (px * 3);
+  return {
+    diffPct: +(diff / px * 100).toFixed(2),
+    mad: +(sum / (px * 3)).toFixed(2),
+    psnr: mse === 0 ? 99 : +(10 * Math.log10((255 * 255) / mse)).toFixed(2),
+  };
+}
+
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const results = [];
+for (const st of states) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${baseUrl}${st.url}`, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
+  if (st.start) {
+    const tut = await page.getByRole("button", { name: "开始" }).count();
+    if (tut) await page.getByRole("button", { name: "开始" }).click();
+  }
+  await page.waitForTimeout(st.wait);
+  const shot = `${outDir}/${st.name}.png`;
+  await page.locator("#game").screenshot({ path: shot });
+  const metric = existsSync(st.ref) ? compare(st.ref, shot) : null;
+  results.push({ ...st, shot, metric, errors });
+  console.log(st.name, metric ? JSON.stringify(metric) : "no-ref", errors.length ? `errors=${errors.length}` : "");
+  await page.close();
+}
+await browser.close();
+writeFileSync(`${outDir}/report.json`, JSON.stringify(results, null, 2));
+console.log("report", `${outDir}/report.json`);
