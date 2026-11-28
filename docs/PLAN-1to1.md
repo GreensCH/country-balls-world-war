@@ -295,3 +295,14 @@ united_states → usa        afghanistan → gp-af（场景）
 ```
 
 实测 `?game=1&country=united_states` 加载 **usa 地图（134 省）**，显示美国/墨西哥势力与 15/17 兵力。
+
+### 19. 三级滚动（Round 95）
+
+| 滚轮格数 | 场景 | 行示例 |
+| --- | --- | --- |
+| 0 | menu | Australia…Russia |
+| ≥2 | menu_scrolled | Brazil…United states |
+| ≥8 | menu_scrolled2 | United states / Afghanistan / Aland islands / Albania / Algeria |
+| ≥20 | **menu_scrolled3** | Angola / Anguilla / Antigua and barbuda / Argentina / Armenia |
+
+第三级实测与抓帧回放 **0 差异**；该区国家暂无选中态场景。
