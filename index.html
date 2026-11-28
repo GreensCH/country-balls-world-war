@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Country Balls: World War</title>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  window.__errs = [];
+  window.addEventListener('error', (e) => {
+    window.__errs.push(String(e.message));
+    var d = document.createElement('pre');
+    d.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:9999;margin:0;padding:8px;background:#b00020;color:#fff;font:12px monospace;white-space:pre-wrap';
+    d.textContent = 'JS ERROR: ' + e.message + '\n' + (e.filename || '') + ':' + (e.lineno || '');
+    document.body.appendChild(d);
+  });
+</script>
+
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="game" width="960" height="600"></canvas>
+
+    <!-- ===== in-game HUD ===== -->
+    <header id="hud" class="hud is-hidden">
+      <div class="hud-left">
+        <div id="playerBadge" class="badge"><canvas width="72" height="72"></canvas></div>
+        <div class="hud-stats">
+          <div class="stat"><span class="stat-ico coin"></span><b id="goldVal">0</b></div>
+          <div class="stat"><span class="stat-ico land"></span><b id="landVal">1</b><small>/22</small></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div id="ticker" class="ticker"></div>
+      </div>
+    </header>
+
+    <!-- ===== upgrade dock ===== -->
+    <footer id="dock" class="dock is-hidden">
+      <button class="up" data-up="econ">
+        <span class="up-ico">💰</span>
+        <span class="up-body"><b>经济</b><i id="econLv">Lv.0</i></span>
+        <span class="up-cost" id="econCost">60</span>
+      </button>
+      <button class="up" data-up="army">
+        <span class="up-ico">🛡️</span>
+        <span class="up-body"><b>兵营</b><i id="armyLv">Lv.0</i></span>
+        <span class="up-cost" id="armyCost">80</span>
+      </button>
+      <button class="up" data-up="atk">
+        <span class="up-ico">⚔️</span>
+        <span class="up-body"><b>攻势</b><i id="atkLv">Lv.0</i></span>
+        <span class="up-cost" id="atkCost">100</span>
+      </button>
+      <div class="dock-hint">拖动己方领土到相邻国家发起进攻</div>
+    </footer>
+
+    <div id="rotate">
+      <div class="rot-ico">⟳</div>
+      <p>横屏体验更佳</p>
+    </div>
+
+    <!-- ===== title ===== -->
+    <section id="menu" class="screen">
+      <div class="logo">
+        <canvas class="logo-ball" id="logoL" width="160" height="160"></canvas>
+        <div class="logo-text">
+          <h1>COUNTRY BALLS</h1>
+          <h2>WORLD WAR</h2>
+        </div>
+        <canvas class="logo-ball" id="logoR" width="160" height="160"></canvas>
+      </div>
+      <p class="tagline">选一面旗，称霸整张地图</p>
+      <div class="pick">
+        <div class="pick-label">选择你的国家</div>
+        <div id="pickGrid" class="pick-grid"></div>
+      </div>
+      <div class="menu-foot">
+        <span>同款玩法 · 原创美术复刻</span>
+        <span class="dot">·</span>
+        <span>点击国旗立刻开战</span>
+      </div>
+    </section>
+
+    <!-- ===== game over ===== -->
+    <section id="over" class="screen is-hidden">
+      <div class="over-card">
+        <div id="overBall" class="over-ball"></div>
+        <h2 id="overTitle">胜利</h2>
+        <p id="overSub">你统一了世界</p>
+        <div class="over-stats">
+          <div><b id="ovLand">0</b><span>占领</span></div>
+          <div><b id="ovTime">0:00</b><span>用时</span></div>
+          <div><b id="ovPeak">0</b><span>巅峰兵力</span></div>
+        </div>
+        <button id="againBtn" class="btn-primary">再来一局</button>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
