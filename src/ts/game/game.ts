@@ -465,6 +465,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     while (acc >= 1) {
       acc -= 1;
       save();
+      if (eventOpen || gameOver) continue;
       const playerRate = (tNow < growthUntil ? 1.0 : 0.5);
       for (const p of map.provinces) {
         if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + playerRate);
