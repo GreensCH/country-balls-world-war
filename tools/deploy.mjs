@@ -65,9 +65,10 @@ const node = (script, scriptArgs = [], opts = { capture: true }) => sh(process.e
 const git = (gitArgs) => sh("git", ["-c", "user.name=chang", "-c", "user.email=greenschan@foxmail.com", ...gitArgs], { capture: true }).trim();
 
 function parseJson(output) {
-  const i = output.search(/\n\{/);
+  // 子脚本可能先打一行日志（"[pages-check] serving …"），也可能直接就是 JSON
+  const i = output.indexOf("{");
   if (i < 0) throw new Error(`没有从输出里找到 JSON：\n${output.slice(-800)}`);
-  return JSON.parse(output.slice(i + 1));
+  return JSON.parse(output.slice(i));
 }
 
 function httpGet(url) {
