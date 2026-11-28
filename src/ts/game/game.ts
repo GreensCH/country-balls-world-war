@@ -23,7 +23,7 @@ function mulberry(seed: number) {
 let audioCtx: AudioContext | null = null;
 let sfxMuted = false;
 try { sfxMuted = localStorage.getItem("cbww.mute") === "1"; } catch { /* ignore */ }
-function sfx(kind: "click" | "attack" | "capture") {
+function sfx(kind: "click" | "attack" | "capture" | "warn") {
   if (sfxMuted) return;
   try {
     audioCtx = audioCtx || new AudioContext();
@@ -33,6 +33,7 @@ function sfx(kind: "click" | "attack" | "capture") {
     o.connect(g); g.connect(audioCtx.destination);
     if (kind === "click") { o.frequency.value = 520; g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.start(t); o.stop(t + 0.09); }
     if (kind === "attack") { o.type = "square"; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.12); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.start(t); o.stop(t + 0.16); }
+    if (kind === "warn") { o.type = "sine"; o.frequency.setValueAtTime(220, t); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.start(t); o.stop(t + 0.22); }
     if (kind === "capture") { o.type = "triangle"; o.frequency.setValueAtTime(440, t); o.frequency.setValueAtTime(660, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.start(t); o.stop(t + 0.32); }
   } catch { /* audio unavailable */ }
 }
@@ -103,6 +104,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let gameOver = false;
   let growthUntil = 0;
   let streak = 0;
+  let lastThreat = 0;
+  let lastThreatSfx = 0;
   let streakUntil = 0;
   let nextAttackUntil = 0;
   const flights: { from: number; to: number; t0: number; tex: string }[] = [];
@@ -196,6 +199,13 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   resetBtn.style.cssText = "font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer";
   resetBtn.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
   topbar.appendChild(resetBtn);
+
+  const helpBtn = document.createElement("button");
+  helpBtn.textContent = "?";
+  helpBtn.title = "玩法说明";
+  helpBtn.style.cssText = "font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer";
+  helpBtn.addEventListener("click", () => { tutorial.style.display = "block"; eventOpen = true; });
+  topbar.appendChild(helpBtn);
 
   const cardBar = document.createElement("div");
   cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
@@ -296,20 +306,21 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   const tutorial = document.createElement("div");
   tutorial.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:13px/1.7 system-ui,sans-serif;display:none;z-index:12";
   canvas.parentElement?.appendChild(tutorial);
-  if (!localStorage.getItem("cbww.seen")) {
-    tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">玩法</div>
+  tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">玩法</div>
       按住自己的红色省份，拖到相邻省份松开即可出兵；也可以先点自己的省，再点目标省。<br/>
       兵力每秒增长，右键拖动地图，滚轮缩放。<br/>
       右下角三张卡：征兵、突袭、增长，有冷却。<br/>
       消灭全部蓝色省份即胜利。`;
+  {
     const ok = document.createElement("button");
     ok.textContent = "开始";
     ok.style.cssText = "display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
     ok.addEventListener("click", () => { tutorial.style.display = "none"; eventOpen = false; try { localStorage.setItem("cbww.seen", "1"); } catch { /* ignore */ } });
     tutorial.appendChild(ok);
+  }
+  if (!localStorage.getItem("cbww.seen")) {
     tutorial.style.display = "block";
     eventOpen = true;
-    setTimeout(() => { if (!localStorage.getItem("cbww.seen")) tutorial.style.display = "block"; }, 0);
   }
 
   const openEvent = () => {
@@ -546,6 +557,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const danger = map.adjacency[p.id].some((q) => owner[q] !== 2 && owner[q] !== 0 && troops[q] > troops[p.id] * 1.2);
       if (danger) threatened.push(p.id);
     }
+    if (threatened.length > lastThreat && tNow - lastThreatSfx > 3000) { lastThreatSfx = tNow; sfx("warn"); }
+    lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);

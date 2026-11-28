@@ -1034,6 +1034,14 @@ function sfx(kind) {
       o.start(t);
       o.stop(t + 0.16);
     }
+    if (kind === "warn") {
+      o.type = "sine";
+      o.frequency.setValueAtTime(220, t);
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.2);
+      o.start(t);
+      o.stop(t + 0.22);
+    }
     if (kind === "capture") {
       o.type = "triangle";
       o.frequency.setValueAtTime(440, t);
@@ -1115,6 +1123,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   let gameOver = false;
   let growthUntil = 0;
   let streak = 0;
+  let lastThreat = 0;
+  let lastThreatSfx = 0;
   let streakUntil = 0;
   let nextAttackUntil = 0;
   const flights = [];
@@ -1233,6 +1243,15 @@ async function startGame(gl2, canvas2, base, country = "china") {
     location.search = `?game=1&country=${country}&new=1`;
   });
   topbar.appendChild(resetBtn);
+  const helpBtn = document.createElement("button");
+  helpBtn.textContent = "?";
+  helpBtn.title = "\u73A9\u6CD5\u8BF4\u660E";
+  helpBtn.style.cssText = "font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer";
+  helpBtn.addEventListener("click", () => {
+    tutorial.style.display = "block";
+    eventOpen = true;
+  });
+  topbar.appendChild(helpBtn);
   const cardBar = document.createElement("div");
   cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
   canvas2.parentElement?.appendChild(cardBar);
@@ -1348,12 +1367,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const tutorial = document.createElement("div");
   tutorial.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:13px/1.7 system-ui,sans-serif;display:none;z-index:12";
   canvas2.parentElement?.appendChild(tutorial);
-  if (!localStorage.getItem("cbww.seen")) {
-    tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">\u73A9\u6CD5</div>
+  tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">\u73A9\u6CD5</div>
       \u6309\u4F4F\u81EA\u5DF1\u7684\u7EA2\u8272\u7701\u4EFD\uFF0C\u62D6\u5230\u76F8\u90BB\u7701\u4EFD\u677E\u5F00\u5373\u53EF\u51FA\u5175\uFF1B\u4E5F\u53EF\u4EE5\u5148\u70B9\u81EA\u5DF1\u7684\u7701\uFF0C\u518D\u70B9\u76EE\u6807\u7701\u3002<br/>
       \u5175\u529B\u6BCF\u79D2\u589E\u957F\uFF0C\u53F3\u952E\u62D6\u52A8\u5730\u56FE\uFF0C\u6EDA\u8F6E\u7F29\u653E\u3002<br/>
       \u53F3\u4E0B\u89D2\u4E09\u5F20\u5361\uFF1A\u5F81\u5175\u3001\u7A81\u88AD\u3001\u589E\u957F\uFF0C\u6709\u51B7\u5374\u3002<br/>
       \u6D88\u706D\u5168\u90E8\u84DD\u8272\u7701\u4EFD\u5373\u80DC\u5229\u3002`;
+  {
     const ok = document.createElement("button");
     ok.textContent = "\u5F00\u59CB";
     ok.style.cssText = "display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
@@ -1366,11 +1385,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
       }
     });
     tutorial.appendChild(ok);
+  }
+  if (!localStorage.getItem("cbww.seen")) {
     tutorial.style.display = "block";
     eventOpen = true;
-    setTimeout(() => {
-      if (!localStorage.getItem("cbww.seen")) tutorial.style.display = "block";
-    }, 0);
   }
   const openEvent = () => {
     if (eventOpen) return;
@@ -1636,6 +1654,11 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const danger = map.adjacency[p.id].some((q) => owner[q] !== 2 && owner[q] !== 0 && troops[q] > troops[p.id] * 1.2);
       if (danger) threatened.push(p.id);
     }
+    if (threatened.length > lastThreat && tNow - lastThreatSfx > 3e3) {
+      lastThreatSfx = tNow;
+      sfx("warn");
+    }
+    lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
