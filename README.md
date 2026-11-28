@@ -14,8 +14,19 @@
 
 | 页面 | 地址 |
 | --- | --- |
-| **源码复刻版场景回放**（`src/`，TypeScript + WebGL2，即本地 `8788/src/?scene=menu`） | <https://greensch.github.io/country-balls-world-war/src/?scene=menu> |
-| 站点入口（自动跳转到上面那一页） | <https://greensch.github.io/country-balls-world-war/> |
+| **源码复刻版场景回放**（`src/`，TypeScript + WebGL2，即本地 `8788/src/?scene=menu`） | <https://blog.yourenlv.top/country-balls-world-war/src/?scene=menu> |
+| 站点入口（自动跳转到上面那一页） | <https://blog.yourenlv.top/country-balls-world-war/> |
+| `github.io` 入口（301 到上面的账号自定义域名） | <https://greensch.github.io/country-balls-world-war/> |
+
+> 仓库：<https://github.com/GreensCH/country-balls-world-war>。账号级 Pages 自定义域名是 `blog.yourenlv.top`，所以 project pages 也落在这个域名下。
+
+线上验收（真浏览器打开、等页面自报 ready、截图 + 失败请求清单）：
+
+```
+scene menu: 1045 draws · 259 textures · 7 programs
+finalUrl   https://blog.yourenlv.top/country-balls-world-war/src/?scene=menu
+ready      true   6.5s   0 失败请求
+```
 
 发布由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 完成：`main` 分支一动，Actions 用 `tools/pages_stage.mjs` 生成 `dist/pages/`（站点根 = 落地页 + `src/` 全量静态文件，含 `assets/scene/menu/` 的 259 张贴图与场景数据），再部署到 Pages。CI 不跑 `npm install`：`src/dist/main.js` 已随仓库提交，构建可复现。
 
@@ -24,7 +35,7 @@
 ```bash
 npm run pages:stage   # 生成 dist/pages/（站点根目录）
 npm run pages:check   # 起一个"像 Pages"的服务器：子路径、不压缩、.wasm 正确 MIME，再让 Chrome 真跑
-open reports/pages-check.png
+npm run pages:live    # 直接对线上地址做同样的事（截图落在 reports/pages-live.png）
 ```
 
 ---
