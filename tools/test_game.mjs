@@ -49,8 +49,12 @@ await page.mouse.move(481, 325);
 await page.mouse.down();
 await page.mouse.move(500, 260, { steps: 6 });
 await page.mouse.up();
-await page.waitForTimeout(350);
-const o68 = await page.evaluate(() => window.__GAME__.owner[68]);
+let o68 = 0;
+for (let i = 0; i < 40; i++) {
+  await page.waitForTimeout(200);
+  o68 = await page.evaluate(() => window.__GAME__.owner[68]);
+  if (o68 === 2) break;
+}
 check("drag attack captures", o68 === 2, `owner[68]=${o68}`);
 
 // 6. win + restart

@@ -183,6 +183,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let streakUntil = 0;
   let nextAttackUntil = 0;
   const flights: { from: number; to: number; t0: number; tex: string }[] = [];
+  const battles: { from: number; to: number; rate: number }[] = [];
   const floats: { x: number; y: number; text: string; color: string; t0: number }[] = [];
   const flashes: { id: number; until: number }[] = [];
   const shakes: { id: number; until: number }[] = [];
@@ -494,31 +495,16 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (!map.adjacency[from].includes(to)) return;
     if (troops[from] <= 1) return;
     const now = performance.now();
-    const mult = (now < bonusUntil ? 1.5 : 1) * (now < nextAttackUntil ? 2 : 1);
-    const send = Math.floor((troops[from] - 1) * mult);
+    if (!battles.some((b) => b.from === from && b.to === to)) {
+      const mult = (now < bonusUntil ? 1.5 : 1) * (now < nextAttackUntil ? 2 : 1);
+      battles.push({ from, to, rate: 3.5 * mult });
+    }
     if (now < nextAttackUntil) nextAttackUntil = 0;
-    flights.push({ from, to, t0: performance.now(), tex: owner[from] === 2 ? country : owner[from] === 3 ? thirdFlag : enemyFlag });
-    shakes.push({ id: from, until: performance.now() + 260 }, { id: to, until: performance.now() + 320 });
+    flights.push({ from, to, t0: now, tex: owner[from] === 2 ? country : owner[from] === 3 ? thirdFlag : enemyFlag });
+    shakes.push({ id: from, until: now + 260 }, { id: to, until: now + 320 });
     const [sx, sy] = renderer.screenOf(to);
     const [px, py] = renderer.project(sx, sy);
-    if (send > troops[to]) {
-      owner[to] = 2;
-      troops[to] = send - troops[to];
-      troops[from] = 1;
-      const now2 = performance.now();
-      if (now2 < streakUntil) streak += 1; else streak = 1;
-      streakUntil = now2 + 6000;
-      const combo = Math.min(3, streak - 1);
-      if (combo > 0) troops[to] = Math.min(80, troops[to] + combo);
-      floats.push({ x: px, y: py - 16, text: combo > 0 ? `占领 · 连击 x${streak}` : "占领", color: "#2e7d32", t0: now2 });
-      logEvent(`占领 #${to}${combo > 0 ? ` · 连击 x${streak}` : ""}`, "#2e7d32");
-      flashes.push({ id: to, until: performance.now() + 260 });
-      troops[to] = Math.min(80, troops[to] + 1);
-    } else {
-      troops[to] -= send;
-      troops[from] = 1;
-      floats.push({ x: px, y: py - 16, text: `-${send}`, color: "#b3261e", t0: performance.now() });
-    }
+    floats.push({ x: px, y: py - 16, text: "进攻", color: "#b3261e", t0: now });
     refresh();
   };
 
@@ -608,6 +594,24 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       for (const p of map.provinces) {
         if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + playerRate);
         else if (owner[p.id] === 1 || owner[p.id] === 3) troops[p.id] = Math.min(80, troops[p.id] + AI.growth);
+      }
+    }
+    for (let i = battles.length - 1; i >= 0; i--) {
+      const b = battles[i];
+      if (owner[b.from] !== 2 || owner[b.to] === 2) { battles.splice(i, 1); continue; }
+      const step = b.rate * dt;
+      if (troops[b.to] > step) { troops[b.to] -= step; }
+      else {
+        owner[b.to] = 2;
+        troops[b.to] = Math.max(1, troops[b.to] + Math.min(troops[b.from] - 1, 30));
+        troops[b.from] = Math.max(1, troops[b.from] - 1);
+        battles.splice(i, 1);
+        const [sx, sy] = renderer.screenOf(b.to);
+        const [px, py] = renderer.project(sx, sy);
+        floats.push({ x: px, y: py - 16, text: "占领", color: "#2e7d32", t0: performance.now() });
+        logEvent(`占领 #${b.to}`, "#2e7d32");
+        flashes.push({ id: b.to, until: performance.now() + 260 });
+        refresh();
       }
     }
     if (tNow > nextEventAt && !eventOpen) { nextEventAt = tNow + 25000 + rnd() * 15000; openEvent(); }
