@@ -306,3 +306,10 @@ united_states → usa        afghanistan → gp-af（场景）
 | ≥20 | **menu_scrolled3** | Angola / Anguilla / Antigua and barbuda / Argentina / Armenia |
 
 第三级实测与抓帧回放 **0 差异**；该区国家暂无选中态场景。
+
+### 20. 1 格滚动的过渡帧（Round 96）
+
+新增 `scene/menu_scrolled1`（滚轮 1 格），实测与抓帧回放 0 差异。
+
+滚动档位：1 格 → 过渡帧；≥2 → menu_scrolled；≥8 → menu_scrolled2；≥20 → menu_scrolled3。
+该过渡帧的行点击沿用初始映射（偏移很小，未单独校准）。

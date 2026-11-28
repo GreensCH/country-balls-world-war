@@ -2293,17 +2293,20 @@ if (params.get("game") === "1") {
       let scrolledReplay = null;
       let scrolled2Replay = null;
       let scrolled3Replay = null;
+      let scrolled1Replay = null;
       let scrollNotches = 0;
       let scrolled = false;
       const loadReplay = async (base2, slot) => {
         try {
+          if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
           if (slot === "s1" && scrolledReplay) return scrolledReplay;
           if (slot === "s2" && scrolled2Replay) return scrolled2Replay;
           if (slot === "s3" && scrolled3Replay) return scrolled3Replay;
           const a = await loadScene(base2);
           const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
           await r.loadTextures(base2);
-          if (slot === "s1") scrolledReplay = r;
+          if (slot === "s0") scrolled1Replay = r;
+          else if (slot === "s1") scrolledReplay = r;
           else if (slot === "s2") scrolled2Replay = r;
           else scrolled3Replay = r;
           return r;
@@ -2312,13 +2315,14 @@ if (params.get("game") === "1") {
         }
       };
       const showScrolled = async (which) => {
-        const r = which === 3 ? await loadReplay("assets/scene/menu_scrolled3", "s3") : which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
+        const r = which === 0 ? await loadReplay("assets/scene/menu_scrolled1", "s0") : which === 3 ? await loadReplay("assets/scene/menu_scrolled3", "s3") : which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
         r?.draw();
       };
       canvas.addEventListener("wheel", (e) => {
         scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
         scrolled = scrollNotches >= 2;
         if (scrollNotches >= 20) void showScrolled(3);
+        else if (scrollNotches === 1) void showScrolled(0);
         else if (scrollNotches >= 8) void showScrolled(2);
         else if (scrolled) void showScrolled(1);
         else if (scrollNotches === 0) replay.draw();
