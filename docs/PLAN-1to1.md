@@ -188,3 +188,23 @@ npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/pari
 | 用途 | 像素级对照原版 | 可玩版本 |
 
 验收时使用 parity 模式；玩法演示使用 meta 模式。
+
+### 10. 交付物与验收流程
+
+| 交付物 | 路径 / 命令 |
+| --- | --- |
+| 一键验收（本地） | `npm run accept` |
+| 一键验收（线上，限速） | `npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/parity/accept-live --pace=8000` |
+| 联系表（ref/ours/diff） | `npm run contact` → `reports/parity/accept/contact.png` |
+| 指标报告 | `reports/parity/accept/report.json` |
+| parity 版本 | `/src/?game=1&country=china` |
+| meta 玩法版本 | `/src/?game=1&country=china&ui=1` |
+
+当前本地验收（2026-11-29）：
+
+```text
+menu 14.29%  gameplay 1s 6.18%  5s 5.66%  15s 5.98%  60s 6.39%
+selection_china 0%  selection_russia 0%
+```
+
+联系表可由上图直接看出：对局行差异稀疏、选国行全黑（0%）、菜单行差异集中在球的位置。
