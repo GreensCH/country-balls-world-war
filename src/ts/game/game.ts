@@ -81,9 +81,10 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const sceneAssets = await loadScene(`${base}/scene/gameplay`);
+    const bgScene = mapName === "china" ? "gameplay" : `${mapName}`;
+    const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
-    await bgReplay.loadTextures(`${base}/scene/gameplay`);
+    await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = new Set<number>();
     sceneAssets.scene.draws.forEach((d, i) => {
       if (d.kind === "clear" || d.program !== 2550) return;

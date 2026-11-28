@@ -1127,9 +1127,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const sceneAssets = await loadScene(`${base}/scene/gameplay`);
+    const bgScene = mapName === "china" ? "gameplay" : `${mapName}`;
+    const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
-    await bgReplay.loadTextures(`${base}/scene/gameplay`);
+    await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = /* @__PURE__ */ new Set();
     sceneAssets.scene.draws.forEach((d, i) => {
       if (d.kind === "clear" || d.program !== 2550) return;
