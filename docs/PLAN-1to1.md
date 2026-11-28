@@ -283,3 +283,15 @@ selection_china 0% · selection_russia 0%
 
 实测：滚动 → 点击 → 画面与该场景回放 **0 差异**。
 当前可选国家共 7 个：澳大利亚、巴西、加拿大、中国、俄罗斯、阿富汗、阿尔巴尼亚。
+
+### 18. 更多国家与地图别名（Round 94）
+
+新增选中态：`menu_united_states`、`menu_algeria`（点击 → 场景 0 差异），可选国家达 9 个。
+
+地图别名（避免 `united_states` 无地图目录时回落到中国）：
+
+```text
+united_states → usa        afghanistan → gp-af（场景）
+```
+
+实测 `?game=1&country=united_states` 加载 **usa 地图（134 省）**，显示美国/墨西哥势力与 15/17 兵力。

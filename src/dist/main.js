@@ -1205,7 +1205,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
     normal: { interval: 20, chance: 0.2, growth: 0.5 },
     hard: { interval: 10, chance: 0.4, growth: 0.7 }
   }[aiLevel];
-  const wantedMap = new URLSearchParams(location.search).get("map") || country;
+  const MAP_ALIAS = { united_states: "usa", us: "usa", uk: "china" };
+  const wantedMap = new URLSearchParams(location.search).get("map") || MAP_ALIAS[country] || country;
   let mapName = wantedMap;
   let map;
   try {
@@ -1236,7 +1237,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : `${mapName}`);
+    const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af" };
+    const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
