@@ -21,7 +21,7 @@
 5. 轮询线上 `build.json`，直到它的 `commit` 等于本地 `HEAD`（证明这次推送真的部署完了）；
 6. `node tools/live_check.mjs` — 线上真浏览器验收菜单页与游玩页。
 
-常用参数：`-m "消息"`、`--skip-build`、`--skip-check`、`--no-push`、`--no-verify`。
+常用参数：`-m "消息"`、`--skip-build`、`--skip-check`、`--no-push`、`--no-verify`、`--allow-race`。
 线上地址：`https://blog.yourenlv.top/country-balls-world-war/`；入口 `…/src/?scene=menu`。
 
 ### 什么时候必须 deploy
@@ -41,6 +41,12 @@
 - **不要在 CI 里加 `npm install`**：发布链路故意零依赖，`src/dist/main.js` 必须随仓库提交。
 - 发布只走 `main` 分支 + Actions 的 `deploy-pages`，不要另建 `gh-pages` 分支。
 - 提交信息默认由脚本生成（`deploy: <本地时间> (<文件数>)`），有意义的改动请用 `-m` 覆盖。
+
+## 并发编辑（这个仓库很常见）
+
+- 可能同时有另一个会话在改 `src/`（资源目录被增删、`maps.json` 被重写）。`deploy.mjs` 在构建后拍一次 `git status` 快照，提交前再比对；两次不一致就停手并列出变化的文件，避免把半成品发上线。确认无碍再加 `--allow-race`。
+- 远端被别人推过时，脚本会自动 `git pull --rebase --autostash` 后重试一次 push；仍有冲突就停在本地，别强推。
+- 6 步里只有第 3 步是发布前的门禁；第 6 步（线上验收）在部署之后，失败说明线上已经变了，要立刻修并重新 deploy。
 
 ## 环境备忘
 

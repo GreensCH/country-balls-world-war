@@ -461,6 +461,18 @@ await page.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeou
 await page.evaluate(() => window.__cap.setContext(document.getElementById('unity-canvas').getContext('webgl2')));
 if (process.argv.includes('--play')) {
   await page.evaluate(() => window.__cg.pump(45));
+  const scrollArg = process.argv.find(a => a.startsWith('--scroll='));
+  if (scrollArg) {
+    const times = Number(scrollArg.split('=')[1] || 3);
+    for (let i = 0; i < times; i++) {
+      await page.mouse.move(480, 470);
+      await page.mouse.wheel(0, 120);
+      await page.evaluate(() => window.__cg.pump(8));
+    }
+    await page.evaluate(() => window.__cg.pump(20));
+    const shot = (process.argv.find(a => a.startsWith('--shot=')) || '').split('=')[1];
+    if (shot) { await page.screenshot({ path: shot }); process.exit(0); }
+  }
   const searchArg = process.argv.find(a => a.startsWith('--search='));
   if (searchArg) {
     await page.mouse.click(480, 365);

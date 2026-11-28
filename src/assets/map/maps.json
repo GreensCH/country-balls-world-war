@@ -75,5 +75,18 @@
       0.63
     ],
     "enemyFlag": "redwhite"
+  },
+  "usa": {
+    "player": [
+      0.42,
+      0.8,
+      0.96
+    ],
+    "enemy": [
+      0.68,
+      0.88,
+      0.49
+    ],
+    "enemyFlag": "mexico"
   }
 }

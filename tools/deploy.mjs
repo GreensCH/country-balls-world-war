@@ -110,6 +110,9 @@ try {
     }
     ok("esbuild 完成");
   }
+  // 快照：构建完成时的脏文件清单。提交前再拍一次做对比，
+  // 防止把另一路会话正在写入的半成品一起发上去。
+  const snapshot = sh("git", ["status", "--porcelain"], { capture: true });
 
   // 2. 打包站点 -----------------------------------------------------------
   step("打包站点 dist/pages");
@@ -136,6 +139,16 @@ try {
   if (noPush) {
     ok("按 --no-push 跳过（只做构建与自检）");
   } else {
+    if (!has("--allow-race")) {
+      const now = sh("git", ["status", "--porcelain"], { capture: true });
+      if (now !== snapshot) {
+        const added = now.split("\n").filter((l) => l && !snapshot.split("\n").includes(l));
+        throw new Error(
+          `工作区在构建期间被改动（可能有另一个会话在写代码），已停在推送之前。新增/变化的行：\n  ${added.slice(0, 8).join("\n  ")}\n` +
+            "等那边写完再重跑，或确认无碍后加 --allow-race。",
+        );
+      }
+    }
     sh("git", ["add", "-A"]);
     const staged = sh("git", ["diff", "--cached", "--name-only"], { capture: true }).trim();
     if (staged) {
@@ -146,7 +159,17 @@ try {
     } else {
       ok("工作区干净，没有需要提交的改动");
     }
-    git(["push", "origin", "main"]);
+    try {
+      git(["push", "origin", "main"]);
+    } catch (error) {
+      if (/rejected|non-fast-forward|fetch first/i.test(error.message)) {
+        console.log(`[${stamp()}]   远端有新提交，先 rebase 再重试推送`);
+        sh("git", ["pull", "--rebase", "--autostash", "origin", "main"], { capture: false });
+        git(["push", "origin", "main"]);
+      } else {
+        throw error;
+      }
+    }
     pushed = Boolean(staged);
     head = git(["rev-parse", "HEAD"]);
     ok(`origin/main → ${head.slice(0, 7)}${pushed ? "（已推送，触发部署）" : "（无新提交，不触发部署）"}`);
