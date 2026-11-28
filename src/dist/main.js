@@ -1175,6 +1175,52 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
   };
   refresh();
+  const NUM_H = 13;
+  const digitSprites = /* @__PURE__ */ new Map();
+  for (const d of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
+    const img = new Image();
+    img.src = `${base}/map/ui/num_${d}.png`;
+    try {
+      await img.decode();
+    } catch {
+      continue;
+    }
+    const w = Math.max(3, Math.round(NUM_H * img.width / img.height));
+    const S = 4;
+    const tw = w * S, th = NUM_H * S;
+    const tmp = document.createElement("canvas");
+    tmp.width = tw;
+    tmp.height = th;
+    const tg = tmp.getContext("2d");
+    tg.imageSmoothingEnabled = true;
+    tg.drawImage(img, 0, 0, tw, th);
+    const src = tg.getImageData(0, 0, tw, th);
+    const dst = tg.createImageData(tw, th);
+    for (let i = 0; i < src.data.length; i += 4) {
+      const a = src.data[i + 3];
+      if (a >= 150) {
+        dst.data[i] = 255;
+        dst.data[i + 1] = 255;
+        dst.data[i + 2] = 255;
+        dst.data[i + 3] = 255;
+      } else if (a >= 60) {
+        dst.data[i] = 38;
+        dst.data[i + 1] = 38;
+        dst.data[i + 2] = 42;
+        dst.data[i + 3] = 255;
+      } else {
+        dst.data[i + 3] = 0;
+      }
+    }
+    tg.putImageData(dst, 0, 0);
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = NUM_H;
+    const g = c.getContext("2d");
+    g.imageSmoothingEnabled = true;
+    g.drawImage(tmp, 0, 0, w, NUM_H);
+    digitSprites.set(d, c);
+  }
   const overlay = document.createElement("canvas");
   overlay.width = 960;
   overlay.height = 600;
@@ -1714,10 +1760,28 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
       const label = String(Math.round(troops[p.id]));
-      ctx2d.strokeStyle = "rgba(255,255,255,0.9)";
-      ctx2d.strokeText(label, px, py + 4);
-      ctx2d.fillStyle = "#222";
-      ctx2d.fillText(label, px, py + 4);
+      const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
+      const ny = py + size * 0.95;
+      let nx = px;
+      const widths = [];
+      for (const ch of label) {
+        const sp = digitSprites.get(ch);
+        widths.push(sp ? sp.width : 7);
+      }
+      const total = widths.reduce((a, b) => a + b, 0);
+      nx = px - total / 2;
+      for (let ci = 0; ci < label.length; ci++) {
+        const sp = digitSprites.get(label[ci]);
+        if (sp) ctx2d.drawImage(sp, nx, ny - sp.height / 2);
+        else {
+          ctx2d.font = "bold 11px system-ui, sans-serif";
+          ctx2d.strokeStyle = "rgba(255,255,255,.9)";
+          ctx2d.strokeText(label[ci], nx + 3, ny + 4);
+          ctx2d.fillStyle = "#222";
+          ctx2d.fillText(label[ci], nx + 3, ny + 4);
+        }
+        nx += widths[ci];
+      }
     }
     ctx2d.font = "bold 13px system-ui, sans-serif";
     for (const id of threatened) {

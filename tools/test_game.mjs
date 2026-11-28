@@ -14,7 +14,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 // 1. menu -> country select -> start
 await page.goto("http://127.0.0.1:8788/src/?scene=menu", { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 30000 });
-await page.selectOption("select", "china");
+await page.mouse.click(470, 482);
 await page.mouse.click(480, 551);
 await page.waitForFunction(() => window.__GAME__, null, { timeout: 30000 });
 check("menu start with country", page.url().includes("country=china"), page.url());
