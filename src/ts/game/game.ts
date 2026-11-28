@@ -1,5 +1,7 @@
 import { loadProvinces, type ProvinceMap } from "./provinces";
 import { MapRenderer } from "./map-renderer";
+import { loadScene } from "../replay/loader";
+import { SceneReplay } from "../replay/renderer";
 import { BallRenderer } from "./ball-renderer";
 import { EdgeRenderer } from "./edge-renderer";
 
@@ -62,6 +64,21 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (maps[mapName]) palette = maps[mapName];
   } catch { /* defaults */ }
   const renderer = new MapRenderer(gl, map);
+  // Static background layer from the captured gameplay frame (white land + gray borders only).
+  let bgReplay: SceneReplay | null = null;
+  let bgSkip: number[] = [];
+  try {
+    const sceneAssets = await loadScene(`${base}/scene/gameplay`);
+    bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true });
+    await bgReplay.loadTextures(`${base}/scene/gameplay`);
+    const keep = new Set<number>();
+    sceneAssets.scene.draws.forEach((d, i) => {
+      if (d.kind === "clear" || d.program !== 2550) return;
+      const c = d.uniforms._Color?.value;
+      if (c && c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99) keep.add(i);
+    });
+    bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+  } catch { bgReplay = null; }
   const edges = new EdgeRenderer(gl, map, renderer.screenCoords());
   const balls = new BallRenderer(gl);
   const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea", "afghanistan", "algeria"];
@@ -529,6 +546,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     gl.clearColor(0.847, 0.863, 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (bgReplay) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
     renderer.draw(colors);
     edges.draw(country === "china" ? 0.55 : 0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];

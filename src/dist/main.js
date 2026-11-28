@@ -1086,6 +1086,22 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   const renderer = new MapRenderer2(gl2, map);
+  let bgReplay = null;
+  let bgSkip = [];
+  try {
+    const sceneAssets = await loadScene(`${base}/scene/gameplay`);
+    bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true });
+    await bgReplay.loadTextures(`${base}/scene/gameplay`);
+    const keep = /* @__PURE__ */ new Set();
+    sceneAssets.scene.draws.forEach((d, i) => {
+      if (d.kind === "clear" || d.program !== 2550) return;
+      const c = d.uniforms._Color?.value;
+      if (c && c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99) keep.add(i);
+    });
+    bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+  } catch {
+    bgReplay = null;
+  }
   const edges = new EdgeRenderer(gl2, map, renderer.screenCoords());
   const balls = new BallRenderer(gl2);
   const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea", "afghanistan", "algeria"];
@@ -1637,6 +1653,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     gl2.clearColor(0.847, 0.863, 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
+    if (bgReplay) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
     renderer.draw(colors);
     edges.draw(country === "china" ? 0.55 : 0.55);
     const ballsList = [];
