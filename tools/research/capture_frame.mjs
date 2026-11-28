@@ -525,9 +525,13 @@ if (process.argv.includes('--play')) {
 const clickSeqArg = process.argv.find(a => a.startsWith('--clickseq='));
 if (clickSeqArg) {
   const [x1, y1, x2, y2] = clickSeqArg.split('=')[1].split(',').map(Number);
-  await page.mouse.click(x1, y1);
-  await page.evaluate(() => window.__cg.pump(6));
-  await page.mouse.click(x2, y2);
+  const repeat = Number((process.argv.find(a => a.startsWith('--repeat=')) || '').split('=')[1] || 1);
+  for (let r = 0; r < repeat; r++) {
+    await page.mouse.click(x1, y1);
+    await page.evaluate(() => window.__cg.pump(6));
+    await page.mouse.click(x2, y2);
+    await page.evaluate(() => window.__cg.pump(60));
+  }
   await page.evaluate((n) => window.__cg.pump(n), Number((process.argv.find(a => a.startsWith('--after=')) || '').split('=')[1] || 60));
 }
 const dragUpArg = process.argv.find(a => a.startsWith('--dragup='));
