@@ -231,3 +231,17 @@ selection_china 0% · selection_russia 0%
 ```
 
 线上与本地逐项一致（`reports/parity/accept-live/report.json`）。
+
+### 13. Unity 构建内资源（Round 87–88）
+
+从 `game/Build/*.data` 提取：
+
+| 资源 | 数量 | 用途 |
+| --- | ---: | --- |
+| AudioClip | 28 | 已接入（src/assets/audio）：点击/进攻/占领/胜负/主题曲 |
+| Sprite | 1754（导出 595） | UI 子集 181 张已入 `src/assets/sprites` |
+| AnimationClip | 40 | 含 `MainBall_Idle/Attack/Hit/Win`、`CardAnimation`、`ChestOpenUI/Opening`、`EndLevelMoney` |
+| TextAsset | 7 | `map_fractions` 等（国家→编号表） |
+
+已确认但尚未复刻的界面系统：**卡牌（cardglow）、宝箱（Chest_0/1/2）、核弹按钮、结算（EndLevelMoney 动画）**。
+这些界面在已捕获的前 90 秒对局中未出现，需要先找到触发方式（菜单/战役入口）才能抓帧对照。
