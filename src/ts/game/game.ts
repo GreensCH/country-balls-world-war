@@ -457,6 +457,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let acc = 0;
   let aiAcc = 0;
   const loop = (now: number) => {
+    if (document.hidden) { last = now; requestAnimationFrame(loop); return; }
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const tNow = performance.now();

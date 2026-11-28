@@ -466,7 +466,7 @@ if (process.argv.includes('--play')) {
     const times = Number(scrollArg.split('=')[1] || 3);
     for (let i = 0; i < times; i++) {
       await page.mouse.move(480, 470);
-      await page.mouse.wheel(0, 120);
+      await page.mouse.wheel(0, Number((process.argv.find(a => a.startsWith('--delta=')) || '').split('=')[1] || 120));
       await page.evaluate(() => window.__cg.pump(8));
     }
     await page.evaluate(() => window.__cg.pump(20));

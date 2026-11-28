@@ -1543,6 +1543,11 @@ async function startGame(gl2, canvas2, base, country = "china") {
   let acc = 0;
   let aiAcc = 0;
   const loop = (now) => {
+    if (document.hidden) {
+      last = now;
+      requestAnimationFrame(loop);
+      return;
+    }
     const dt = Math.min(0.1, (now - last) / 1e3);
     last = now;
     const tNow = performance.now();
