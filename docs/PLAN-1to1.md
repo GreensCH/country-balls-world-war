@@ -313,3 +313,11 @@ united_states → usa        afghanistan → gp-af（场景）
 
 滚动档位：1 格 → 过渡帧；≥2 → menu_scrolled；≥8 → menu_scrolled2；≥20 → menu_scrolled3。
 该过渡帧的行点击沿用初始映射（偏移很小，未单独校准）。
+
+### 21. 1 格滚动的行映射校准（Round 97）
+
+用模板匹配测出 1 格滚动时列表内容上移 **15px**（SAD 最小 dy=15）。点击时把 y 加 15 再匹配行：
+
+```text
+1 格滚动 → 点 y=408（可见 Brazil 行）→ 选中 Brazil（与 menu_brazil 场景 0 差异）
+```

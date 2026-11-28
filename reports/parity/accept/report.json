@@ -111,8 +111,8 @@
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795903404067.png",
-    "shot": "reports/parity/accept/tmp-1795903402042.png",
+    "ref": "reports/parity/accept/tmp-1795903648404.png",
+    "shot": "reports/parity/accept/tmp-1795903646288.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -122,8 +122,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795903410228.png",
-    "shot": "reports/parity/accept/tmp-1795903408190.png",
+    "ref": "reports/parity/accept/tmp-1795903654548.png",
+    "shot": "reports/parity/accept/tmp-1795903652529.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,

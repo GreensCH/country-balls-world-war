@@ -148,8 +148,9 @@ if (sceneName) {
         : scrolled
         ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]]
         : rows;
+      const ry = scrollNotches === 1 ? y + 15 : y;
       for (const [y0, y1, name] of activeRows) {
-        if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; void drawSelected(name); return; }
+        if (x > 338 && x < 632 && ry >= y0 && ry <= y1) { selectedCountry = name; void drawSelected(name); return; }
       }
       if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }
     });

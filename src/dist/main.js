@@ -2348,8 +2348,9 @@ if (params.get("game") === "1") {
         const x = (e.clientX - rect.left) * (960 / rect.width);
         const y = (e.clientY - rect.top) * (600 / rect.height);
         const activeRows = scrollNotches >= 20 ? [[378, 408, "angola"], [408, 438, "anguilla"], [438, 468, "antigua"], [468, 500, "argentina"], [500, 532, "armenia"]] : scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
+        const ry = scrollNotches === 1 ? y + 15 : y;
         for (const [y0, y1, name] of activeRows) {
-          if (x > 338 && x < 632 && y >= y0 && y <= y1) {
+          if (x > 338 && x < 632 && ry >= y0 && ry <= y1) {
             selectedCountry = name;
             void drawSelected(name);
             return;
