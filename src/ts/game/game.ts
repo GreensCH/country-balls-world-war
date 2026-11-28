@@ -89,14 +89,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   try {
     const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
-    bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
+    bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = new Set<number>();
-    sceneAssets.scene.draws.forEach((d, i) => {
-      if (d.kind === "clear" || d.program !== 2550) return;
-      keep.add(i);
-    });
+    sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+    (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     // Ball anchors from the captured frame: exact original positions/sizes.
     const mul4 = (a: number[], b: number[]) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
     const xf4 = (m: number[], x: number, y: number, z: number) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };

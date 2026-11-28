@@ -1186,14 +1186,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
   try {
     const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
-    bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
+    bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = /* @__PURE__ */ new Set();
-    sceneAssets.scene.draws.forEach((d, i) => {
-      if (d.kind === "clear" || d.program !== 2550) return;
-      keep.add(i);
-    });
+    sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+    window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     const mul4 = (a, b) => {
       const o = new Array(16).fill(0);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
