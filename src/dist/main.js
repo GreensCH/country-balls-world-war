@@ -1827,10 +1827,9 @@ async function startGame(gl2, canvas2, base, country = "china") {
       acc -= 1;
       save();
       if (eventOpen || gameOver) continue;
-      const playerRate = tNow < growthUntil ? 1 : 0.5;
+      const playerRate = tNow < growthUntil ? 1.2 : 0.67;
       for (const p of map.provinces) {
-        if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + playerRate);
-        else if (owner[p.id] === 1 || owner[p.id] === 3) troops[p.id] = Math.min(80, troops[p.id] + AI.growth);
+        if (owner[p.id] === 2) troops[p.id] = Math.min(50, troops[p.id] + playerRate);
       }
     }
     for (let i = battles.length - 1; i >= 0; i--) {
