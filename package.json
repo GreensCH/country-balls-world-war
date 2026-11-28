@@ -17,7 +17,8 @@
     "pages:check": "node tools/pages_check.mjs dist/pages /country-balls-world-war/ 8899",
     "pages:live": "node tools/live_check.mjs https://blog.yourenlv.top/country-balls-world-war/ reports/pages-live.png",
     "deploy": "node tools/deploy.mjs",
-    "accept": "node tools/parity/accept.mjs"
+    "accept": "node tools/parity/accept.mjs",
+    "contact": "node tools/parity/contact.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",
