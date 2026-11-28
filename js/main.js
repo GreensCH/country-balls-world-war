@@ -127,31 +127,80 @@ document.getElementById('againBtn').addEventListener('click', () => {
 
 /* ---------------- input ---------------- */
 
+const touches = new Map();
+let pinch = null;
+
 canvas.addEventListener('pointerdown', (e) => {
   unlockAudio();
-  if (game.phase !== 'playing') return;
   canvas.setPointerCapture(e.pointerId);
+  touches.set(e.pointerId, toStage(e));
+  if (touches.size === 2) {
+    const [a, b] = [...touches.values()];
+    pinch = { dist: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: game.cam.zoom };
+    game.aim = null;
+    game.pan = null;
+    return;
+  }
+  if (game.phase !== 'playing') return;
   const [x, y] = toStage(e);
   game.pointerDown(x, y);
+  canvas.style.cursor = game.aim ? 'grabbing' : game.pan ? 'move' : 'crosshair';
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, toStage(e));
+  if (pinch && touches.size === 2) {
+    const [a, b] = [...touches.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (d > 0) {
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      game.cam.zoom = game.cam.zoom;
+      const target = Math.max(1, Math.min(2.6, (pinch.zoom * d) / Math.max(1, pinch.dist)));
+      game.zoomAt(mid[0], mid[1], target / game.cam.zoom);
+    }
+    return;
+  }
   const [x, y] = toStage(e);
   game.pointerMove(x, y);
-  canvas.style.cursor = game.aim ? 'grabbing' : game.hover ? 'pointer' : 'crosshair';
+  canvas.style.cursor = game.pan ? 'move' : game.aim ? 'grabbing' : game.hover ? 'pointer' : 'crosshair';
 });
 
 canvas.addEventListener('pointerup', (e) => {
+  touches.delete(e.pointerId);
+  if (pinch && touches.size < 2) pinch = null;
   const [x, y] = toStage(e);
   game.pointerUp(x, y);
+  canvas.style.cursor = 'crosshair';
 });
 
-canvas.addEventListener('pointercancel', () => {
+canvas.addEventListener('pointercancel', (e) => {
+  touches.delete(e.pointerId);
+  pinch = null;
   game.aim = null;
+  game.pan = null;
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const [x, y] = toStage(e);
+  game.zoomAt(x, y, Math.exp(-e.deltaY * 0.0016));
+  syncHud(true);
+}, { passive: false });
+
+canvas.addEventListener('dblclick', () => {
+  game.cam.zoom = 1;
+  game.centerOn(480, 300);
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') game.aim = null;
+  if (e.key === 'Escape') { game.aim = null; game.pan = null; }
+  if (e.key === '+' || e.key === '=') game.zoomAt(480, 300, 1.25);
+  if (e.key === '-' || e.key === '_') game.zoomAt(480, 300, 0.8);
+  if (e.key === '0') { game.cam.zoom = 1; game.centerOn(480, 300); }
+  if (e.key === 'c' || e.key === 'C') {
+    const p = game.regions.get(game.player);
+    if (p) { game.cam.zoom = Math.max(game.cam.zoom, 1.6); game.centerOn(p.anchor[0], p.anchor[1]); }
+  }
 });
 
 /* ---------------- dock ---------------- */
@@ -330,6 +379,13 @@ if (params.has('sim')) {
       owners: [...game.regions.values()].map((r) => r.owner),
     });
   }
+}
+if (params.has('zoom')) {
+  startGame(params.get('who') || 'us');
+  botPlay(parseFloat(params.get('sim')) || 30);
+  game.cam.zoom = parseFloat(params.get('zoom'));
+  game.centerOn(parseFloat(params.get('cx') || 520), parseFloat(params.get('cy') || 200));
+  game.render();
 }
 if (params.has('over')) {
   startGame('us');

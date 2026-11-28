@@ -44,6 +44,9 @@ export class Game {
     this.mapCache.height = 600 * this.dpr;
     this.mapDirty = true;
 
+    this.cam = { x: 480, y: 300, zoom: 1 };
+    this.pan = null;
+
     this.phase = 'menu';
     this.time = 0;
     this.streams = [];
@@ -180,6 +183,8 @@ export class Game {
     this.shake = 0;
     this.hasAttacked = false;
     this.aiCooldown = 1.2;
+    this.cam.x = 480; this.cam.y = 300; this.cam.zoom = 1;
+    this.pan = null;
     this.mapDirty = true;
 
     for (const r of this.regions.values()) {
@@ -457,6 +462,49 @@ export class Game {
 
   /* ---------------- rendering ---------------- */
 
+  /* ---------------- camera ---------------- */
+
+  screenToWorld(sx, sy) {
+    const { x, y, zoom } = this.cam;
+    return { x: (sx - 480) / zoom + x, y: (sy - 300) / zoom + y };
+  }
+
+  worldToScreen(wx, wy) {
+    const { x, y, zoom } = this.cam;
+    return { x: (wx - x) * zoom + 480, y: (wy - y) * zoom + 300 };
+  }
+
+  clampCam() {
+    const { zoom } = this.cam;
+    const hw = 480 / zoom;
+    const hh = 300 / zoom;
+    this.cam.x = hw >= 480 ? 480 : clamp(this.cam.x, hw, 960 - hw);
+    this.cam.y = hh >= 300 ? 300 : clamp(this.cam.y, hh, 600 - hh);
+  }
+
+  /** Zoom while keeping the world point under (sx, sy) pinned to that pixel. */
+  zoomAt(sx, sy, factor) {
+    const before = this.screenToWorld(sx, sy);
+    this.cam.zoom = clamp(this.cam.zoom * factor, 1, 2.6);
+    const { zoom } = this.cam;
+    this.cam.x = before.x - (sx - 480) / zoom;
+    this.cam.y = before.y - (sy - 300) / zoom;
+    this.clampCam();
+  }
+
+  panBy(sx, sy) {
+    const { zoom } = this.cam;
+    this.cam.x -= sx / zoom;
+    this.cam.y -= sy / zoom;
+    this.clampCam();
+  }
+
+  centerOn(wx, wy) {
+    this.cam.x = wx;
+    this.cam.y = wy;
+    this.clampCam();
+  }
+
   render() {
     const ctx = this.ctx;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -468,6 +516,9 @@ export class Game {
     if (this.shake > 0) {
       ctx.translate(rand(-1, 1) * this.shake * 0.4, rand(-1, 1) * this.shake * 0.4);
     }
+    const z = this.cam.zoom;
+    ctx.translate(480 - this.cam.x * z, 300 - this.cam.y * z);
+    ctx.scale(z, z);
     ctx.drawImage(this.mapCache, 0, 0, 960, 600);
 
     this.paintHighlights(ctx);
@@ -890,35 +941,47 @@ export class Game {
     return best;
   }
 
-  pointerDown(x, y) {
+  pointerDown(sx, sy) {
     if (this.phase !== 'playing') return;
-    const r = this.hit(x, y) || this.nearest(x, y, 12);
-    if (!r) return;
+    const w = this.screenToWorld(sx, sy);
+    const r = this.hit(w.x, w.y) || this.nearest(w.x, w.y, 14 / this.cam.zoom);
+    if (!r) {
+      if (this.cam.zoom > 1) this.pan = { sx, sy, camX: this.cam.x, camY: this.cam.y };
+      return;
+    }
     if (r.owner === this.player && r.troops >= 2) {
-      this.aim = { fromId: r.id, x, y, targetId: null, valid: false };
+      this.aim = { fromId: r.id, x: w.x, y: w.y, targetId: null, valid: false };
       sfx.select();
     } else {
       this.peek = r.id;
     }
   }
 
-  pointerMove(x, y) {
+  pointerMove(sx, sy) {
+    if (this.pan) {
+      this.cam.x = this.pan.camX - (sx - this.pan.sx) / this.cam.zoom;
+      this.cam.y = this.pan.camY - (sy - this.pan.sy) / this.cam.zoom;
+      this.clampCam();
+      return;
+    }
     this.hover = null;
     if (this.phase !== 'playing') return;
+    const w = this.screenToWorld(sx, sy);
     if (this.aim) {
       const from = this.regions.get(this.aim.fromId);
-      const t = this.hit(x, y) || this.nearest(x, y, 26);
-      this.aim.x = x;
-      this.aim.y = y;
+      const t = this.hit(w.x, w.y) || this.nearest(w.x, w.y, 28 / this.cam.zoom);
+      this.aim.x = w.x;
+      this.aim.y = w.y;
       this.aim.targetId = t ? t.id : null;
       this.aim.valid = !!t && t.id !== from.id && from.nb.includes(t.id) && from.troops >= 2;
       return;
     }
-    const h = this.hit(x, y);
+    const h = this.hit(w.x, w.y);
     if (h) this.hover = h.id;
   }
 
   pointerUp(x, y) {
+    if (this.pan) { this.pan = null; return; }
     if (!this.aim) { this.peek = null; return; }
     const a = this.aim;
     this.aim = null;

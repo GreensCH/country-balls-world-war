@@ -27,6 +27,10 @@ python3 -m http.server 8099
 | 拖到**己方相邻领土** | 调兵增援 |
 | 底部三个按钮 | 花金币升级：经济（产兵更快）/ 兵营（兵上限更高）/ 攻势（攻击力 +16%/级）|
 | 开局菜单点国旗 | 选国家 |
+| 滚轮 / 双指捏合 | 缩放（1×–2.6×），欧洲靠这个才点得准 |
+| 缩放后拖动海面 | 平移地图 |
+| `+` `-` `0` `C` | 缩放 / 复位 / 跳回本土 |
+| 双击海面 | 回到全球视角 |
 
 - 每个领土按自身产能持续产兵，上限受「兵营」等级限制
 - 战斗是数值对撞：`攻方兵力 × 攻势加成 ≥ 守方兵力` 即易主，剩余兵力驻守
@@ -45,7 +49,7 @@ js/ball.js            国旗球：球面着色 + 卡通表情
 js/audio.js           WebAudio 合成音效（无音频文件）
 js/assets.js          可选的贴图覆盖层
 js/data/world.js      投影后的国界多边形（由脚本生成，勿手改）
-js/selftest.js        无头自检（21 项）
+js/selftest.js        无头自检（26 项）
 tools/build_geo.py    从 Natural Earth 生成 world.js
 test.html             自检入口
 ```
@@ -75,7 +79,7 @@ python3 tools/build_geo.py /tmp/ne110.geojson
 ## 自检
 
 ```bash
-# 无头跑 21 项断言（世界数据、排版、战斗、经济、终局、渲染、180 秒模拟）
+# 无头跑 26 项断言（世界数据、排版、战斗、经济、终局、渲染、180 秒模拟）
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --user-data-dir=/tmp/cp \
   --virtual-time-budget=20000 --dump-dom \

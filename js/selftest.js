@@ -181,6 +181,71 @@ check('input: dragging from an enemy region starts no aim', () => {
   return 'ignored';
 });
 
+/* ---- camera ---- */
+check('camera: screen<->world round-trips', () => {
+  const g = fresh('us');
+  g.cam.zoom = 1.8;
+  g.centerOn(500, 280);
+  for (const [sx, sy] of [[100, 120], [480, 300], [860, 540]]) {
+    const w = g.screenToWorld(sx, sy);
+    const b = g.worldToScreen(w.x, w.y);
+    assert(Math.abs(b.x - sx) < 1e-6 && Math.abs(b.y - sy) < 1e-6, `${sx},${sy} -> ${b.x},${b.y}`);
+  }
+  return 'exact';
+});
+
+check('camera: zoom keeps the point under the cursor pinned', () => {
+  const g = fresh('us');
+  g.centerOn(480, 300);
+  const before = g.screenToWorld(300, 200);
+  g.zoomAt(300, 200, 1.9);
+  const after = g.screenToWorld(300, 200);
+  assert(Math.abs(before.x - after.x) < 0.01 && Math.abs(before.y - after.y) < 0.01,
+    `drift ${(after.x - before.x).toFixed(3)},${(after.y - before.y).toFixed(3)}`);
+  return `zoom ${g.cam.zoom.toFixed(2)}`;
+});
+
+check('camera: view never leaves the map', () => {
+  const g = fresh('us');
+  g.cam.zoom = 2.4;
+  for (const [x, y] of [[-9999, -9999], [9999, 9999], [0, 0], [960, 600]]) {
+    g.centerOn(x, y);
+    assert(g.cam.x - 480 / g.cam.zoom >= -0.01, `left overflow at ${x},${y}`);
+    assert(g.cam.x + 480 / g.cam.zoom <= 960.01, `right overflow at ${x},${y}`);
+    assert(g.cam.y - 300 / g.cam.zoom >= -0.01, `top overflow at ${x},${y}`);
+    assert(g.cam.y + 300 / g.cam.zoom <= 600.01, `bottom overflow at ${x},${y}`);
+  }
+  return 'clamped';
+});
+
+check('camera: zoom range is bounded to 1..2.6', () => {
+  const g = fresh('us');
+  for (let i = 0; i < 30; i++) g.zoomAt(480, 300, 1.3);
+  assert(Math.abs(g.cam.zoom - 2.6) < 1e-6, `max ${g.cam.zoom}`);
+  for (let i = 0; i < 40; i++) g.zoomAt(480, 300, 0.8);
+  assert(Math.abs(g.cam.zoom - 1) < 1e-6, `min ${g.cam.zoom}`);
+  return '1..2.6';
+});
+
+check('camera: drag still hits the right region while zoomed', () => {
+  const g = fresh('us');
+  g.cam.zoom = 2.2;
+  const mx = g.regions.get('mx');
+  g.centerOn(mx.anchor[0], mx.anchor[1]);
+  const s = g.worldToScreen(mx.anchor[0], mx.anchor[1]);
+  const h = g.hit(g.screenToWorld(s.x, s.y).x, g.screenToWorld(s.x, s.y).y);
+  assert(h && h.id === 'mx', `hit ${h && h.id}`);
+  const us = g.regions.get('us');
+  const su = g.worldToScreen(us.anchor[0], us.anchor[1]);
+  g.regions.get('us').troops = 40;
+  g.pointerDown(su.x, su.y);
+  assert(g.aim && g.aim.fromId === 'us', 'aim failed while zoomed');
+  g.pointerMove(s.x, s.y);
+  g.pointerUp(s.x, s.y);
+  assert(g.streams.length === 1 && g.streams[0].to === 'mx', 'attack failed while zoomed');
+  return 'us->mx at 2.2x';
+});
+
 /* ---- economy ---- */
 check('economy: gold accrues and upgrades cost gold', () => {
   const g = fresh('us');
