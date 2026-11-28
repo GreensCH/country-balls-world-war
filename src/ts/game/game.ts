@@ -156,6 +156,20 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   modePicker.addEventListener("change", () => { location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`; });
   canvas.parentElement?.appendChild(modePicker);
 
+  const MAPS = ["china", "brazil", "canada", "russia", "australia", "usa", "afghanistan"];
+  const mapPicker = document.createElement("select");
+  mapPicker.style.cssText = "position:absolute;left:236px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const m of MAPS) {
+    const o = document.createElement("option");
+    o.value = m; o.textContent = m; o.selected = m === mapName;
+    mapPicker.appendChild(o);
+  }
+  mapPicker.addEventListener("change", () => {
+    const nextCountry = FLAGS.includes(mapPicker.value) ? mapPicker.value : country;
+    location.search = `?game=1&country=${nextCountry}&map=${mapPicker.value}`;
+  });
+  canvas.parentElement?.appendChild(mapPicker);
+
   const muteBtn = document.createElement("button");
   muteBtn.textContent = sfxMuted ? "🔇" : "🔊";
   muteBtn.style.cssText = "position:absolute;right:12px;top:10px;font:14px system-ui;padding:3px 7px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
@@ -168,7 +182,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
 
   const resetBtn = document.createElement("button");
   resetBtn.textContent = "重开";
-  resetBtn.style.cssText = "position:absolute;left:252px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  resetBtn.style.cssText = "position:absolute;left:330px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
   resetBtn.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
   canvas.parentElement?.appendChild(resetBtn);
 
