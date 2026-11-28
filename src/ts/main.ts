@@ -90,6 +90,7 @@ if (sceneName) {
     let scrolled1Replay: SceneReplay | null = null;
     let scrollNotches = 0;
     let scrolled = false;
+    let scrollTarget = -1;
     const loadReplay = async (base: string, slot: "s0" | "s1" | "s2" | "s3"): Promise<SceneReplay | null> => {
       try {
         if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
@@ -104,6 +105,7 @@ if (sceneName) {
       } catch { return null; }
     };
     const showScrolled = async (which: 0 | 1 | 2 | 3) => {
+      scrollTarget = which;
       const r = which === 0
         ? await loadReplay("assets/scene/menu_scrolled1", "s0")
         : which === 3
@@ -111,6 +113,7 @@ if (sceneName) {
         : which === 2
         ? await loadReplay("assets/scene/menu_scrolled2", "s2")
         : await loadReplay("assets/scene/menu_scrolled", "s1");
+      if (scrollTarget !== which) return;
       r?.draw();
       (window as unknown as { __SCROLL_DRAWN__?: number }).__SCROLL_DRAWN__ = which;
     };

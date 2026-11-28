@@ -88,7 +88,8 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   const flow = await shotPage("/src/?scene=menu", async (page) => {
     await page.mouse.move(480, 470);
     for (let i = 0; i < notches; i++) await page.mouse.wheel(0, 120);
-    await page.waitForFunction((n) => (window.__SCROLL_DRAWN__ ?? -1) >= 0, notches, { timeout: 15000 }).catch(() => {});
+    const want = notches === 1 ? 0 : notches >= 20 ? 3 : notches >= 8 ? 2 : 1;
+    await page.waitForFunction((w) => window.__SCROLL_DRAWN__ === w, want, { timeout: 20000 }).catch(() => {});
   }, 800);
   const ref = await shotPage(`/src/?scene=${name}`, null, 1200);
   const metric = compare(ref, flow);
