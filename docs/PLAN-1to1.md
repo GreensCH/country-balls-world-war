@@ -221,3 +221,13 @@ selection_china 0%  selection_russia 0%
 ```
 
 注意：选中态场景首次加载在线上约需 2–3 秒（2.1MB gz + 纹理），验收脚本对选国流程等待 3.2s。
+
+### 12. 线上复验（扩展切片后，2026-11-29）
+
+```text
+menu 14.29%
+gameplay 1s 6.18% · 5s 5.66% · 10s 5.83% · 15s 5.98% · 30s 6.04% · 60s 6.04%
+selection_china 0% · selection_russia 0%
+```
+
+线上与本地逐项一致（`reports/parity/accept-live/report.json`）。

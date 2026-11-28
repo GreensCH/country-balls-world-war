@@ -41,6 +41,20 @@
     "errors": []
   },
   {
+    "name": "gameplay_10s",
+    "url": "/src/?game=1&country=china&new=1",
+    "ref": "reports/parity/ref/play_0600.png",
+    "wait": 10000,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_10s.png",
+    "metric": {
+      "diffPct": 5.83,
+      "mad": 1.08,
+      "psnr": 28.34
+    },
+    "errors": []
+  },
+  {
     "name": "gameplay_15s",
     "url": "/src/?game=1&country=china&new=1",
     "ref": "reports/parity/ref/play_0900.png",
@@ -55,23 +69,37 @@
     "errors": []
   },
   {
-    "name": "gameplay_60s",
+    "name": "gameplay_30s",
     "url": "/src/?game=1&country=china&new=1",
     "ref": "reports/parity/ref/play_1800.png",
+    "wait": 30000,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_30s.png",
+    "metric": {
+      "diffPct": 6.04,
+      "mad": 1.08,
+      "psnr": 28.4
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_60s",
+    "url": "/src/?game=1&country=china&new=1",
+    "ref": "reports/parity/ref/play_3600.png",
     "wait": 60000,
     "start": true,
     "shot": "reports/parity/accept-live/gameplay_60s.png",
     "metric": {
-      "diffPct": 6.39,
-      "mad": 1.45,
-      "psnr": 26.49
+      "diffPct": 6.04,
+      "mad": 1.06,
+      "psnr": 28.48
     },
     "errors": []
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept-live/tmp-1795900347983.png",
-    "shot": "reports/parity/accept-live/tmp-1795900343786.png",
+    "ref": "reports/parity/accept-live/tmp-1795901218114.png",
+    "shot": "reports/parity/accept-live/tmp-1795901214387.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -81,8 +109,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept-live/tmp-1795900357277.png",
-    "shot": "reports/parity/accept-live/tmp-1795900353584.png",
+    "ref": "reports/parity/accept-live/tmp-1795901227393.png",
+    "shot": "reports/parity/accept-live/tmp-1795901223953.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
