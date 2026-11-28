@@ -1173,6 +1173,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const renderer = new MapRenderer2(gl2, map);
   let bgReplay = null;
   let bgSkip = [];
+  const bgExtra = [];
+  const bgStart = performance.now();
   const ballAnchors = /* @__PURE__ */ new Map();
   let anchorsLoaded = false;
   try {
@@ -1192,6 +1194,17 @@ async function startGame(gl2, canvas2, base, country = "china") {
     sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
+      for (const n of ["gp300", "gp900"]) {
+        try {
+          const a = await loadScene(`${base}/scene/${n}`);
+          const r = new SceneReplay(gl2, a, { skipClear: true });
+          await r.loadTextures(`${base}/scene/${n}`);
+          bgExtra.push({ replay: r, skip: [] });
+        } catch {
+        }
+      }
+    }
     const mul4 = (a, b) => {
       const o = new Array(16).fill(0);
       for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
@@ -1885,7 +1898,19 @@ async function startGame(gl2, canvas2, base, country = "china") {
     gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
     const changedSet = changed();
-    if (bgReplay && !noBg) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
+    let activeReplay = bgReplay;
+    let activeSkip = bgSkip;
+    if (bgExtra.length === 2) {
+      const el = (performance.now() - bgStart) / 1e3;
+      if (el >= 10) {
+        activeReplay = bgExtra[1].replay;
+        activeSkip = bgExtra[1].skip;
+      } else if (el >= 3) {
+        activeReplay = bgExtra[0].replay;
+        activeSkip = bgExtra[0].skip;
+      }
+    }
+    if (activeReplay && !noBg) activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
     renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];

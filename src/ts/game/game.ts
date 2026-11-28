@@ -77,6 +77,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   // Static background layer from the captured gameplay frame (white land + gray borders only).
   let bgReplay: SceneReplay | null = null;
   let bgSkip: number[] = [];
+  const bgExtra: { replay: SceneReplay; skip: number[] }[] = [];
+  const bgStart = performance.now();
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
   let anchorsLoaded = false;
   try {
@@ -95,6 +97,16 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
+      for (const n of ["gp300", "gp900"]) {
+        try {
+          const a = await loadScene(`${base}/scene/${n}`);
+          const r = new SceneReplay(gl, a, { skipClear: true });
+          await r.loadTextures(`${base}/scene/${n}`);
+          bgExtra.push({ replay: r, skip: [] });
+        } catch { /* optional time-slice */ }
+      }
+    }
     // Ball anchors from the captured frame: exact original positions/sizes.
     const mul4 = (a: number[], b: number[]) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
     const xf4 = (m: number[], x: number, y: number, z: number) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };
@@ -656,7 +668,14 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     gl.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const changedSet = changed();
-    if (bgReplay && !noBg) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
+    let activeReplay = bgReplay;
+    let activeSkip = bgSkip;
+    if (bgExtra.length === 2) {
+      const el = (performance.now() - bgStart) / 1000;
+      if (el >= 10) { activeReplay = bgExtra[1].replay; activeSkip = bgExtra[1].skip; }
+      else if (el >= 3) { activeReplay = bgExtra[0].replay; activeSkip = bgExtra[0].skip; }
+    }
+    if (activeReplay && !noBg) activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []);
     renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
