@@ -86,6 +86,7 @@ if (sceneName) {
     let selectedCountry = "china";
     let scrolledReplay: SceneReplay | null = null;
     let scrollNotches = 0;
+    let scrolled = false;
     const showScrolled = async () => {
       const selBase = "assets/scene/menu_scrolled";
       try {
@@ -99,7 +100,8 @@ if (sceneName) {
     };
     canvas.addEventListener("wheel", (e) => {
       scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
-      if (scrollNotches >= 2) void showScrolled();
+      scrolled = scrollNotches >= 2;
+      if (scrolled) void showScrolled();
       else if (scrollNotches === 0) replay.draw();
     }, { passive: true });
     const selCache = new Map<string, SceneReplay>();
@@ -121,7 +123,10 @@ if (sceneName) {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (960 / rect.width);
       const y = (e.clientY - rect.top) * (600 / rect.height);
-      for (const [y0, y1, name] of rows) {
+      const activeRows: [number, number, string][] = scrolled
+        ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]]
+        : rows;
+      for (const [y0, y1, name] of activeRows) {
         if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; void drawSelected(name); return; }
       }
       if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }

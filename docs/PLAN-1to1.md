@@ -256,3 +256,10 @@ selection_china 0% · selection_russia 0%
 - 宝箱/卡牌/结算的 Sprite 与动画虽在构建里，但在本 demo 的菜单/对局流程中未被触发。
 
 因此当前只提供 5 个国家的选中态场景（澳/巴/加/中/俄），其余国家需要各自的选中态抓帧才能加入。
+
+### 15. 菜单滚动与选择（Round 90–91）
+
+- 滚轮下滚 ≥2 格：切到 `scene/menu_scrolled`（滚轮 3 格的原版画面，差异 9.97%）；
+- 滚回顶部：回到初始菜单；
+- 滚动态的行点击映射：378–408 Brazil、408–438 Canada、438–468 China、468–500 Russia、500–532 United states（仅已抓取选中态的国家可进入）；
+- 实测：滚动态点 Canada → 加拿大选中态；点 China → 中国选中态；START 进入 `?game=1&country=china`。
