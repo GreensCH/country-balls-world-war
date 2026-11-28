@@ -5,7 +5,7 @@ import { SceneReplay } from "../replay/renderer";
 import { BallRenderer } from "./ball-renderer";
 import { EdgeRenderer } from "./edge-renderer";
 
-const NEUTRAL = [0.95, 0.95, 0.95];
+const NEUTRAL = [1, 1, 1];
 const BLUE = [0.27, 0.49, 0.75];
 const RED = [0.85, 0.34, 0.32];
 const SELECT = [1.0, 0.83, 0.32];
@@ -44,6 +44,7 @@ const SHOW_EDGES = false;
 
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
+  const noBg = new URLSearchParams(location.search).get("nobg") === "1";
   const aiLevel = (new URLSearchParams(location.search).get("ai") || "normal") as "easy" | "normal" | "hard";
   const mode = (new URLSearchParams(location.search).get("mode") || "conquest") as "conquest" | "timed";
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
@@ -613,7 +614,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     gl.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (bgReplay) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
+    if (bgReplay && !noBg) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
     renderer.draw(colors);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];

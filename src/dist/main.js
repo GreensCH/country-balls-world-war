@@ -1001,7 +1001,7 @@ var EdgeRenderer = class {
 };
 
 // src/ts/game/game.ts
-var NEUTRAL = [0.95, 0.95, 0.95];
+var NEUTRAL = [1, 1, 1];
 var BLUE = [0.27, 0.49, 0.75];
 var RED = [0.85, 0.34, 0.32];
 var SELECT = [1, 0.83, 0.32];
@@ -1070,6 +1070,7 @@ function sfx(kind) {
 var SHOW_EDGES = false;
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
+  const noBg = new URLSearchParams(location.search).get("nobg") === "1";
   const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
   const mode = new URLSearchParams(location.search).get("mode") || "conquest";
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
@@ -1765,7 +1766,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
-    if (bgReplay) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
+    if (bgReplay && !noBg) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
     renderer.draw(colors);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
