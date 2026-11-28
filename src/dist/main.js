@@ -1184,7 +1184,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
+    const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : `${mapName}`);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);

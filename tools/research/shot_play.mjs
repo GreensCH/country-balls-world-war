@@ -13,6 +13,6 @@ await p.evaluate(() => window.__cg.pump(45));
 await p.mouse.click(425, 483);
 await p.evaluate(() => window.__cg.pump(45));
 await p.mouse.click(480, 551);
-await p.evaluate(() => window.__cg.pump(390));
+await p.evaluate((n) => window.__cg.pump(n), Number(process.argv[3] || 390));
 await p.locator("#unity-canvas").screenshot({ path: process.argv[2] || "/tmp/orig-gp3.png" });
 await b.close();

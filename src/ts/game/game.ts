@@ -87,7 +87,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
+    const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : `${mapName}`);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
