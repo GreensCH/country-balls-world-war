@@ -32,8 +32,9 @@ export class SceneReplay {
   private overlayFaces: boolean;
   private debugErrors = false;
   private samplerFix = false;
+  private skipClear = false;
 
-  constructor(gl: WebGL2RenderingContext, assets: SceneAssets, options: { flipY?: boolean; depth?: boolean; stencil?: boolean; overlayFaces?: boolean; debugErrors?: boolean; samplerFix?: boolean } = {}) {
+  constructor(gl: WebGL2RenderingContext, assets: SceneAssets, options: { flipY?: boolean; depth?: boolean; stencil?: boolean; overlayFaces?: boolean; debugErrors?: boolean; samplerFix?: boolean; skipClear?: boolean } = {}) {
     this.gl = gl;
     this.assets = assets;
     this.flipY = options.flipY !== false;
@@ -42,6 +43,7 @@ export class SceneReplay {
     this.overlayFaces = options.overlayFaces === true;
     this.debugErrors = options.debugErrors === true;
     this.samplerFix = (options as { samplerFix?: boolean }).samplerFix === true;
+    this.skipClear = options.skipClear === true;
     this.white = this.createWhiteTexture();
     this.compilePrograms();
     this.uploadBuffers();
@@ -271,11 +273,15 @@ export class SceneReplay {
 
   draw(only?: number, from?: number, to?: number, texFilter?: number, quiet = false, skip?: number[], front?: number[]): void {
     const gl = this.gl;
-    if (quiet) gl.clearColor(1, 0, 1, 1); else gl.clearColor(216 / 255, 220 / 255, 221 / 255, 1);
     gl.clearDepth(1);
     gl.clearStencil(0);
     gl.stencilMask(0xff);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    if (this.skipClear) {
+      gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    } else {
+      if (quiet) gl.clearColor(1, 0, 1, 1); else gl.clearColor(216 / 255, 220 / 255, 221 / 255, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    }
 
     let hadDraw = false;
     let order = this.assets.scene.draws.map((_, i) => i);
@@ -293,7 +299,7 @@ export class SceneReplay {
         const touchesDepthStencil = (mask & (gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT)) !== 0;
         // Unity clears the backbuffer colour at the end of its frame; replaying
         // that would erase the scene.
-        if (!touchesDepthStencil && hadDraw) continue;
+        if (!touchesDepthStencil && (hadDraw || this.skipClear)) continue;
         this.applyState(draw);
         const st = draw.state || {};
         if (st.clearColor) gl.clearColor(st.clearColor[0], st.clearColor[1], st.clearColor[2], st.clearColor[3]);

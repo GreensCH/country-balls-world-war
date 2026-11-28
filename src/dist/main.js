@@ -180,6 +180,7 @@ var SceneReplay = class {
   overlayFaces;
   debugErrors = false;
   samplerFix = false;
+  skipClear = false;
   constructor(gl2, assets, options = {}) {
     this.gl = gl2;
     this.assets = assets;
@@ -189,6 +190,7 @@ var SceneReplay = class {
     this.overlayFaces = options.overlayFaces === true;
     this.debugErrors = options.debugErrors === true;
     this.samplerFix = options.samplerFix === true;
+    this.skipClear = options.skipClear === true;
     this.white = this.createWhiteTexture();
     this.compilePrograms();
     this.uploadBuffers();
@@ -407,12 +409,16 @@ var SceneReplay = class {
   }
   draw(only, from, to, texFilter, quiet = false, skip, front) {
     const gl2 = this.gl;
-    if (quiet) gl2.clearColor(1, 0, 1, 1);
-    else gl2.clearColor(216 / 255, 220 / 255, 221 / 255, 1);
     gl2.clearDepth(1);
     gl2.clearStencil(0);
     gl2.stencilMask(255);
-    gl2.clear(gl2.COLOR_BUFFER_BIT | gl2.DEPTH_BUFFER_BIT | gl2.STENCIL_BUFFER_BIT);
+    if (this.skipClear) {
+      gl2.clear(gl2.DEPTH_BUFFER_BIT | gl2.STENCIL_BUFFER_BIT);
+    } else {
+      if (quiet) gl2.clearColor(1, 0, 1, 1);
+      else gl2.clearColor(216 / 255, 220 / 255, 221 / 255, 1);
+      gl2.clear(gl2.COLOR_BUFFER_BIT | gl2.DEPTH_BUFFER_BIT | gl2.STENCIL_BUFFER_BIT);
+    }
     let hadDraw = false;
     let order = this.assets.scene.draws.map((_, i) => i);
     if (front && front.length) order = [...front, ...order.filter((i) => !front.includes(i))];
@@ -427,7 +433,7 @@ var SceneReplay = class {
       if (draw.kind === "clear") {
         const mask = draw.mask || 0;
         const touchesDepthStencil = (mask & (gl2.DEPTH_BUFFER_BIT | gl2.STENCIL_BUFFER_BIT)) !== 0;
-        if (!touchesDepthStencil && hadDraw) continue;
+        if (!touchesDepthStencil && (hadDraw || this.skipClear)) continue;
         this.applyState(draw);
         const st = draw.state || {};
         if (st.clearColor) gl2.clearColor(st.clearColor[0], st.clearColor[1], st.clearColor[2], st.clearColor[3]);
@@ -1061,6 +1067,7 @@ function sfx(kind) {
   } catch {
   }
 }
+var SHOW_EDGES = false;
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
@@ -1092,7 +1099,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const ballAnchors = /* @__PURE__ */ new Map();
   try {
     const sceneAssets = await loadScene(`${base}/scene/gameplay`);
-    bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true });
+    bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/gameplay`);
     const keep = /* @__PURE__ */ new Set();
     sceneAssets.scene.draws.forEach((d, i) => {
@@ -1760,7 +1767,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     gl2.clear(gl2.COLOR_BUFFER_BIT);
     if (bgReplay) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
     renderer.draw(colors);
-    edges.draw(country === "china" ? 0.55 : 0.55);
+    if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;

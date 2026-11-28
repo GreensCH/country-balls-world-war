@@ -40,6 +40,8 @@ function sfx(kind: "click" | "attack" | "capture" | "warn") {
   } catch { /* audio unavailable */ }
 }
 
+const SHOW_EDGES = false;
+
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const aiLevel = (new URLSearchParams(location.search).get("ai") || "normal") as "easy" | "normal" | "hard";
@@ -71,7 +73,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
   try {
     const sceneAssets = await loadScene(`${base}/scene/gameplay`);
-    bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true });
+    bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/gameplay`);
     const keep = new Set<number>();
     sceneAssets.scene.draws.forEach((d, i) => {
@@ -613,7 +615,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (bgReplay) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
     renderer.draw(colors);
-    edges.draw(country === "china" ? 0.55 : 0.55);
+    if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;
