@@ -414,3 +414,19 @@ canada(209,151) russia(741,161) united_states(208,213) china(729,258) brazil(340
 ```
 
 点击后切换到对应选中态场景；验收新增 `ball_china` / `ball_russia` 两项，均 **0 差异**。
+
+### 31. 构建字符串揭示的“战役/核弹”系统（Round 107）
+
+从 `game/Build/*.data` 提取到的脚本与类型名表明游戏还有：
+
+```text
+SB.Campaigns|CampaignFinishPanel / CampaignRewardPanel / CampaignPanelElement
+CampaignRewardSystem / CampaignFinishHandler / ProgressCalculationSystem / UnlockWithProgress
+Campaigns/Campaign（场景）  NukeSystem / NukeWarEvent / NukeAttack / NukeTargetBase / TutorialNukeWar
+Assets/Scripts/UI/CampaignsMenuUI.cs  Assets/Scripts/Campaigns/SceneLoader.cs
+```
+
+即：**战役关卡、通关奖励（宝箱）、核弹事件** 是另一套模式/场景，当前 WebGL 构建只加载 `DK` 场景，
+捕获到的菜单（选国 + START）属于“快速对战”入口，战役入口在本 demo 中不可达。
+
+结论：卡牌/宝箱/战役无法在现有 demo 中抓帧，只能作为已知但不可达的内容记录。
