@@ -57,6 +57,26 @@ for (const st of states) {
   console.log(st.name, metric ? JSON.stringify(metric) : "no-ref", errors.length ? `errors=${errors.length}` : "");
   await page.close();
 }
+// selection flow: menu -> click country should render the captured selection scene
+async function shotPage(url, actions, wait) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
+  await page.goto(`${baseUrl}${url}`, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
+  if (actions) await actions(page);
+  await page.waitForTimeout(wait);
+  const path = `${outDir}/tmp-${Date.now()}.png`;
+  await page.locator("#game").screenshot({ path });
+  await page.close();
+  return path;
+}
+for (const [country, y] of [["china", 482], ["russia", 516]]) {
+  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 900);
+  const ref = await shotPage(`/src/?scene=menu_${country}`, null, 400);
+  const metric = compare(ref, flow);
+  results.push({ name: `selection_${country}`, ref, shot: flow, metric, errors: [] });
+  console.log(`selection_${country}`, JSON.stringify(metric));
+}
+
 await browser.close();
 writeFileSync(`${outDir}/report.json`, JSON.stringify(results, null, 2));
 console.log("report", `${outDir}/report.json`);

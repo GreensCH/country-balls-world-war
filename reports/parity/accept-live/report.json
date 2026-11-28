@@ -67,5 +67,27 @@
       "psnr": 26.49
     },
     "errors": []
+  },
+  {
+    "name": "selection_china",
+    "ref": "reports/parity/accept-live/tmp-1795898307860.png",
+    "shot": "reports/parity/accept-live/tmp-1795898304683.png",
+    "metric": {
+      "diffPct": 59.71,
+      "mad": 21.7,
+      "psnr": 15.74
+    },
+    "errors": []
+  },
+  {
+    "name": "selection_russia",
+    "ref": "reports/parity/accept-live/tmp-1795898313829.png",
+    "shot": "reports/parity/accept-live/tmp-1795898311008.png",
+    "metric": {
+      "diffPct": 61.21,
+      "mad": 24.81,
+      "psnr": 14.35
+    },
+    "errors": []
   }
 ]
