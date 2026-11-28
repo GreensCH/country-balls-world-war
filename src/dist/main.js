@@ -1191,7 +1191,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   let bgReplay = null;
   let bgSkip = [];
   const bgExtra = [];
-  const bgStart = performance.now();
+  let bgStart = 0;
   const ballAnchors = /* @__PURE__ */ new Map();
   let anchorsLoaded = false;
   try {
@@ -1922,6 +1922,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
     const changedSet = changed();
+    if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
     let activeSkip = bgSkip;
     if (bgExtra.length === 2) {

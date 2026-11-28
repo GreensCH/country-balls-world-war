@@ -79,7 +79,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let bgReplay: SceneReplay | null = null;
   let bgSkip: number[] = [];
   const bgExtra: { replay: SceneReplay; skip: number[] }[] = [];
-  const bgStart = performance.now();
+  let bgStart = 0;
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
   let anchorsLoaded = false;
   try {
@@ -678,6 +678,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     gl.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const changedSet = changed();
+    if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
     let activeSkip = bgSkip;
     if (bgExtra.length === 2) {
