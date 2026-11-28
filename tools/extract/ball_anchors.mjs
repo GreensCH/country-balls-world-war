@@ -9,8 +9,8 @@ const map = JSON.parse(readFileSync(`${mapDir}/provinces.json`, 'utf8'));
 const bufOf = (id) => { const b = bi[id]; return b ? bin.subarray(b.offset, b.offset + b.length) : null; };
 const mul = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
 const xf = (m, x, y, z) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };
-const w2s = (x, y) => { const vp = map.vp; const cx = vp[0] * x + vp[4] * y + vp[12], cy = vp[1] * x + vp[5] * y + vp[13], cw = vp[3] * x + vp[7] * y + vp[15] || 1; return [((cx / cw) * 0.5 + 0.5) * 960, (1 - ((cy / cw) * 0.5 + 0.5)) * 600]; };
-const anchors = [];
+const w2s = map.screenSpace ? (x, y) => [x, y] : (x, y) => { const vp = map.vp; const cx = vp[0] * x + vp[4] * y + vp[12], cy = vp[1] * x + vp[5] * y + vp[13], cw = vp[3] * x + vp[7] * y + vp[15] || 1; return [((cx / cw) * 0.5 + 0.5) * 960, (1 - ((cy / cw) * 0.5 + 0.5)) * 600]; };
+const anchors = {};
 for (const d of scene.draws) {
   if (d.kind === 'clear' || d.program !== 3474) continue;
   const flag = (d.textures || []).find((t) => t.target === 3553 && tex[t.id]?.w === 256);
@@ -56,7 +56,7 @@ for (const d of scene.draws) {
     let bd = 1e9;
     for (const p of map.provinces) { const sc = w2s((p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2); const dist = (sc[0] - cx) ** 2 + (sc[1] - cy) ** 2; if (dist < bd) { bd = dist; best = p.id; } }
   }
-  if (best >= 0) anchors.push({ x: +cx.toFixed(1), y: +cy.toFixed(1), size: +size.toFixed(1), pid: best });
+  if (best >= 0) anchors[best] = { x: +cx.toFixed(1), y: +cy.toFixed(1), size: +size.toFixed(1) };
 }
 writeFileSync(`${mapDir}/anchors.json`, JSON.stringify(anchors, null, 1));
-console.log('anchors', anchors.length);
+console.log('anchors', Object.keys(anchors).length);
