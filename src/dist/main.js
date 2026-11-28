@@ -1969,7 +1969,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(b.to);
       const [px, py] = renderer.project(sx, sy);
       const k = 1 - Math.min(1, troops[b.to] / 20);
-      ballsList.push({ x: px - 7 - 5 * k, y: py + 2, size: 15 + 7 * k, tex: country });
+      ballsList.push({ x: px - 6 - 3 * k, y: py + 1, size: 18 + 4 * k, tex: country });
     }
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
@@ -2073,7 +2073,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       }
     }
     ctx2d.font = "bold 13px system-ui, sans-serif";
-    for (const id of threatened) {
+    if (!hideUi) for (const id of threatened) {
       const [tsx, tsy] = renderer.screenOf(id);
       const [tpx, tpy] = renderer.project(tsx, tsy);
       const pulse = 0.6 + 0.4 * Math.sin(tNow / 180);
@@ -2084,7 +2084,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       ctx2d.fillStyle = "#fff";
       ctx2d.fillText("!", tpx - 2, tpy - 17);
     }
-    if (drag && drag.moved) {
+    if (!hideUi && drag && drag.moved) {
       const [sx, sy] = renderer.screenOf(drag.from);
       const [px, py] = renderer.project(sx, sy);
       ctx2d.strokeStyle = "rgba(40,90,160,.85)";
@@ -2120,6 +2120,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
         floats.splice(i, 1);
         continue;
       }
+      if (hideUi) continue;
       ctx2d.globalAlpha = 1 - age;
       ctx2d.font = "bold 15px system-ui, sans-serif";
       ctx2d.fillStyle = f.color;
