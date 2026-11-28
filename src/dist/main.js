@@ -407,7 +407,7 @@ var SceneReplay = class {
     }
     return out;
   }
-  draw(only, from, to, texFilter, quiet = false, skip, front) {
+  draw(only, from, to, texFilter, quiet = false, skip, front, programs) {
     const gl2 = this.gl;
     gl2.clearDepth(1);
     gl2.clearStencil(0);
@@ -430,6 +430,7 @@ var SceneReplay = class {
       if (skip && skip.includes(drawIndex)) continue;
       if (draw.hidden) continue;
       if (texFilter != null && !draw.textures.some((t) => t.id === texFilter)) continue;
+      if (programs && !programs.includes(draw.program)) continue;
       if (draw.kind === "clear") {
         const mask = draw.mask || 0;
         const touchesDepthStencil = (mask & (gl2.DEPTH_BUFFER_BIT | gl2.STENCIL_BUFFER_BIT)) !== 0;
@@ -1140,6 +1141,9 @@ function sfx(kind) {
 var SHOW_EDGES = false;
 var BALL_SHADE = false;
 var BALL_OUTLINE = true;
+var BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
+var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
+var FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
@@ -1863,7 +1867,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const anchor = ballAnchors.get(p.id);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
-      const size = anchor ? anchor.size : Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
+      const size = (anchor ? anchor.size : Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3))) * BALL_SCALE;
       const shaking = shakes.some((sh) => sh.id === p.id && tNow < sh.until);
       const sx2 = shaking ? Math.sin(tNow % 80 / 80 * Math.PI * 2) * 3 : 0;
       ballsList.push({ x: px + sx2, y: py, size, tex: owner[p.id] === 2 ? country : owner[p.id] === 3 ? thirdFlag : enemyFlag });
@@ -1892,37 +1896,40 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
-    ctx2d.save();
-    for (const b of ballsList) {
-      const r = b.size * 0.5;
-      if (BALL_OUTLINE) {
+    if (!FACE_REPLAY) {
+      ctx2d.save();
+      for (const b of ballsList) {
+        const r = b.size * 0.5;
+        if (BALL_OUTLINE) {
+          ctx2d.beginPath();
+          ctx2d.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2);
+          ctx2d.lineWidth = 1;
+          ctx2d.strokeStyle = "rgba(30,30,30,0.55)";
+          ctx2d.stroke();
+        }
+        const ex = r * 0.34, ey = -r * 0.1, er = r * 0.2, pr = r * 0.095;
+        for (const sx of [-1, 1]) {
+          ctx2d.beginPath();
+          ctx2d.ellipse(b.x + sx * ex, b.y + ey, er, er * 1.15, 0, 0, Math.PI * 2);
+          ctx2d.fillStyle = "#fff";
+          ctx2d.fill();
+          ctx2d.lineWidth = Math.max(1, r * 0.1);
+          ctx2d.strokeStyle = "#1b1b1b";
+          ctx2d.stroke();
+          ctx2d.beginPath();
+          ctx2d.arc(b.x + sx * ex, b.y + ey + er * 0.15, pr, 0, Math.PI * 2);
+          ctx2d.fillStyle = "#1b1b1b";
+          ctx2d.fill();
+        }
         ctx2d.beginPath();
-        ctx2d.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2);
-        ctx2d.lineWidth = 1;
-        ctx2d.strokeStyle = "rgba(30,30,30,0.55)";
-        ctx2d.stroke();
-      }
-      const ex = r * 0.34, ey = -r * 0.1, er = r * 0.2, pr = r * 0.095;
-      for (const sx of [-1, 1]) {
-        ctx2d.beginPath();
-        ctx2d.ellipse(b.x + sx * ex, b.y + ey, er, er * 1.15, 0, 0, Math.PI * 2);
-        ctx2d.fillStyle = "#fff";
-        ctx2d.fill();
-        ctx2d.lineWidth = Math.max(1, r * 0.1);
+        ctx2d.arc(b.x, b.y + r * 0.16, r * 0.26, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx2d.lineWidth = Math.max(1.2, r * 0.11);
         ctx2d.strokeStyle = "#1b1b1b";
         ctx2d.stroke();
-        ctx2d.beginPath();
-        ctx2d.arc(b.x + sx * ex, b.y + ey + er * 0.15, pr, 0, Math.PI * 2);
-        ctx2d.fillStyle = "#1b1b1b";
-        ctx2d.fill();
       }
-      ctx2d.beginPath();
-      ctx2d.arc(b.x, b.y + r * 0.16, r * 0.26, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx2d.lineWidth = Math.max(1.2, r * 0.11);
-      ctx2d.strokeStyle = "#1b1b1b";
-      ctx2d.stroke();
+      ctx2d.restore();
     }
-    ctx2d.restore();
+    if (bgReplay && FACE_REPLAY) bgReplay.draw(void 0, void 0, void 0, 357, false, bgSkip, []);
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
       if (id >= 0) {
@@ -1948,7 +1955,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
-      const ny = py + size * 0.95 + 6;
+      const ny = py + size * 0.95 + NY_OFF;
       let nx = px;
       const widths = [];
       for (const ch of label) {

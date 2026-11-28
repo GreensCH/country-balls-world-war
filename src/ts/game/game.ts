@@ -43,6 +43,9 @@ function sfx(kind: "click" | "attack" | "capture" | "warn") {
 const SHOW_EDGES = false;
 const BALL_SHADE = false;
 const BALL_OUTLINE = true;
+const BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
+const NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
+const FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
@@ -640,7 +643,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const anchor = ballAnchors.get(p.id);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
-      const size = anchor ? anchor.size : Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
+      const size = (anchor ? anchor.size : Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0))) * BALL_SCALE;
       const shaking = shakes.some((sh) => sh.id === p.id && tNow < sh.until);
       const sx2 = shaking ? Math.sin((tNow % 80) / 80 * Math.PI * 2) * 3 : 0;
       ballsList.push({ x: px + sx2, y: py, size, tex: owner[p.id] === 2 ? country : owner[p.id] === 3 ? thirdFlag : enemyFlag });
@@ -666,6 +669,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (threatened.length > lastThreat && tNow - lastThreatSfx > 3000) { lastThreatSfx = tNow; sfx("warn"); }
     lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
+    if (!FACE_REPLAY) {
     ctx2d.save();
     for (const b of ballsList) {
       const r = b.size * 0.5;
@@ -691,6 +695,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       ctx2d.lineWidth = Math.max(1.2, r * 0.11); ctx2d.strokeStyle = "#1b1b1b"; ctx2d.stroke();
     }
     ctx2d.restore();
+    }
+    if (bgReplay && FACE_REPLAY) bgReplay.draw(undefined, undefined, undefined, 357, false, bgSkip, []);
 
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
@@ -717,7 +723,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
-      const ny = py + size * 0.95 + 6;
+      const ny = py + size * 0.95 + NY_OFF;
       let nx = px;
       const widths: number[] = [];
       for (const ch of label) { const sp = digitSprites.get(ch); widths.push(sp ? sp.width : 7); }

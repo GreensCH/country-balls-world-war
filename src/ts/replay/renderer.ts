@@ -271,7 +271,7 @@ export class SceneReplay {
     return out;
   }
 
-  draw(only?: number, from?: number, to?: number, texFilter?: number, quiet = false, skip?: number[], front?: number[]): void {
+  draw(only?: number, from?: number, to?: number, texFilter?: number, quiet = false, skip?: number[], front?: number[], programs?: number[]): void {
     const gl = this.gl;
     gl.clearDepth(1);
     gl.clearStencil(0);
@@ -294,6 +294,7 @@ export class SceneReplay {
       if (skip && skip.includes(drawIndex)) continue;
       if ((draw as unknown as { hidden?: boolean }).hidden) continue;
       if (texFilter != null && !draw.textures.some((t) => t.id === texFilter)) continue;
+      if (programs && !programs.includes(draw.program)) continue;
       if (draw.kind === "clear") {
         const mask = draw.mask || 0;
         const touchesDepthStencil = (mask & (gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT)) !== 0;
