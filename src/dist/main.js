@@ -1146,8 +1146,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
   overlay.style.cssText = "position:absolute;inset:0;pointer-events:none";
   canvas2.parentElement?.appendChild(overlay);
   const ctx2d = overlay.getContext("2d");
+  const topbar = document.createElement("div");
+  topbar.style.cssText = "position:absolute;left:10px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:6;max-width:calc(100% - 120px)";
+  canvas2.parentElement?.appendChild(topbar);
   const picker = document.createElement("select");
-  picker.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  picker.title = "\u56FD\u5BB6\u65D7\u5E1C";
+  picker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const f of FLAGS) {
     const o = document.createElement("option");
     o.value = f;
@@ -1158,9 +1162,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
   picker.addEventListener("change", () => {
     location.search = `?game=1&country=${picker.value}`;
   });
-  canvas2.parentElement?.appendChild(picker);
+  topbar.appendChild(picker);
   const aiPicker = document.createElement("select");
-  aiPicker.style.cssText = "position:absolute;left:76px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  aiPicker.title = "AI \u96BE\u5EA6";
+  aiPicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const lvl of ["easy", "normal", "hard"]) {
     const o = document.createElement("option");
     o.value = lvl;
@@ -1171,9 +1176,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
   aiPicker.addEventListener("change", () => {
     location.search = `?game=1&country=${country}&ai=${aiPicker.value}`;
   });
-  canvas2.parentElement?.appendChild(aiPicker);
+  topbar.appendChild(aiPicker);
   const modePicker = document.createElement("select");
-  modePicker.style.cssText = "position:absolute;left:156px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  modePicker.title = "\u6E38\u620F\u6A21\u5F0F";
+  modePicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const m of ["conquest", "timed"]) {
     const o = document.createElement("option");
     o.value = m;
@@ -1184,10 +1190,11 @@ async function startGame(gl2, canvas2, base, country = "china") {
   modePicker.addEventListener("change", () => {
     location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`;
   });
-  canvas2.parentElement?.appendChild(modePicker);
+  topbar.appendChild(modePicker);
   const MAPS = ["china", "brazil", "canada", "russia", "australia", "usa", "afghanistan"];
   const mapPicker = document.createElement("select");
-  mapPicker.style.cssText = "position:absolute;left:236px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  mapPicker.title = "\u533A\u57DF\u5730\u56FE";
+  mapPicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const m of MAPS) {
     const o = document.createElement("option");
     o.value = m;
@@ -1199,7 +1206,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const nextCountry = FLAGS.includes(mapPicker.value) ? mapPicker.value : country;
     location.search = `?game=1&country=${nextCountry}&map=${mapPicker.value}`;
   });
-  canvas2.parentElement?.appendChild(mapPicker);
+  topbar.appendChild(mapPicker);
   const muteBtn = document.createElement("button");
   muteBtn.textContent = sfxMuted ? "\u{1F507}" : "\u{1F50A}";
   muteBtn.style.cssText = "position:absolute;right:12px;top:10px;font:14px system-ui;padding:3px 7px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
@@ -1214,7 +1221,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   canvas2.parentElement?.appendChild(muteBtn);
   const resetBtn = document.createElement("button");
   resetBtn.textContent = "\u91CD\u5F00";
-  resetBtn.style.cssText = "position:absolute;left:330px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  resetBtn.title = "\u6E05\u6863\u91CD\u5F00";
+  resetBtn.style.cssText = "font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer";
   resetBtn.addEventListener("click", () => {
     try {
       localStorage.removeItem("cbww.save.v1");
@@ -1222,7 +1230,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     location.search = `?game=1&country=${country}&new=1`;
   });
-  canvas2.parentElement?.appendChild(resetBtn);
+  topbar.appendChild(resetBtn);
   const cardBar = document.createElement("div");
   cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
   canvas2.parentElement?.appendChild(cardBar);

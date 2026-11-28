@@ -127,38 +127,46 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   canvas.parentElement?.appendChild(overlay);
   const ctx2d = overlay.getContext("2d")!;
 
+  const topbar = document.createElement("div");
+  topbar.style.cssText = "position:absolute;left:10px;top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:6;max-width:calc(100% - 120px)";
+  canvas.parentElement?.appendChild(topbar);
+
   const picker = document.createElement("select");
-  picker.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  picker.title = "国家旗帜";
+  picker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const f of FLAGS) {
     const o = document.createElement("option");
     o.value = f; o.textContent = f; o.selected = f === country;
     picker.appendChild(o);
   }
   picker.addEventListener("change", () => { location.search = `?game=1&country=${picker.value}`; });
-  canvas.parentElement?.appendChild(picker);
+  topbar.appendChild(picker);
   const aiPicker = document.createElement("select");
-  aiPicker.style.cssText = "position:absolute;left:76px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  aiPicker.title = "AI 难度";
+  aiPicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const lvl of ["easy", "normal", "hard"]) {
     const o = document.createElement("option");
     o.value = lvl; o.textContent = lvl; o.selected = lvl === aiLevel;
     aiPicker.appendChild(o);
   }
   aiPicker.addEventListener("change", () => { location.search = `?game=1&country=${country}&ai=${aiPicker.value}`; });
-  canvas.parentElement?.appendChild(aiPicker);
+  topbar.appendChild(aiPicker);
 
   const modePicker = document.createElement("select");
-  modePicker.style.cssText = "position:absolute;left:156px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  modePicker.title = "游戏模式";
+  modePicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const m of ["conquest", "timed"]) {
     const o = document.createElement("option");
     o.value = m; o.textContent = m; o.selected = m === mode;
     modePicker.appendChild(o);
   }
   modePicker.addEventListener("change", () => { location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`; });
-  canvas.parentElement?.appendChild(modePicker);
+  topbar.appendChild(modePicker);
 
   const MAPS = ["china", "brazil", "canada", "russia", "australia", "usa", "afghanistan"];
   const mapPicker = document.createElement("select");
-  mapPicker.style.cssText = "position:absolute;left:236px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  mapPicker.title = "区域地图";
+  mapPicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";
   for (const m of MAPS) {
     const o = document.createElement("option");
     o.value = m; o.textContent = m; o.selected = m === mapName;
@@ -168,7 +176,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     const nextCountry = FLAGS.includes(mapPicker.value) ? mapPicker.value : country;
     location.search = `?game=1&country=${nextCountry}&map=${mapPicker.value}`;
   });
-  canvas.parentElement?.appendChild(mapPicker);
+  topbar.appendChild(mapPicker);
 
   const muteBtn = document.createElement("button");
   muteBtn.textContent = sfxMuted ? "🔇" : "🔊";
@@ -182,9 +190,10 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
 
   const resetBtn = document.createElement("button");
   resetBtn.textContent = "重开";
-  resetBtn.style.cssText = "position:absolute;left:330px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  resetBtn.title = "清档重开";
+  resetBtn.style.cssText = "font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer";
   resetBtn.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
-  canvas.parentElement?.appendChild(resetBtn);
+  topbar.appendChild(resetBtn);
 
   const cardBar = document.createElement("div");
   cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
