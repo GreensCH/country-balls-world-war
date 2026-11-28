@@ -112,6 +112,7 @@ if (sceneName) {
         ? await loadReplay("assets/scene/menu_scrolled2", "s2")
         : await loadReplay("assets/scene/menu_scrolled", "s1");
       r?.draw();
+      (window as unknown as { __SCROLL_DRAWN__?: number }).__SCROLL_DRAWN__ = which;
     };
     canvas.addEventListener("wheel", (e) => {
       scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));

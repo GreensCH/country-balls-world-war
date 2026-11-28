@@ -73,7 +73,14 @@ async function shotPage(url, actions, wait) {
   if (actions) await actions(page);
   await page.waitForTimeout(wait);
   const path = `${outDir}/tmp-${Date.now()}.png`;
-  await page.locator("#game").screenshot({ path });
+  let prev = null;
+  for (let i = 0; i < 20; i++) {
+    const buf = await page.locator("#game").screenshot();
+    if (prev && buf.equals(prev)) { writeFileSync(path, buf); break; }
+    prev = buf;
+    await page.waitForTimeout(400);
+    if (i === 19) writeFileSync(path, buf);
+  }
   await page.close();
   return path;
 }
@@ -81,7 +88,8 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   const flow = await shotPage("/src/?scene=menu", async (page) => {
     await page.mouse.move(480, 470);
     for (let i = 0; i < notches; i++) await page.mouse.wheel(0, 120);
-  }, 2200);
+    await page.waitForFunction((n) => (window.__SCROLL_DRAWN__ ?? -1) >= 0, notches, { timeout: 15000 }).catch(() => {});
+  }, 800);
   const ref = await shotPage(`/src/?scene=${name}`, null, 1200);
   const metric = compare(ref, flow);
   results.push({ name: `scroll_${name}`, ref, shot: flow, metric, errors: [] });

@@ -2317,6 +2317,7 @@ if (params.get("game") === "1") {
       const showScrolled = async (which) => {
         const r = which === 0 ? await loadReplay("assets/scene/menu_scrolled1", "s0") : which === 3 ? await loadReplay("assets/scene/menu_scrolled3", "s3") : which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
         r?.draw();
+        window.__SCROLL_DRAWN__ = which;
       };
       canvas.addEventListener("wheel", (e) => {
         scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
