@@ -13,7 +13,7 @@
  * 不需要 GitHub token：推送走 SSH，线上校验走公开 HTTP。
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -100,7 +100,14 @@ try {
   if (skipBuild) {
     ok("按 --skip-build 跳过");
   } else {
-    node("src/build.mjs", [], { capture: false });
+    try {
+      node("src/build.mjs", [], { capture: false });
+    } catch (error) {
+      if (!existsSync("node_modules/esbuild")) {
+        throw new Error("缺 esbuild：先在仓库根执行 `npm install`，再重新 `npm run deploy`。");
+      }
+      throw error;
+    }
     ok("esbuild 完成");
   }
 
