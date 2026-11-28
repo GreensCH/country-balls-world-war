@@ -1838,9 +1838,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
         continue;
       }
       const step = b.rate * dt;
-      if (troops[b.to] > step) {
-        troops[b.to] -= step;
+      if (troops[b.to] > 1.05) {
+        troops[b.to] = Math.max(1, troops[b.to] - step);
       } else {
+        b.hold = (b.hold || 0) + dt;
+        if (b.hold < 6) continue;
+      }
+      if (troops[b.to] <= 1.05 && (b.hold || 0) >= 6) {
         owner[b.to] = owner[b.from];
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);

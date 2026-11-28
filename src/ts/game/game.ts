@@ -183,7 +183,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let streakUntil = 0;
   let nextAttackUntil = 0;
   const flights: { from: number; to: number; t0: number; tex: string }[] = [];
-  const battles: { from: number; to: number; rate: number }[] = [];
+  const battles: { from: number; to: number; rate: number; hold?: number }[] = [];
   const floats: { x: number; y: number; text: string; color: string; t0: number }[] = [];
   const flashes: { id: number; until: number }[] = [];
   const shakes: { id: number; until: number }[] = [];
@@ -600,8 +600,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const b = battles[i];
       if (owner[b.from] === 0 || owner[b.to] === owner[b.from]) { battles.splice(i, 1); continue; }
       const step = b.rate * dt;
-      if (troops[b.to] > step) { troops[b.to] -= step; }
+      if (troops[b.to] > 1.05) { troops[b.to] = Math.max(1, troops[b.to] - step); }
       else {
+        b.hold = (b.hold || 0) + dt;
+        if (b.hold < 6) continue;
+      }
+      if (troops[b.to] <= 1.05 && (b.hold || 0) >= 6) {
         owner[b.to] = owner[b.from];
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
