@@ -1088,6 +1088,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const renderer = new MapRenderer2(gl2, map);
   let bgReplay = null;
   let bgSkip = [];
+  const ballAnchors = /* @__PURE__ */ new Map();
   try {
     const sceneAssets = await loadScene(`${base}/scene/gameplay`);
     bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true });
@@ -1099,6 +1100,56 @@ async function startGame(gl2, canvas2, base, country = "china") {
       if (c && c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99) keep.add(i);
     });
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+    const mul4 = (a, b) => {
+      const o = new Array(16).fill(0);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+        let s = 0;
+        for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+        o[c * 4 + r] = s;
+      }
+      return o;
+    };
+    const xf4 = (m, x, y, z) => {
+      const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1;
+      return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w];
+    };
+    for (const d of sceneAssets.scene.draws) {
+      if (d.kind === "clear" || d.program !== 3474) continue;
+      const flag = (d.textures || []).find((t) => t.target === 3553 && sceneAssets.textures[t.id]?.w === 256);
+      if (!flag || d.count < 20 || d.count > 400) continue;
+      const pos = d.attrs.find((a) => a.size === 3 && a.type === 5126);
+      const bi2 = pos ? sceneAssets.bufferIndex[pos.buffer] : null;
+      const pb = bi2 ? sceneAssets.buffers.subarray(bi2.offset, bi2.offset + bi2.length) : null;
+      const o2w = d.uniforms["hlslcc_mtx4x4unity_ObjectToWorld[0]"]?.value;
+      const vp = d.uniforms["hlslcc_mtx4x4unity_MatrixVP[0]"]?.value;
+      if (!pb || !o2w || !vp || !pos) continue;
+      const dv = new DataView(pb.buffer, pb.byteOffset, pb.byteLength);
+      const m = mul4(vp, o2w);
+      const stride = pos.stride || 12, off = pos.offset || 0, n = Math.min(80, Math.floor((pb.length - off) / stride));
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let i = 0; i < n; i++) {
+        const o = off + i * stride;
+        if (o + 12 > pb.length) break;
+        const [x, y] = xf4(m, dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true));
+        const sx = (x * 0.5 + 0.5) * 960, sy = (1 - (y * 0.5 + 0.5)) * 600;
+        x0 = Math.min(x0, sx);
+        x1 = Math.max(x1, sx);
+        y0 = Math.min(y0, sy);
+        y1 = Math.max(y1, sy);
+      }
+      if (x1 - x0 < 8 || y1 - y0 < 8) continue;
+      const cxs = (x0 + x1) / 2, cys = (y0 + y1) / 2, sz = Math.max(x1 - x0, y1 - y0);
+      let best = -1, bd = 1e9;
+      for (const p of map.provinces) {
+        const sc = renderer.screenOf(p.id);
+        const dist = (sc[0] - cxs) ** 2 + (sc[1] - cys) ** 2;
+        if (dist < bd) {
+          bd = dist;
+          best = p.id;
+        }
+      }
+      if (best >= 0 && bd < 3600) ballAnchors.set(best, { x: cxs, y: cys, size: sz });
+    }
   } catch {
     bgReplay = null;
   }
@@ -1705,9 +1756,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const ballsList = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;
-      const [sx, sy] = renderer.screenOf(p.id);
+      const anchor = ballAnchors.get(p.id);
+      const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
-      const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
+      const size = anchor ? anchor.size : Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
       const shaking = shakes.some((sh) => sh.id === p.id && tNow < sh.until);
       const sx2 = shaking ? Math.sin(tNow % 80 / 80 * Math.PI * 2) * 3 : 0;
       ballsList.push({ x: px + sx2, y: py, size, tex: owner[p.id] === 2 ? country : owner[p.id] === 3 ? thirdFlag : enemyFlag });
@@ -1738,13 +1790,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
     ctx2d.save();
     for (const b of ballsList) {
       const r = b.size * 0.5;
-      const ex = r * 0.38, ey = -r * 0.12, er = r * 0.17, pr = r * 0.085;
+      const ex = r * 0.34, ey = -r * 0.1, er = r * 0.2, pr = r * 0.095;
       for (const sx of [-1, 1]) {
         ctx2d.beginPath();
         ctx2d.ellipse(b.x + sx * ex, b.y + ey, er, er * 1.15, 0, 0, Math.PI * 2);
         ctx2d.fillStyle = "#fff";
         ctx2d.fill();
-        ctx2d.lineWidth = Math.max(1, r * 0.07);
+        ctx2d.lineWidth = Math.max(1, r * 0.1);
         ctx2d.strokeStyle = "#1b1b1b";
         ctx2d.stroke();
         ctx2d.beginPath();
@@ -1753,8 +1805,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
         ctx2d.fill();
       }
       ctx2d.beginPath();
-      ctx2d.arc(b.x, b.y + r * 0.18, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx2d.lineWidth = Math.max(1.2, r * 0.09);
+      ctx2d.arc(b.x, b.y + r * 0.16, r * 0.26, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx2d.lineWidth = Math.max(1.2, r * 0.11);
       ctx2d.strokeStyle = "#1b1b1b";
       ctx2d.stroke();
     }
