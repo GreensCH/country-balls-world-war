@@ -45,6 +45,7 @@ const BALL_SHADE = false;
 const BALL_OUTLINE = true;
 const BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 const NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
+const NUM_ALL = new URLSearchParams(location.search).get("nums") === "1";
 const FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 const FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 
@@ -783,7 +784,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const [sx, sy] = renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
-      if (!changedSet.has(p.id)) continue;
+      if (!changedSet.has(p.id) && !NUM_ALL) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
       const ny = py + size * 0.95 + NY_OFF;

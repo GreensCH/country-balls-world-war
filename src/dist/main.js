@@ -1158,6 +1158,7 @@ var SHOW_EDGES = false;
 var BALL_SHADE = false;
 var BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
+var NUM_ALL = new URLSearchParams(location.search).get("nums") === "1";
 var FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
 var FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 async function startGame(gl2, canvas2, base, country = "china") {
@@ -2040,7 +2041,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const [sx, sy] = renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
-      if (!changedSet.has(p.id)) continue;
+      if (!changedSet.has(p.id) && !NUM_ALL) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
       const ny = py + size * 0.95 + NY_OFF;
