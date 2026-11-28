@@ -1842,7 +1842,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
         troops[b.to] -= step;
       } else {
         owner[b.to] = 2;
-        troops[b.to] = Math.max(1, troops[b.to] + Math.min(troops[b.from] - 1, 30));
+        troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
         battles.splice(i, 1);
         const [sx, sy] = renderer.screenOf(b.to);
