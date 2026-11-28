@@ -1167,9 +1167,9 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const mode = new URLSearchParams(location.search).get("mode") || "conquest";
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
   const AI = {
-    easy: { interval: 18, chance: 0.2, growth: 0.4 },
-    normal: { interval: 12, chance: 0.25, growth: 0.5 },
-    hard: { interval: 7, chance: 0.5, growth: 0.7 }
+    easy: { interval: 30, chance: 0.15, growth: 0.4 },
+    normal: { interval: 20, chance: 0.2, growth: 0.5 },
+    hard: { interval: 10, chance: 0.4, growth: 0.7 }
   }[aiLevel];
   const wantedMap = new URLSearchParams(location.search).get("map") || country;
   let mapName = wantedMap;
