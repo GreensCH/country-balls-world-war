@@ -5,6 +5,7 @@ import { loadScene } from "./replay/loader";
 import { SceneReplay } from "./replay/renderer";
 import { OverlayRenderer } from "./replay/overlay-renderer";
 import { startGame } from "./game/game";
+import { GameAudio } from "./game/audio";
 import { loadProvinces } from "./game/provinces";
 import { MapRenderer as ProvMapRenderer } from "./game/map-renderer";
 
@@ -79,6 +80,9 @@ if (sceneName) {
   (window as unknown as { __READY__: boolean }).__READY__ = true;
   (window as unknown as { __REPLAY__: SceneReplay }).__REPLAY__ = replay;
   if (sceneName === "menu") {
+    const menuAudio = new GameAudio("assets");
+    let themeStarted = false;
+    canvas.addEventListener("pointerdown", () => { if (!themeStarted) { themeStarted = true; menuAudio.playTheme(); } }, { once: false });
     let selectedCountry = "china";
     const selCache = new Map<string, SceneReplay>();
     const drawSelected = async (name: string) => {

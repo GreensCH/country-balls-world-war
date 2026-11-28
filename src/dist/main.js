@@ -838,6 +838,70 @@ var MapRenderer2 = class {
   }
 };
 
+// src/ts/game/audio.ts
+var FILES = {
+  click: "Button_-_Click.m4a",
+  open: "Open.m4a",
+  purchase: "Purchase.m4a",
+  get: "Get_1.m4a",
+  get2: "Get_2.m4a",
+  cheer: "Cheer.m4a",
+  lose: "Lose_1.m4a",
+  youLose: "You_Lose_(5).m4a",
+  attack1: "Attack_1.m4a",
+  attack2: "Attack_2.m4a",
+  attack3: "Attack_3.m4a",
+  damage1: "Damage_1.m4a",
+  damage2: "Damage_2.m4a",
+  damage3: "Damage_3.m4a",
+  theme: "Rezoner-Pirates-Theme.m4a",
+  happy: "Happy_walk.m4a",
+  nuke: "etfx_explosion_nuke.m4a",
+  power: "Special_&_Powerup_(11).m4a"
+};
+var GameAudio = class {
+  base;
+  muted = false;
+  theme = null;
+  constructor(base) {
+    this.base = base;
+  }
+  url(key) {
+    const f = FILES[key];
+    return f ? `${this.base}/audio/${encodeURIComponent(f)}` : null;
+  }
+  play(key, volume = 0.5) {
+    if (this.muted) return;
+    const src = this.url(key);
+    if (!src) return;
+    try {
+      const a = new Audio(src);
+      a.volume = volume;
+      void a.play().catch(() => {
+      });
+    } catch {
+    }
+  }
+  playTheme() {
+    if (this.muted || !FILES.theme) return;
+    if (!this.theme) {
+      this.theme = new Audio(this.url("theme"));
+      this.theme.loop = true;
+      this.theme.volume = 0.25;
+    }
+    void this.theme.play().catch(() => {
+    });
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.theme) {
+      if (m) this.theme.pause();
+      else void this.theme.play().catch(() => {
+      });
+    }
+  }
+};
+
 // src/ts/game/ball-renderer.ts
 var VS4 = `#version 300 es
 layout(location = 0) in vec2 aPos;
@@ -1110,56 +1174,18 @@ function mulberry(seed) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-var audioCtx = null;
 var sfxMuted = false;
 try {
   sfxMuted = localStorage.getItem("cbww.mute") === "1";
 } catch {
 }
+var gameAudio = new GameAudio("assets");
 function sfx(kind) {
   if (sfxMuted) return;
-  try {
-    audioCtx = audioCtx || new AudioContext();
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    if (kind === "click") {
-      o.frequency.value = 520;
-      g.gain.setValueAtTime(0.05, t);
-      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.08);
-      o.start(t);
-      o.stop(t + 0.09);
-    }
-    if (kind === "attack") {
-      o.type = "square";
-      o.frequency.setValueAtTime(300, t);
-      o.frequency.exponentialRampToValueAtTime(160, t + 0.12);
-      g.gain.setValueAtTime(0.06, t);
-      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.15);
-      o.start(t);
-      o.stop(t + 0.16);
-    }
-    if (kind === "warn") {
-      o.type = "sine";
-      o.frequency.setValueAtTime(220, t);
-      g.gain.setValueAtTime(0.05, t);
-      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.2);
-      o.start(t);
-      o.stop(t + 0.22);
-    }
-    if (kind === "capture") {
-      o.type = "triangle";
-      o.frequency.setValueAtTime(440, t);
-      o.frequency.setValueAtTime(660, t + 0.09);
-      g.gain.setValueAtTime(0.07, t);
-      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.3);
-      o.start(t);
-      o.stop(t + 0.32);
-    }
-  } catch {
-  }
+  if (kind === "click") gameAudio.play("click", 0.4);
+  else if (kind === "attack") gameAudio.play(["attack1", "attack2", "attack3"][Math.floor(Math.random() * 3)], 0.45);
+  else if (kind === "capture") gameAudio.play("get", 0.5);
+  else gameAudio.play("damage1", 0.4);
 }
 var SHOW_EDGES = false;
 var BALL_SHADE = false;
@@ -1636,25 +1662,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     endModal.appendChild(again);
     endModal.style.display = hideUi ? "none" : "block";
     try {
-      if (!sfxMuted) {
-        const ac = audioCtx || new AudioContext();
-        audioCtx = ac;
-        const notes = win ? [523, 659, 784] : [392, 311, 233];
-        notes.forEach((f, i) => {
-          const o = ac.createOscillator();
-          const g = ac.createGain();
-          o.type = "triangle";
-          o.frequency.value = f;
-          o.connect(g);
-          g.connect(ac.destination);
-          const t0 = ac.currentTime + i * 0.12;
-          g.gain.setValueAtTime(1e-3, t0);
-          g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
-          g.gain.exponentialRampToValueAtTime(1e-3, t0 + 0.16);
-          o.start(t0);
-          o.stop(t0 + 0.18);
-        });
-      }
+      if (!sfxMuted) gameAudio.play(win ? "cheer" : "youLose", 0.6);
     } catch {
     }
   };
@@ -2271,6 +2279,14 @@ if (params.get("game") === "1") {
     window.__READY__ = true;
     window.__REPLAY__ = replay;
     if (sceneName === "menu") {
+      const menuAudio = new GameAudio("assets");
+      let themeStarted = false;
+      canvas.addEventListener("pointerdown", () => {
+        if (!themeStarted) {
+          themeStarted = true;
+          menuAudio.playTheme();
+        }
+      }, { once: false });
       let selectedCountry = "china";
       const selCache = /* @__PURE__ */ new Map();
       const drawSelected = async (name) => {

@@ -1,6 +1,7 @@
 import { loadProvinces, type ProvinceMap } from "./provinces";
 import { MapRenderer } from "./map-renderer";
 import { loadScene } from "../replay/loader";
+import { GameAudio } from "./audio";
 import { SceneReplay } from "../replay/renderer";
 import { BallRenderer } from "./ball-renderer";
 import { EdgeRenderer } from "./edge-renderer";
@@ -22,22 +23,15 @@ function mulberry(seed: number) {
   };
 }
 
-let audioCtx: AudioContext | null = null;
 let sfxMuted = false;
 try { sfxMuted = localStorage.getItem("cbww.mute") === "1"; } catch { /* ignore */ }
+const gameAudio = new GameAudio("assets");
 function sfx(kind: "click" | "attack" | "capture" | "warn") {
   if (sfxMuted) return;
-  try {
-    audioCtx = audioCtx || new AudioContext();
-    const t = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.connect(g); g.connect(audioCtx.destination);
-    if (kind === "click") { o.frequency.value = 520; g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.start(t); o.stop(t + 0.09); }
-    if (kind === "attack") { o.type = "square"; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.12); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.start(t); o.stop(t + 0.16); }
-    if (kind === "warn") { o.type = "sine"; o.frequency.setValueAtTime(220, t); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.start(t); o.stop(t + 0.22); }
-    if (kind === "capture") { o.type = "triangle"; o.frequency.setValueAtTime(440, t); o.frequency.setValueAtTime(660, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.start(t); o.stop(t + 0.32); }
-  } catch { /* audio unavailable */ }
+  if (kind === "click") gameAudio.play("click", 0.4);
+  else if (kind === "attack") gameAudio.play(["attack1", "attack2", "attack3"][Math.floor(Math.random() * 3)], 0.45);
+  else if (kind === "capture") gameAudio.play("get", 0.5);
+  else gameAudio.play("damage1", 0.4);
 }
 
 const SHOW_EDGES = false;
@@ -427,21 +421,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     endModal.appendChild(t); endModal.appendChild(info); endModal.appendChild(again);
     endModal.style.display = hideUi ? "none" : "block";
     try {
-      if (!sfxMuted) {
-        const ac = audioCtx || new AudioContext();
-        audioCtx = ac;
-        const notes = win ? [523, 659, 784] : [392, 311, 233];
-        notes.forEach((f, i) => {
-          const o = ac.createOscillator(); const g = ac.createGain();
-          o.type = "triangle"; o.frequency.value = f;
-          o.connect(g); g.connect(ac.destination);
-          const t0 = ac.currentTime + i * 0.12;
-          g.gain.setValueAtTime(0.001, t0);
-          g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
-          o.start(t0); o.stop(t0 + 0.18);
-        });
-      }
+      if (!sfxMuted) gameAudio.play(win ? "cheer" : "youLose", 0.6);
     } catch { /* audio */ }
   };
 
