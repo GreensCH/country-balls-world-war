@@ -36,7 +36,7 @@ function compare(refPath, ourPath) {
   };
 }
 
-const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-certificate-errors"] });
 const results = [];
 for (const st of states) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
@@ -47,6 +47,7 @@ for (const st of states) {
   if (st.start) {
     const tut = await page.getByRole("button", { name: "开始" }).count();
     if (tut) await page.getByRole("button", { name: "开始" }).click();
+    await page.waitForFunction(() => window.__BG_DRAWN__ === true, null, { timeout: 20000 }).catch(() => {});
   }
   await page.waitForTimeout(st.wait);
   const shot = `${outDir}/${st.name}.png`;

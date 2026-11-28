@@ -1212,15 +1212,17 @@ async function startGame(gl2, canvas2, base, country = "china") {
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
-      for (const n of ["gp300", "gp900"]) {
-        try {
-          const a = await loadScene(`${base}/scene/${n}`);
-          const r = new SceneReplay(gl2, a, { skipClear: true });
-          await r.loadTextures(`${base}/scene/${n}`);
-          bgExtra.push({ replay: r, skip: [] });
-        } catch {
+      void (async () => {
+        for (const n of ["gp300", "gp900"]) {
+          try {
+            const a = await loadScene(`${base}/scene/${n}`);
+            const r = new SceneReplay(gl2, a, { skipClear: true });
+            await r.loadTextures(`${base}/scene/${n}`);
+            bgExtra.push({ replay: r, skip: [] });
+          } catch {
+          }
         }
-      }
+      })();
     }
     const mul4 = (a, b) => {
       const o = new Array(16).fill(0);
@@ -1932,7 +1934,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
         activeSkip = bgExtra[0].skip;
       }
     }
-    if (activeReplay && !noBg) activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
+    if (activeReplay && !noBg) {
+      activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
+      window.__BG_DRAWN__ = true;
+    }
     renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];

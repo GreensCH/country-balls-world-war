@@ -99,14 +99,16 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
-      for (const n of ["gp300", "gp900"]) {
-        try {
-          const a = await loadScene(`${base}/scene/${n}`);
-          const r = new SceneReplay(gl, a, { skipClear: true });
-          await r.loadTextures(`${base}/scene/${n}`);
-          bgExtra.push({ replay: r, skip: [] });
-        } catch { /* optional time-slice */ }
-      }
+      void (async () => {
+        for (const n of ["gp300", "gp900"]) {
+          try {
+            const a = await loadScene(`${base}/scene/${n}`);
+            const r = new SceneReplay(gl, a, { skipClear: true });
+            await r.loadTextures(`${base}/scene/${n}`);
+            bgExtra.push({ replay: r, skip: [] });
+          } catch { /* optional time-slice */ }
+        }
+      })();
     }
     // Ball anchors from the captured frame: exact original positions/sizes.
     const mul4 = (a: number[], b: number[]) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
@@ -683,7 +685,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       if (el >= 10) { activeReplay = bgExtra[1].replay; activeSkip = bgExtra[1].skip; }
       else if (el >= 3) { activeReplay = bgExtra[0].replay; activeSkip = bgExtra[0].skip; }
     }
-    if (activeReplay && !noBg) activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []);
+    if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
     renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
