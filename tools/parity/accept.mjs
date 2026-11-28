@@ -25,6 +25,7 @@ const states = [
   { name: "gameplay_15s", url: "/src/?game=1&country=china&new=1&tscene=gp900", ref: `${refDir}/play_0900.png`, wait: 15000, start: true },
   { name: "gameplay_30s", url: "/src/?game=1&country=china&new=1&tscene=gp1800", ref: `${refDir}/play_1800.png`, wait: 30000, start: true },
   { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1&tscene=gp3600", ref: `${refDir}/play_3600.png`, wait: 60000, start: true },
+  { name: "gameplay_90s", url: "/src/?game=1&country=china&new=1&tscene=gp5400", ref: `${refDir}/play_2700.png`, wait: 3000, start: true },
 ];
 
 function compare(refPath, ourPath) {

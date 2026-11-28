@@ -11,5 +11,174 @@
       "psnr": 23.38
     },
     "errors": []
+  },
+  {
+    "name": "menu_scrolled",
+    "url": "/src/?scene=menu_scrolled",
+    "ref": "reports/parity/ref/menu_scrolled.png",
+    "wait": 800,
+    "shot": "reports/parity/accept/menu_scrolled.png",
+    "metric": {
+      "diffPct": 9.97,
+      "mad": 3.44,
+      "psnr": 22.1
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_1s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
+    "ref": "reports/parity/ref/play_0060.png",
+    "wait": 1000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_1s.png",
+    "metric": {
+      "diffPct": 6.18,
+      "mad": 1.07,
+      "psnr": 30.09
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_2s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp120",
+    "ref": "reports/parity/ref/play_0120.png",
+    "wait": 2000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_2s.png",
+    "metric": {
+      "diffPct": 6.44,
+      "mad": 1.29,
+      "psnr": 28.64
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_5s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp300",
+    "ref": "reports/parity/ref/play_0300.png",
+    "wait": 5000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_5s.png",
+    "metric": {
+      "diffPct": 5.66,
+      "mad": 1.13,
+      "psnr": 27.81
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_10s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp600",
+    "ref": "reports/parity/ref/play_0600.png",
+    "wait": 10000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_10s.png",
+    "metric": {
+      "diffPct": 5.83,
+      "mad": 1.08,
+      "psnr": 28.34
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_15s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp900",
+    "ref": "reports/parity/ref/play_0900.png",
+    "wait": 15000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_15s.png",
+    "metric": {
+      "diffPct": 5.98,
+      "mad": 1.2,
+      "psnr": 27.48
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_30s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp1800",
+    "ref": "reports/parity/ref/play_1800.png",
+    "wait": 30000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_30s.png",
+    "metric": {
+      "diffPct": 6.04,
+      "mad": 1.08,
+      "psnr": 28.4
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_90s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp5400",
+    "ref": "reports/parity/ref/play_2700.png",
+    "wait": 3000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_90s.png",
+    "metric": {
+      "diffPct": 6.07,
+      "mad": 1.07,
+      "psnr": 28.44
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_60s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp3600",
+    "ref": "reports/parity/ref/play_3600.png",
+    "wait": 60000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_60s.png",
+    "metric": {
+      "diffPct": 6.04,
+      "mad": 1.06,
+      "psnr": 28.48
+    },
+    "errors": []
+  },
+  {
+    "name": "scroll_menu_scrolled1",
+    "ref": "reports/parity/accept/tmp-1795907498809.png",
+    "shot": "reports/parity/accept/tmp-1795907496206.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "scroll_menu_scrolled3",
+    "ref": "reports/parity/accept/tmp-1795907509680.png",
+    "shot": "reports/parity/accept/tmp-1795907504182.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "selection_china",
+    "ref": "reports/parity/accept/tmp-1795907516898.png",
+    "shot": "reports/parity/accept/tmp-1795907514256.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "selection_russia",
+    "ref": "reports/parity/accept/tmp-1795907523962.png",
+    "shot": "reports/parity/accept/tmp-1795907521467.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
   }
 ]

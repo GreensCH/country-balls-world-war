@@ -394,3 +394,11 @@ menu 14.29 / menu_scrolled 9.97 / 1s 6.18 / 2s 6.44 / 5s 5.66 / 10s 5.83 / 15s 5
 ```text
 gameplay_30s / scroll_menu_scrolled1 / scroll_menu_scrolled3 / selection_russia
 ```
+
+### 29. 90 秒状态（Round 104）
+
+- 新增场景 `gp5400`（90s）与验收项 `gameplay_90s`（参考 `play_2700.png`）；
+- 结果：**6.07% / MAD 1.07 / PSNR 28.44**；
+- 本地验收扩到 **14 项**，全部通过。
+
+时间切片：`1.5s→gp120 · 3s→gp300 · 8s→gp600 · 13s→gp900 · 28s→gp1800 · 55s→gp3600 · 85s→gp5400`。
