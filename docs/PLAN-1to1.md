@@ -263,3 +263,13 @@ selection_china 0% · selection_russia 0%
 - 滚回顶部：回到初始菜单；
 - 滚动态的行点击映射：378–408 Brazil、408–438 Canada、438–468 China、468–500 Russia、500–532 United states（仅已抓取选中态的国家可进入）；
 - 实测：滚动态点 Canada → 加拿大选中态；点 China → 中国选中态；START 进入 `?game=1&country=china`。
+
+### 16. 两级滚动（Round 92）
+
+| 滚轮格数 | 画面 | 行内容 |
+| --- | --- | --- |
+| 0 | menu | Australia…Russia |
+| ≥2 | menu_scrolled | Brazil…United states |
+| ≥8 | menu_scrolled2 | United states / Afghanistan / Aland islands / Albania / Algeria |
+
+第二级滚动（10 格）实测与原版抓帧 **0 差异**（画面即抓帧回放）；该区的点击映射为对应国家名，但目前没有这些国家的选中态场景。

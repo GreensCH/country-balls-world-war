@@ -2289,24 +2289,32 @@ if (params.get("game") === "1") {
       }, { once: false });
       let selectedCountry = "china";
       let scrolledReplay = null;
+      let scrolled2Replay = null;
       let scrollNotches = 0;
       let scrolled = false;
-      const showScrolled = async () => {
-        const selBase = "assets/scene/menu_scrolled";
+      const loadReplay = async (base2, slot) => {
         try {
-          if (!scrolledReplay) {
-            const a = await loadScene(selBase);
-            scrolledReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-            await scrolledReplay.loadTextures(selBase);
-          }
-          scrolledReplay.draw();
+          if (slot === "s1" && scrolledReplay) return scrolledReplay;
+          if (slot === "s2" && scrolled2Replay) return scrolled2Replay;
+          const a = await loadScene(base2);
+          const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+          await r.loadTextures(base2);
+          if (slot === "s1") scrolledReplay = r;
+          else scrolled2Replay = r;
+          return r;
         } catch {
+          return null;
         }
+      };
+      const showScrolled = async (which) => {
+        const r = which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
+        r?.draw();
       };
       canvas.addEventListener("wheel", (e) => {
         scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
         scrolled = scrollNotches >= 2;
-        if (scrolled) void showScrolled();
+        if (scrollNotches >= 8) void showScrolled(2);
+        else if (scrolled) void showScrolled(1);
         else if (scrollNotches === 0) replay.draw();
       }, { passive: true });
       const selCache = /* @__PURE__ */ new Map();
@@ -2329,7 +2337,7 @@ if (params.get("game") === "1") {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) * (960 / rect.width);
         const y = (e.clientY - rect.top) * (600 / rect.height);
-        const activeRows = scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
+        const activeRows = scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
         for (const [y0, y1, name] of activeRows) {
           if (x > 338 && x < 632 && y >= y0 && y <= y1) {
             selectedCountry = name;
