@@ -2288,6 +2288,25 @@ if (params.get("game") === "1") {
         }
       }, { once: false });
       let selectedCountry = "china";
+      let scrolledReplay = null;
+      let scrollNotches = 0;
+      const showScrolled = async () => {
+        const selBase = "assets/scene/menu_scrolled";
+        try {
+          if (!scrolledReplay) {
+            const a = await loadScene(selBase);
+            scrolledReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+            await scrolledReplay.loadTextures(selBase);
+          }
+          scrolledReplay.draw();
+        } catch {
+        }
+      };
+      canvas.addEventListener("wheel", (e) => {
+        scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
+        if (scrollNotches >= 2) void showScrolled();
+        else if (scrollNotches === 0) replay.draw();
+      }, { passive: true });
       const selCache = /* @__PURE__ */ new Map();
       const drawSelected = async (name) => {
         const selBase = `assets/scene/menu_${name}`;

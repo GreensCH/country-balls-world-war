@@ -557,6 +557,12 @@ if (clickArg) {
   await page.mouse.click(cx, cy);
   await page.evaluate(() => window.__cg.pump(3));
 }
+const preScroll = Number((process.argv.find(a => a.startsWith('--pre-scroll=')) || '').split('=')[1] || 0);
+if (preScroll) {
+  await page.mouse.move(480, 470);
+  for (let i = 0; i < preScroll; i++) { await page.mouse.wheel(0, 120); await page.evaluate(() => window.__cg.pump(8)); }
+  await page.evaluate(() => window.__cg.pump(20));
+}
 const hoverArg = process.argv.find(a => a.startsWith('--hover='));
 if (hoverArg) {
   const [hx, hy] = hoverArg.split('=')[1].split(',').map(Number);

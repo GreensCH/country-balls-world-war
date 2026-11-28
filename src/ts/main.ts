@@ -84,6 +84,24 @@ if (sceneName) {
     let themeStarted = false;
     canvas.addEventListener("pointerdown", () => { if (!themeStarted) { themeStarted = true; menuAudio.playTheme(); } }, { once: false });
     let selectedCountry = "china";
+    let scrolledReplay: SceneReplay | null = null;
+    let scrollNotches = 0;
+    const showScrolled = async () => {
+      const selBase = "assets/scene/menu_scrolled";
+      try {
+        if (!scrolledReplay) {
+          const a = await loadScene(selBase);
+          scrolledReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+          await scrolledReplay.loadTextures(selBase);
+        }
+        scrolledReplay.draw();
+      } catch { /* no scrolled scene */ }
+    };
+    canvas.addEventListener("wheel", (e) => {
+      scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
+      if (scrollNotches >= 2) void showScrolled();
+      else if (scrollNotches === 0) replay.draw();
+    }, { passive: true });
     const selCache = new Map<string, SceneReplay>();
     const drawSelected = async (name: string) => {
       const selBase = `assets/scene/menu_${name}`;
