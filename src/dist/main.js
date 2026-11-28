@@ -1144,6 +1144,7 @@ var BALL_OUTLINE = true;
 var BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
 var FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
+var FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
@@ -1327,6 +1328,34 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
   };
   refresh();
+  let faceQuads = [];
+  let faceSprite = [];
+  try {
+    faceQuads = await fetch(`${base}/map/${mapName}/face_quads.json`).then((r) => r.ok ? r.json() : []);
+  } catch {
+    faceQuads = [];
+  }
+  if (faceQuads.length && FACE_MASKS) {
+    const img = new Image();
+    img.src = `${base}/scene/gameplay/textures/357.png`;
+    try {
+      await img.decode();
+    } catch {
+      faceQuads = [];
+    }
+    faceSprite = faceQuads.map((q) => {
+      const w = Math.max(1, Math.round(q.w)), h = Math.max(1, Math.round(q.h));
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.drawImage(img, q.u0 * img.width, q.v0 * img.height, (q.u1 - q.u0) * img.width, (q.v1 - q.v0) * img.height, 0, 0, w, h);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = `rgba(${Math.round(q.color[0] * 255)},${Math.round(q.color[1] * 255)},${Math.round(q.color[2] * 255)},${q.color[3] ?? 1})`;
+      g.fillRect(0, 0, w, h);
+      return c;
+    });
+  }
   const NUM_H = 11;
   const digitSprites = /* @__PURE__ */ new Map();
   for (const d of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
@@ -1896,6 +1925,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
+    for (let i = 0; i < faceSprite.length; i++) {
+      const q = faceQuads[i];
+      ctx2d.drawImage(faceSprite[i], q.x, q.y);
+    }
     if (!FACE_REPLAY) {
       ctx2d.save();
       for (const b of ballsList) {

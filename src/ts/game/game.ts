@@ -46,6 +46,7 @@ const BALL_OUTLINE = true;
 const BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 const NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
 const FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
+const FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
@@ -195,6 +196,28 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (selected >= 0) { colors[selected * 3] = SELECT[0]; colors[selected * 3 + 1] = SELECT[1]; colors[selected * 3 + 2] = SELECT[2]; }
   };
   refresh();
+
+  let faceQuads: { x: number; y: number; w: number; h: number; u0: number; v0: number; u1: number; v1: number; color: number[] }[] = [];
+  let faceSprite: HTMLCanvasElement[] = [];
+  try {
+    faceQuads = await fetch(`${base}/map/${mapName}/face_quads.json`).then((r) => r.ok ? r.json() : []);
+  } catch { faceQuads = []; }
+  if (faceQuads.length && FACE_MASKS) {
+    const img = new Image();
+    img.src = `${base}/scene/gameplay/textures/357.png`;
+    try { await img.decode(); } catch { faceQuads = []; }
+    faceSprite = faceQuads.map((q) => {
+      const w = Math.max(1, Math.round(q.w)), h = Math.max(1, Math.round(q.h));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, q.u0 * img.width, q.v0 * img.height, (q.u1 - q.u0) * img.width, (q.v1 - q.v0) * img.height, 0, 0, w, h);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = `rgba(${Math.round(q.color[0] * 255)},${Math.round(q.color[1] * 255)},${Math.round(q.color[2] * 255)},${q.color[3] ?? 1})`;
+      g.fillRect(0, 0, w, h);
+      return c;
+    });
+  }
 
   const NUM_H = 11;
   const digitSprites = new Map<string, HTMLCanvasElement>();
@@ -669,6 +692,10 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (threatened.length > lastThreat && tNow - lastThreatSfx > 3000) { lastThreatSfx = tNow; sfx("warn"); }
     lastThreat = threatened.length;
     ctx2d.clearRect(0, 0, 960, 600);
+    for (let i = 0; i < faceSprite.length; i++) {
+      const q = faceQuads[i];
+      ctx2d.drawImage(faceSprite[i], q.x, q.y);
+    }
     if (!FACE_REPLAY) {
     ctx2d.save();
     for (const b of ballsList) {

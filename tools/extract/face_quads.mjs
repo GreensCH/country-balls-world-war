@@ -13,7 +13,7 @@ for (const d of scene.draws) {
   const o2w = d.uniforms['hlslcc_mtx4x4unity_ObjectToWorld[0]']?.value;
   const vp = d.uniforms['hlslcc_mtx4x4unity_MatrixVP[0]']?.value;
   const pos = d.attrs.find((a) => a.size === 3 && a.type === 5126);
-  const uv = d.attrs.find((a) => a.index === 3 && a.size === 4 && a.type === 5126);
+  const uv = d.attrs.find((a) => a.index === 2 && a.size === 2 && a.type === 5126);
   const pb = pos ? bufOf(pos.buffer) : null, ub = uv ? bufOf(uv.buffer) : null, eb = bufOf(d.element);
   if (!o2w || !vp || !pb || !eb) continue;
   const m = mul(vp, o2w);
@@ -31,7 +31,7 @@ for (const d of scene.draws) {
       const [x, y] = xf(m, pdv.getFloat32(o, true), pdv.getFloat32(o + 4, true), pdv.getFloat32(o + 8, true));
       const sx = (x * 0.5 + 0.5) * 960, sy = (1 - (y * 0.5 + 0.5)) * 600;
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
-      if (udv) { const uo = (uv.offset || 0) + vi * (uv.stride || 52); const uu = udv.getFloat32(uo, true), vv = udv.getFloat32(uo + 4, true); u0 = Math.min(u0, uu); u1 = Math.max(u1, uu); v0 = Math.min(v0, vv); v1 = Math.max(v1, vv); }
+      if (udv) { const uo = (uv.offset || 0) + vi * (uv.stride || 24); if (uo + 8 > ub.length) continue; const uu = udv.getFloat32(uo, true), vv = udv.getFloat32(uo + 4, true); u0 = Math.min(u0, uu); u1 = Math.max(u1, uu); v0 = Math.min(v0, vv); v1 = Math.max(v1, vv); }
     }
     if (x1 - x0 < 2 || y1 - y0 < 2) continue;
     quads.push({ x: +x0.toFixed(1), y: +y0.toFixed(1), w: +(x1 - x0).toFixed(1), h: +(y1 - y0).toFixed(1), u0: +u0.toFixed(4), v0: +v0.toFixed(4), u1: +u1.toFixed(4), v1: +v1.toFixed(4), color: color.map((v) => +v.toFixed(3)) });
