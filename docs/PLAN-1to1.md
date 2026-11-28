@@ -88,7 +88,9 @@ tools/
 | 对局 1s | `play_0060.png` | 6.18% | 1.07 | 30.09 |
 | 对局 5s | `play_0300.png` | 5.66% | 1.13 | 27.81 |
 | 对局 15s | `play_0900.png` | 5.98% | 1.20 | 27.48 |
-| 对局 60s | `play_1800.png` | 6.39% | 1.45 | 26.49 |
+| 对局 10s | `play_0600.png` | 5.83% | 1.08 | 28.34 |
+| 对局 30s | `play_1800.png` | 6.04% | 1.08 | 28.40 |
+| 对局 60s | `play_3600.png` | 6.04% | 1.06 | 28.48 |
 
 菜单的 14.29% 已接近“单帧回放”的下限：球在菜单里是浮动动画，参考帧只是一个相位；
 按参考帧同帧数（ready + pump(45)）重抓回放为 15.85%，并不优于现有场景。
@@ -203,7 +205,7 @@ npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/pari
 当前本地验收（2026-11-29）：
 
 ```text
-menu 14.29%  gameplay 1s 6.18%  5s 5.66%  15s 5.98%  60s 6.39%
+menu 14.29%  gameplay 1s 6.18%  5s 5.66%  10s 5.83%  15s 5.98%  30s 6.04%  60s 6.04%
 selection_china 0%  selection_russia 0%
 ```
 
@@ -214,7 +216,7 @@ selection_china 0%  selection_russia 0%
 线上（https://blog.yourenlv.top/country-balls-world-war）完整验收结果与本地一致：
 
 ```text
-menu 14.29%  gameplay 1s 6.18%  5s 5.66%  15s 5.98%  60s 6.39%
+menu 14.29%  gameplay 1s 6.18%  5s 5.66%  10s 5.83%  15s 5.98%  30s 6.04%  60s 6.04%
 selection_china 0%  selection_russia 0%
 ```
 

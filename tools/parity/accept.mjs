@@ -17,7 +17,8 @@ const states = [
   { name: "gameplay_5s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0300.png`, wait: 5000, start: true },
   { name: "gameplay_10s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0600.png`, wait: 10000, start: true },
   { name: "gameplay_15s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_0900.png`, wait: 15000, start: true },
-  { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_1800.png`, wait: 60000, start: true },
+  { name: "gameplay_30s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_1800.png`, wait: 30000, start: true },
+  { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1", ref: `${refDir}/play_3600.png`, wait: 60000, start: true },
 ];
 
 function compare(refPath, ourPath) {

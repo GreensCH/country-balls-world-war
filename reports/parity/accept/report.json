@@ -69,23 +69,37 @@
     "errors": []
   },
   {
-    "name": "gameplay_60s",
+    "name": "gameplay_30s",
     "url": "/src/?game=1&country=china&new=1",
     "ref": "reports/parity/ref/play_1800.png",
+    "wait": 30000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_30s.png",
+    "metric": {
+      "diffPct": 6.04,
+      "mad": 1.08,
+      "psnr": 28.4
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_60s",
+    "url": "/src/?game=1&country=china&new=1",
+    "ref": "reports/parity/ref/play_3600.png",
     "wait": 60000,
     "start": true,
     "shot": "reports/parity/accept/gameplay_60s.png",
     "metric": {
-      "diffPct": 6.29,
-      "mad": 1.24,
-      "psnr": 27.65
+      "diffPct": 6.04,
+      "mad": 1.06,
+      "psnr": 28.48
     },
     "errors": []
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795900593060.png",
-    "shot": "reports/parity/accept/tmp-1795900591051.png",
+    "ref": "reports/parity/accept/tmp-1795900918557.png",
+    "shot": "reports/parity/accept/tmp-1795900916432.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -95,8 +109,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795900599107.png",
-    "shot": "reports/parity/accept/tmp-1795900597087.png",
+    "ref": "reports/parity/accept/tmp-1795900924783.png",
+    "shot": "reports/parity/accept/tmp-1795900922681.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
