@@ -1,0 +1,154 @@
+[
+  {
+    "file": "ushanka.png",
+    "x": 713,
+    "y": 128,
+    "w": 50,
+    "h": 36,
+    "note": "Russia ushanka"
+  },
+  {
+    "file": "eyes.png",
+    "x": 721,
+    "y": 154,
+    "w": 38,
+    "h": 9,
+    "note": "Russia eyes"
+  },
+  {
+    "file": "mouth.png",
+    "x": 737,
+    "y": 165,
+    "w": 12,
+    "h": 7,
+    "note": "Russia mouth"
+  },
+  {
+    "file": "hat_auto_0.png",
+    "x": 192,
+    "y": 194,
+    "w": 29,
+    "h": 18,
+    "note": "auto Hats_1__372.png ball 208,213"
+  },
+  {
+    "file": "hat_auto_1.png",
+    "x": 707,
+    "y": 237,
+    "w": 40,
+    "h": 21,
+    "note": "auto Hats2_0__719.png ball 729,258"
+  },
+  {
+    "file": "hat_auto_2.png",
+    "x": 191,
+    "y": 130,
+    "w": 28,
+    "h": 17,
+    "note": "auto Hats2_8__715.png ball 209,151"
+  },
+  {
+    "file": "hat_auto_3.png",
+    "x": 765,
+    "y": 225,
+    "w": 28,
+    "h": 16,
+    "note": "auto Hats_13__373.png ball 781,242"
+  },
+  {
+    "file": "hat_auto_4.png",
+    "x": 458,
+    "y": 215,
+    "w": 22,
+    "h": 17,
+    "note": "auto Hats_12__739.png ball 475,229"
+  },
+  {
+    "file": "hat_auto_5.png",
+    "x": 764,
+    "y": 225,
+    "w": 28,
+    "h": 16,
+    "note": "auto Hats_13__373.png ball 780,254"
+  },
+  {
+    "file": "face_0_eyes.png",
+    "x": 721,
+    "y": 157,
+    "w": 41,
+    "h": 9,
+    "note": "eyes auto BallEmotions_1_38__750.png"
+  },
+  {
+    "file": "face_1_mouth.png",
+    "x": 737,
+    "y": 165,
+    "w": 12,
+    "h": 7,
+    "note": "mouth auto BallEmotions_1_13__386.png"
+  },
+  {
+    "file": "face_2_eyes.png",
+    "x": 200,
+    "y": 206,
+    "w": 28,
+    "h": 13,
+    "note": "eyes auto BallEmotions_1_32__755.png"
+  },
+  {
+    "file": "face_3_mouth.png",
+    "x": 724,
+    "y": 258,
+    "w": 11,
+    "h": 13,
+    "note": "mouth auto BallEmotions_1_22__730.png"
+  },
+  {
+    "file": "face_4_eyes.png",
+    "x": 196,
+    "y": 147,
+    "w": 23,
+    "h": 7,
+    "note": "eyes auto BallEmotions_1_6__741.png"
+  },
+  {
+    "file": "face_5_mouth.png",
+    "x": 204,
+    "y": 154,
+    "w": 15,
+    "h": 7,
+    "note": "mouth auto BallEmotions_1_27__729.png"
+  },
+  {
+    "file": "face_6_mouth.png",
+    "x": 769,
+    "y": 253,
+    "w": 12,
+    "h": 3,
+    "note": "mouth auto BallEmotions_1_28__718.png"
+  },
+  {
+    "file": "face_7_mouth.png",
+    "x": 554,
+    "y": 263,
+    "w": 12,
+    "h": 6,
+    "note": "mouth auto BallEmotions_1_32__755.png"
+  },
+  {
+    "file": "face_8_eyes.png",
+    "x": 464,
+    "y": 229,
+    "w": 18,
+    "h": 10,
+    "note": "eyes auto BallEmotions_1_13__386.png"
+  },
+  {
+    "file": "face_9_mouth.png",
+    "x": 467,
+    "y": 230,
+    "w": 12,
+    "h": 15,
+    "note": "mouth auto BallEmotions_1_22__730.png"
+  }
+]

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>逐帧一致性验证 · Country Balls World War</title>
+<style>
+  :root{--bg:#141414;--panel:#1d1d1d;--line:#2e2e2e;--ink:#eee;--dim:#9a9a9a;--ok:#9ee22b;--bad:#ff5f8f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+  header{padding:36px 40px 10px}
+  h1{margin:0 0 8px;font-size:26px;letter-spacing:.5px}
+  .sub{color:var(--dim)}
+  .verdict{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;font-weight:700;
+    background:rgba(158,226,43,.15);color:var(--ok);
+    border:1px solid rgba(158,226,43,.45)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px 40px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card b{display:block;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+  .card span{font-size:17px}
+  table{width:100%;border-collapse:collapse;margin:10px 0 40px}
+  th,td{padding:14px 12px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+  th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase}
+  td.idx{color:var(--dim);width:34px}
+  .name{font-weight:700;margin-bottom:2px}
+  .note,.meta{color:var(--dim);font-size:12px}
+  .ok{color:var(--ok);font-weight:700}
+  .bad{color:var(--bad);font-weight:700}
+  img{display:block;width:100%;border-radius:8px;border:1px solid var(--line);background:#000}
+  .wrap{padding:0 40px 40px}
+  code{background:#000;padding:2px 6px;border-radius:5px}
+  footer{color:var(--dim);padding:0 40px 40px;font-size:12px}
+</style></head><body>
+<header>
+  <h1>Country Balls: World War · 逐帧一致性验证</h1>
+  <div class="sub">2026-11-28T10:10:07.425Z · Google Chrome 158.0.8127.89 · 15.6.1</div>
+  <div class="verdict">通过：5,367 帧逐帧指纹一致，采样帧像素 0 差异</div>
+</header>
+<section class="grid">
+  <div class="card"><b>采集确定性</b><span>100% 一致</span></div>
+  <div class="card"><b>交付版 vs 原版</b><span>100% 一致</span></div>
+  <div class="card"><b>逐帧指纹</b><span>5367 / 5367 帧</span></div>
+  <div class="card"><b>场景时长</b><span>89.45s 游戏时间</span></div>
+</section>
+<div class="wrap">
+  <table>
+    <thead><tr><th>#</th><th>采样点</th><th>原版渲染帧</th><th>交付版渲染帧</th></tr></thead>
+    <tbody><tr>
+        <td class="idx">1</td>
+        <td><div class="name">00_menu</div><div class="note">主菜单淡入完成</div>
+          <div class="meta">frame 45 · sha256 51bf666ca75571a7… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/00_menu.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/00_menu.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">2</td>
+        <td><div class="name">01_menu_hover</div><div class="note">悬停标题区</div>
+          <div class="meta">frame 60 · sha256 8b1001cf9443c898… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/01_menu_hover.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/01_menu_hover.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">3</td>
+        <td><div class="name">02_select_china</div><div class="note">列表选中 China</div>
+          <div class="meta">frame 105 · sha256 d3b17ec3f5a53e63… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/02_select_china.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/02_select_china.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">4</td>
+        <td><div class="name">03_game_start</div><div class="note">START，镜头推进到中国</div>
+          <div class="meta">frame 195 · sha256 62c97af82c4d053b… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/03_game_start.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/03_game_start.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">5</td>
+        <td><div class="name">04_play_12s</div><div class="note">开局 12 秒，各地征兵</div>
+          <div class="meta">frame 795 · sha256 b29125d77570a94c… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/04_play_12s.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/04_play_12s.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">6</td>
+        <td><div class="name">05_attack_launch</div><div class="note">从本土省拖向北方邻省出兵</div>
+          <div class="meta">frame 807 · sha256 8297b44098a50946… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/05_attack_launch.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/05_attack_launch.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">7</td>
+        <td><div class="name">06_attack_resolve</div><div class="note">出兵结算</div>
+          <div class="meta">frame 867 · sha256 d9c524f415efa982… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/06_attack_resolve.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/06_attack_resolve.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">8</td>
+        <td><div class="name">07_play_28s</div><div class="note">AI 与玩家继续扩张</div>
+          <div class="meta">frame 1767 · sha256 c021183d33acadab… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/07_play_28s.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/07_play_28s.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">9</td>
+        <td><div class="name">08_play_58s</div><div class="note">中期局面</div>
+          <div class="meta">frame 3567 · sha256 6b3e7385488d5125… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/08_play_58s.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/08_play_58s.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">10</td>
+        <td><div class="name">09_play_88s</div><div class="note">后期局面</div>
+          <div class="meta">frame 5367 · sha256 38b1cd95a411cf99… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/09_play_88s.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/09_play_88s.png" alt="delivery" loading="lazy"></td>
+      </tr>
+<tr>
+        <td class="idx">11</td>
+        <td><div class="name">10_repeat</div><div class="note">同一状态二次截图，验证采集稳定</div>
+          <div class="meta">frame 5367 · sha256 38b1cd95a411cf99… · <span class="ok">一致</span></div></td>
+        <td><img src="baseline-a/10_repeat.png" alt="baseline" loading="lazy"></td>
+        <td><img src="delivery/10_repeat.png" alt="delivery" loading="lazy"></td>
+      </tr></tbody>
+  </table>
+  <p>判定方法：冻结时钟与随机源后，两路独立进程在相同帧号截取 canvas；逐像素比较 RGB，差异像素为 0、PSNR 为 inf 才计为一致。详见 <a href="report.md" style="color:#9ee22b">report.md</a> 与 <a href="report.json" style="color:#9ee22b">report.json</a>。</p>
+</div>
+<footer>运行时哈希、Poki CDN 对照见 manifest.json / provenance.json。Canvas 960×600，Chrome headless + SwiftShader 软件渲染。</footer>
+</body></html>

@@ -1,0 +1,22 @@
+import { chromium } from "playwright-core";
+import { INIT_SCRIPT } from "../lib_frames.mjs";
+const HOOK = `(() => {
+  const P = WebGL2RenderingContext.prototype;
+  const c = { cti: 0, cts: 0, ti: 0, ts: 0, tst: 0, formats: {} };
+  window.__c = c;
+  const o = { cti: P.compressedTexImage2D, cts: P.compressedTexSubImage2D, ti: P.texImage2D, ts: P.texSubImage2D, tst: P.texStorage2D };
+  P.compressedTexImage2D = function (t, l, f, w, h, b, d) { c.cti++; c.formats['cti:'+f] = (c.formats['cti:'+f]||0)+1; return o.cti.apply(this, arguments); };
+  P.compressedTexSubImage2D = function (t, l, x, y, w, h, f, d) { c.cts++; c.formats['cts:'+f] = (c.formats['cts:'+f]||0)+1; return o.cts.apply(this, arguments); };
+  P.texImage2D = function (...a) { c.ti++; if (a.length>=9) c.formats['ti:'+a[2]] = (c.formats['ti:'+a[2]]||0)+1; return o.ti.apply(this,arguments); };
+  P.texSubImage2D = function (...a) { c.ts++; return o.ts.apply(this,arguments); };
+  P.texStorage2D = function (t,l,f,w,h) { c.tst++; c.formats['tst:'+f] = (c.formats['tst:'+f]||0)+1; return o.tst.apply(this,arguments); };
+})();`;
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--mute-audio"] });
+const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
+await ctx.addInitScript(INIT_SCRIPT); await ctx.addInitScript(HOOK);
+const p = await ctx.newPage();
+await p.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
+await p.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
+await p.evaluate(() => window.__cg.pump(45));
+console.log(JSON.stringify(await p.evaluate(() => window.__c), null, 2));
+await b.close();

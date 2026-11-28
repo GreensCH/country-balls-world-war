@@ -1,0 +1,21 @@
+import { chromium } from "playwright-core";
+import { INIT_SCRIPT } from "../lib_frames.mjs";
+const HOOK = `(() => {
+  const P = WebGL2RenderingContext.prototype;
+  const c = { copy: 0, copySub: 0, texSub: 0, texImage: 0 };
+  window.__c = c;
+  const o1=P.copyTexImage2D, o2=P.copyTexSubImage2D, o3=P.texSubImage2D, o4=P.texImage2D;
+  P.copyTexImage2D=function(...a){c.copy++;return o1.apply(this,a);};
+  P.copyTexSubImage2D=function(...a){c.copySub++;return o2.apply(this,a);};
+  P.texSubImage2D=function(...a){c.texSub++;return o3.apply(this,a);};
+  P.texImage2D=function(...a){c.texImage++;return o4.apply(this,a);};
+})();`;
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--mute-audio"] });
+const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
+await ctx.addInitScript(INIT_SCRIPT); await ctx.addInitScript(HOOK);
+const p = await ctx.newPage();
+await p.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
+await p.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
+await p.evaluate(() => window.__cg.pump(45));
+console.log(await p.evaluate(() => window.__c));
+await b.close();

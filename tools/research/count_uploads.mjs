@@ -1,0 +1,27 @@
+import { chromium } from "playwright-core";
+import { INIT_SCRIPT } from "../lib_frames.mjs";
+const HOOK = `(() => {
+  const P = WebGL2RenderingContext.prototype;
+  const s = { texCalls: 0, texBytes: 0, bufCalls: 0, bufBytes: 0, shaders: 0, programs: 0, draws: 0, texMax: 0 };
+  window.__sum = s;
+  const ti = P.texImage2D, ts = P.texSubImage2D, bd = P.bufferData, bsd = P.bufferSubData, ss = P.shaderSource, lp = P.linkProgram, de = P.drawElements, da = P.drawArrays;
+  const bytesOf = (v) => v && v.byteLength !== undefined ? v.byteLength : 0;
+  P.texImage2D = function (...a) { s.texCalls++; const b = bytesOf(a[a.length-1]); s.texBytes += b; s.texMax = Math.max(s.texMax, b); return ti.apply(this, a); };
+  P.texSubImage2D = function (...a) { s.texCalls++; const b = bytesOf(a[a.length-1]); s.texBytes += b; s.texMax = Math.max(s.texMax, b); return ts.apply(this, a); };
+  P.bufferData = function (...a) { s.bufCalls++; s.bufBytes += bytesOf(a[1]); return bd.apply(this, a); };
+  P.bufferSubData = function (...a) { s.bufCalls++; s.bufBytes += bytesOf(a[2]); return bsd.apply(this, a); };
+  P.shaderSource = function (...a) { s.shaders++; return ss.apply(this, a); };
+  P.linkProgram = function (...a) { s.programs++; return lp.apply(this, a); };
+  P.drawElements = function (...a) { s.draws++; return de.apply(this, a); };
+  P.drawArrays = function (...a) { s.draws++; return da.apply(this, a); };
+})();`;
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--mute-audio"] });
+const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
+await ctx.addInitScript(INIT_SCRIPT); await ctx.addInitScript(HOOK);
+const p = await ctx.newPage();
+await p.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
+await p.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
+console.log("at ready", await p.evaluate(() => window.__sum));
+await p.evaluate(() => window.__cg.pump(45));
+console.log("at menu", await p.evaluate(() => window.__sum));
+await b.close();

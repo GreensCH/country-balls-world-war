@@ -1,0 +1,51 @@
+name: Deploy source rebuild to GitHub Pages
+
+# 发布内容：源码复刻版（TypeScript + WebGL2）的场景回放页面，
+# 即本地 http://127.0.0.1:8788/src/?scene=menu 那一页。
+# 站点根 = dist/pages/（由 tools/pages_stage.mjs 生成，src/dist/main.js 已随仓库提交，
+# 因此 CI 不需要 npm install，构建可复现且快）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tools/pages_stage.mjs"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage site (dist/pages)
+        run: node tools/pages_stage.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/pages
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

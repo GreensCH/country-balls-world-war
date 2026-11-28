@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimal-ui">
+  <title>Country Balls World War - Reference</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #1d1d1d; overflow: hidden; }
+    #unity-canvas { display: block; width: 960px; height: 600px; background: #1d1d1d; }
+    #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #fff; font: 16px/1.4 sans-serif; background: #1d1d1d; }
+  </style>
+</head>
+<body>
+  <div id="loading">Loading original build…</div>
+  <canvas id="unity-canvas" width="960" height="600"></canvas>
+  <script src="Build/66c3c6a58cc64ef6a2c69c8c4c8fcd65.loader.js"></script>
+  <script>
+    // Offline stand-in for the Poki player-frame ad bridge. Mirrors the real
+    // bridge contract (captured from games.poki.com): the game boots only after
+    // it receives the "ready" message on its PokiUnitySDK GameObject.
+    let pokiGoName = null;
+    window.pokiReady = true;
+    window.pokiAdBlock = false;
+    window.initPokiBridge = function (goName) {
+      pokiGoName = goName;
+      if (window.unityGame) {
+        if (window.pokiReady) window.unityGame.SendMessage(goName, "ready");
+        else if (window.pokiAdBlock) window.unityGame.SendMessage(goName, "adblock");
+        else window.pokiBridge = goName;
+      } else {
+        setTimeout(() => window.initPokiBridge(goName), 100);
+      }
+    };
+    window.commercialBreak = function () {
+      PokiSDK.commercialBreak().then(() => {
+        window.unityGame.SendMessage(pokiGoName, "commercialBreakCompleted");
+      });
+    };
+    window.rewardedBreak = function (...args) {
+      PokiSDK.rewardedBreak(...args).then((ok) => {
+        window.unityGame.SendMessage(pokiGoName, "rewardedBreakCompleted", String(ok));
+      });
+    };
+    window.shareableURL = function (payload) {
+      PokiSDK.shareableURL(payload)
+        .then((url) => window.unityGame.SendMessage(pokiGoName, "shareableURLResolved", url))
+        .catch(() => window.unityGame.SendMessage(pokiGoName, "shareableURLRejected"));
+    };
+    window.PokiSDK = window.PokiSDK || {
+      init: () => Promise.resolve(),
+      gameLoadingStart: () => {},
+      gameLoadingProgress: () => {},
+      gameLoadingFinished: () => {},
+      gameplayStart: () => {},
+      gameplayStop: () => {},
+      commercialBreak: () => Promise.resolve(),
+      rewardedBreak: () => Promise.resolve(false),
+      happyTime: () => {},
+      isAdBlocked: () => false,
+      logError: (e) => console.warn("PokiSDK.logError", e),
+      getLanguage: () => "zh",
+      getURLParam: () => "",
+      getDeviceInfo: () => ({ category: "desktop" }),
+      measure: () => {},
+    };
+  </script>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const loading = document.querySelector("#loading");
+    createUnityInstance(canvas, {
+      dataUrl: "Build/81538ec33d7f7011d64f5e305888f7a9.data",
+      frameworkUrl: "Build/3d41b0c2c07432d60a3a995a064cacec.framework.js",
+      codeUrl: "Build/e6aff2532ab869c99db8c6bf5e66fa02.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "koro.games",
+      productName: "Country Balls World War",
+      productVersion: "0.4.25",
+      showBanner: () => {}
+    }).then(instance => {
+      window.unityInstance = instance;
+      window.unityGame = instance;
+      loading.remove();
+      window.__UNITY_READY__ = true;
+      if (pokiGoName) instance.SendMessage(pokiGoName, "ready");
+    }).catch(err => {
+      loading.textContent = "Failed: " + err;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

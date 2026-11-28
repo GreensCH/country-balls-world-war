@@ -1,0 +1,18 @@
+import type { BufferIndexEntry, SceneData, TextureIndexEntry } from "./types";
+
+export interface SceneAssets {
+  scene: SceneData;
+  buffers: Uint8Array;
+  bufferIndex: Record<string, BufferIndexEntry>;
+  textures: Record<string, TextureIndexEntry>;
+}
+
+export async function loadScene(base: string): Promise<SceneAssets> {
+  const [scene, bufferIndex, textureIndex, buffers] = await Promise.all([
+    fetch(`${base}/scene.json`).then((r) => r.json() as Promise<SceneData>),
+    fetch(`${base}/buffers.json`).then((r) => r.json() as Promise<Record<string, BufferIndexEntry>>),
+    fetch(`${base}/textures.json`).then((r) => r.json() as Promise<Record<string, TextureIndexEntry>>),
+    fetch(`${base}/buffers.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
+  ]);
+  return { scene, buffers, bufferIndex, textures: textureIndex };
+}

@@ -1,0 +1,46 @@
+{
+  "product": "Country Balls World War",
+  "version": "0.4.25",
+  "unityVersion": "6000.3.10f1",
+  "stage": {
+    "width": 960,
+    "height": 600
+  },
+  "files": [
+    {
+      "path": "Build/3d41b0c2c07432d60a3a995a064cacec.framework.js",
+      "bytes": 430756,
+      "sha256": "237f503a9024ad543ab30f4322045dafe41b0e17c650c9e18639f413124fccde",
+      "matchesReference": true,
+      "matchesPokiCdn": true,
+      "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/3d41b0c2c07432d60a3a995a064cacec.framework.js"
+    },
+    {
+      "path": "Build/66c3c6a58cc64ef6a2c69c8c4c8fcd65.loader.js",
+      "bytes": 26982,
+      "sha256": "c5154bcc7b9fc056791f87010bbe6bcada82afeb167f8a9ecf7fcafcbe012fa6",
+      "matchesReference": true,
+      "matchesPokiCdn": true,
+      "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/66c3c6a58cc64ef6a2c69c8c4c8fcd65.loader.js"
+    },
+    {
+      "path": "Build/81538ec33d7f7011d64f5e305888f7a9.data",
+      "bytes": 27845389,
+      "sha256": "81b2e482b4b317fd2658548db29150d06fb9344a36972f802511431855a102dd",
+      "matchesReference": true,
+      "matchesPokiCdn": true,
+      "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/81538ec33d7f7011d64f5e305888f7a9.data"
+    },
+    {
+      "path": "Build/e6aff2532ab869c99db8c6bf5e66fa02.wasm",
+      "bytes": 26019597,
+      "sha256": "7db8f6e00c1b0f2bf19a3d0b2b41de9681336a0b1787fe2b3e83e129453dc838",
+      "matchesReference": true,
+      "matchesPokiCdn": true,
+      "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/e6aff2532ab869c99db8c6bf5e66fa02.wasm"
+    }
+  ],
+  "allMatchReference": true,
+  "allMatchPokiCdn": true,
+  "generatedAt": "2026-11-28T10:05:44.673Z"
+}

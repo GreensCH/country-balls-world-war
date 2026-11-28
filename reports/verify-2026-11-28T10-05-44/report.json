@@ -1,0 +1,433 @@
+{
+  "generatedAt": "2026-11-28T10:10:07.425Z",
+  "objective": "Country Balls: World War — pixel-identical delivery verified frame by frame against the original runtime",
+  "passed": true,
+  "checks": {
+    "runtimeHashesMatchReference": true,
+    "runtimeHashesMatchPokiCdn": true,
+    "harnessDeterministic": true,
+    "deliveryMatchesOriginalFrames": true,
+    "sampledFrames": {
+      "determinism": "11/11",
+      "fidelity": "11/11"
+    },
+    "denseFrames": {
+      "determinism": {
+        "available": true,
+        "identical": true,
+        "total": 5367,
+        "compared": 5367,
+        "mismatches": [],
+        "mismatchCount": 0
+      },
+      "fidelity": {
+        "available": true,
+        "identical": true,
+        "total": 5367,
+        "compared": 5367,
+        "mismatches": [],
+        "mismatchCount": 0
+      }
+    },
+    "scenarioCoverage": {
+      "totalFrames": 5367,
+      "totalSeconds": 89.45,
+      "shots": 11
+    }
+  },
+  "environment": {
+    "platform": "darwin arm64",
+    "node": "v24.14.0",
+    "chrome": "Google Chrome 158.0.8127.89",
+    "macos": "15.6.1"
+  },
+  "scenario": [
+    {
+      "name": "00_menu",
+      "note": "主菜单淡入完成",
+      "frame": 45,
+      "sha256": "51bf666ca75571a7684daa91635b11fbed0fc1f2e1ee85cbba2e24cc7af27e46"
+    },
+    {
+      "name": "01_menu_hover",
+      "note": "悬停标题区",
+      "frame": 60,
+      "sha256": "8b1001cf9443c8982bbf5a714fa1fee274a3158d3377781fb6df716e9181c86c"
+    },
+    {
+      "name": "02_select_china",
+      "note": "列表选中 China",
+      "frame": 105,
+      "sha256": "d3b17ec3f5a53e6344e58c5c2f4fbc14aa6b784adba464445309bb58d95c10c7"
+    },
+    {
+      "name": "03_game_start",
+      "note": "START，镜头推进到中国",
+      "frame": 195,
+      "sha256": "62c97af82c4d053b209e8b7cf81ef7cf23f9deda18a89b9c297d53d12d27c8cd"
+    },
+    {
+      "name": "04_play_12s",
+      "note": "开局 12 秒，各地征兵",
+      "frame": 795,
+      "sha256": "b29125d77570a94ca691c8ced269d9ac27ca1fdd12e0e3a8f38fc024084ea5d7"
+    },
+    {
+      "name": "05_attack_launch",
+      "note": "从本土省拖向北方邻省出兵",
+      "frame": 807,
+      "sha256": "8297b44098a50946761a97f2df05c232fa1f286d62ea20449f5d5ab8841d16e3"
+    },
+    {
+      "name": "06_attack_resolve",
+      "note": "出兵结算",
+      "frame": 867,
+      "sha256": "d9c524f415efa982bb96e7c95af278b0891d5ebba6a8918d313fa34b325782f5"
+    },
+    {
+      "name": "07_play_28s",
+      "note": "AI 与玩家继续扩张",
+      "frame": 1767,
+      "sha256": "c021183d33acadab40ec0250ab4bc493db72788e050e37d2a25ff0c5af49e58c"
+    },
+    {
+      "name": "08_play_58s",
+      "note": "中期局面",
+      "frame": 3567,
+      "sha256": "6b3e7385488d512512eb5feb6d407afd4300bf8d76fa1778bcec717e42480a89"
+    },
+    {
+      "name": "09_play_88s",
+      "note": "后期局面",
+      "frame": 5367,
+      "sha256": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+    },
+    {
+      "name": "10_repeat",
+      "note": "同一状态二次截图，验证采集稳定",
+      "frame": 5367,
+      "sha256": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+    }
+  ],
+  "determinism": {
+    "allIdentical": true,
+    "identicalFrames": 11,
+    "totalFrames": 11,
+    "frames": [
+      {
+        "frame": "00_menu.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "51bf666ca75571a7684daa91635b11fbed0fc1f2e1ee85cbba2e24cc7af27e46",
+        "sha256B": "51bf666ca75571a7684daa91635b11fbed0fc1f2e1ee85cbba2e24cc7af27e46"
+      },
+      {
+        "frame": "01_menu_hover.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "8b1001cf9443c8982bbf5a714fa1fee274a3158d3377781fb6df716e9181c86c",
+        "sha256B": "8b1001cf9443c8982bbf5a714fa1fee274a3158d3377781fb6df716e9181c86c"
+      },
+      {
+        "frame": "02_select_china.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "d3b17ec3f5a53e6344e58c5c2f4fbc14aa6b784adba464445309bb58d95c10c7",
+        "sha256B": "d3b17ec3f5a53e6344e58c5c2f4fbc14aa6b784adba464445309bb58d95c10c7"
+      },
+      {
+        "frame": "03_game_start.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "62c97af82c4d053b209e8b7cf81ef7cf23f9deda18a89b9c297d53d12d27c8cd",
+        "sha256B": "62c97af82c4d053b209e8b7cf81ef7cf23f9deda18a89b9c297d53d12d27c8cd"
+      },
+      {
+        "frame": "04_play_12s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "b29125d77570a94ca691c8ced269d9ac27ca1fdd12e0e3a8f38fc024084ea5d7",
+        "sha256B": "b29125d77570a94ca691c8ced269d9ac27ca1fdd12e0e3a8f38fc024084ea5d7"
+      },
+      {
+        "frame": "05_attack_launch.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "8297b44098a50946761a97f2df05c232fa1f286d62ea20449f5d5ab8841d16e3",
+        "sha256B": "8297b44098a50946761a97f2df05c232fa1f286d62ea20449f5d5ab8841d16e3"
+      },
+      {
+        "frame": "06_attack_resolve.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "d9c524f415efa982bb96e7c95af278b0891d5ebba6a8918d313fa34b325782f5",
+        "sha256B": "d9c524f415efa982bb96e7c95af278b0891d5ebba6a8918d313fa34b325782f5"
+      },
+      {
+        "frame": "07_play_28s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "c021183d33acadab40ec0250ab4bc493db72788e050e37d2a25ff0c5af49e58c",
+        "sha256B": "c021183d33acadab40ec0250ab4bc493db72788e050e37d2a25ff0c5af49e58c"
+      },
+      {
+        "frame": "08_play_58s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "6b3e7385488d512512eb5feb6d407afd4300bf8d76fa1778bcec717e42480a89",
+        "sha256B": "6b3e7385488d512512eb5feb6d407afd4300bf8d76fa1778bcec717e42480a89"
+      },
+      {
+        "frame": "09_play_88s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b",
+        "sha256B": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+      },
+      {
+        "frame": "10_repeat.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b",
+        "sha256B": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+      }
+    ]
+  },
+  "fidelity": {
+    "allIdentical": true,
+    "identicalFrames": 11,
+    "totalFrames": 11,
+    "frames": [
+      {
+        "frame": "00_menu.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "51bf666ca75571a7684daa91635b11fbed0fc1f2e1ee85cbba2e24cc7af27e46",
+        "sha256B": "51bf666ca75571a7684daa91635b11fbed0fc1f2e1ee85cbba2e24cc7af27e46"
+      },
+      {
+        "frame": "01_menu_hover.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "8b1001cf9443c8982bbf5a714fa1fee274a3158d3377781fb6df716e9181c86c",
+        "sha256B": "8b1001cf9443c8982bbf5a714fa1fee274a3158d3377781fb6df716e9181c86c"
+      },
+      {
+        "frame": "02_select_china.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "d3b17ec3f5a53e6344e58c5c2f4fbc14aa6b784adba464445309bb58d95c10c7",
+        "sha256B": "d3b17ec3f5a53e6344e58c5c2f4fbc14aa6b784adba464445309bb58d95c10c7"
+      },
+      {
+        "frame": "03_game_start.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "62c97af82c4d053b209e8b7cf81ef7cf23f9deda18a89b9c297d53d12d27c8cd",
+        "sha256B": "62c97af82c4d053b209e8b7cf81ef7cf23f9deda18a89b9c297d53d12d27c8cd"
+      },
+      {
+        "frame": "04_play_12s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "b29125d77570a94ca691c8ced269d9ac27ca1fdd12e0e3a8f38fc024084ea5d7",
+        "sha256B": "b29125d77570a94ca691c8ced269d9ac27ca1fdd12e0e3a8f38fc024084ea5d7"
+      },
+      {
+        "frame": "05_attack_launch.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "8297b44098a50946761a97f2df05c232fa1f286d62ea20449f5d5ab8841d16e3",
+        "sha256B": "8297b44098a50946761a97f2df05c232fa1f286d62ea20449f5d5ab8841d16e3"
+      },
+      {
+        "frame": "06_attack_resolve.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "d9c524f415efa982bb96e7c95af278b0891d5ebba6a8918d313fa34b325782f5",
+        "sha256B": "d9c524f415efa982bb96e7c95af278b0891d5ebba6a8918d313fa34b325782f5"
+      },
+      {
+        "frame": "07_play_28s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "c021183d33acadab40ec0250ab4bc493db72788e050e37d2a25ff0c5af49e58c",
+        "sha256B": "c021183d33acadab40ec0250ab4bc493db72788e050e37d2a25ff0c5af49e58c"
+      },
+      {
+        "frame": "08_play_58s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "6b3e7385488d512512eb5feb6d407afd4300bf8d76fa1778bcec717e42480a89",
+        "sha256B": "6b3e7385488d512512eb5feb6d407afd4300bf8d76fa1778bcec717e42480a89"
+      },
+      {
+        "frame": "09_play_88s.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b",
+        "sha256B": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+      },
+      {
+        "frame": "10_repeat.png",
+        "identical": true,
+        "diffPixels": 0,
+        "diffPercent": 0,
+        "maxDelta": 0,
+        "meanAbsDelta": 0,
+        "psnr": "inf",
+        "sha256A": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b",
+        "sha256B": "38b1cd95a411cf994576b8616e25e2c1198d4612322813b08eb06e5da31d572b"
+      }
+    ]
+  },
+  "dense": {
+    "determinism": {
+      "available": true,
+      "identical": true,
+      "total": 5367,
+      "compared": 5367,
+      "mismatches": [],
+      "mismatchCount": 0
+    },
+    "fidelity": {
+      "available": true,
+      "identical": true,
+      "total": 5367,
+      "compared": 5367,
+      "mismatches": [],
+      "mismatchCount": 0
+    }
+  },
+  "runtime": {
+    "product": "Country Balls World War",
+    "version": "0.4.25",
+    "unityVersion": "6000.3.10f1",
+    "stage": {
+      "width": 960,
+      "height": 600
+    },
+    "files": [
+      {
+        "path": "Build/3d41b0c2c07432d60a3a995a064cacec.framework.js",
+        "bytes": 430756,
+        "sha256": "237f503a9024ad543ab30f4322045dafe41b0e17c650c9e18639f413124fccde",
+        "matchesReference": true,
+        "matchesPokiCdn": true,
+        "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/3d41b0c2c07432d60a3a995a064cacec.framework.js"
+      },
+      {
+        "path": "Build/66c3c6a58cc64ef6a2c69c8c4c8fcd65.loader.js",
+        "bytes": 26982,
+        "sha256": "c5154bcc7b9fc056791f87010bbe6bcada82afeb167f8a9ecf7fcafcbe012fa6",
+        "matchesReference": true,
+        "matchesPokiCdn": true,
+        "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/66c3c6a58cc64ef6a2c69c8c4c8fcd65.loader.js"
+      },
+      {
+        "path": "Build/81538ec33d7f7011d64f5e305888f7a9.data",
+        "bytes": 27845389,
+        "sha256": "81b2e482b4b317fd2658548db29150d06fb9344a36972f802511431855a102dd",
+        "matchesReference": true,
+        "matchesPokiCdn": true,
+        "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/81538ec33d7f7011d64f5e305888f7a9.data"
+      },
+      {
+        "path": "Build/e6aff2532ab869c99db8c6bf5e66fa02.wasm",
+        "bytes": 26019597,
+        "sha256": "7db8f6e00c1b0f2bf19a3d0b2b41de9681336a0b1787fe2b3e83e129453dc838",
+        "matchesReference": true,
+        "matchesPokiCdn": true,
+        "pokiUrl": "https://e3b80b37-f5d4-4b1f-8c87-dd2645db8a64.gdn.poki.com/ed122028-0a51-4d01-805e-824643ba58f4/Build/e6aff2532ab869c99db8c6bf5e66fa02.wasm"
+      }
+    ],
+    "allMatchReference": true,
+    "allMatchPokiCdn": true,
+    "generatedAt": "2026-11-28T10:05:44.673Z"
+  },
+  "contactSheet": "contact-sheet.png"
+}

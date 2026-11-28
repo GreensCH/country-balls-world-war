@@ -1,0 +1,24 @@
+import { chromium } from "playwright-core";
+import { INIT_SCRIPT } from "../lib_frames.mjs";
+const HOOK = `(() => {
+  const P = WebGL2RenderingContext.prototype;
+  const c = { inst: 0, instA: 0, elems: 0, arrays: 0 };
+  window.__cnt = c;
+  const oi = P.drawElementsInstanced, oa = P.drawArraysInstanced, oe = P.drawElements, oA = P.drawArrays;
+  P.drawElementsInstanced = function (...a) { c.inst++; return oi.apply(this, a); };
+  P.drawArraysInstanced = function (...a) { c.instA++; return oa.apply(this, a); };
+  P.drawElements = function (...a) { c.elems++; return oe.apply(this, a); };
+  P.drawArrays = function (...a) { c.arrays++; return oA.apply(this, a); };
+})();`;
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--mute-audio"] });
+const ctx = await b.newContext({ viewport: { width: 960, height: 600 } });
+await ctx.addInitScript(INIT_SCRIPT); await ctx.addInitScript(HOOK);
+const p = await ctx.newPage();
+await p.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
+await p.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
+await p.evaluate(() => window.__cg.pump(44));
+const before = await p.evaluate(() => ({ ...window.__cnt }));
+await p.evaluate(() => window.__cg.pump(1));
+const after = await p.evaluate(() => ({ ...window.__cnt }));
+console.log("before", before, "after", after, "delta", Object.fromEntries(Object.keys(after).map(k=>[k,after[k]-before[k]])));
+await b.close();

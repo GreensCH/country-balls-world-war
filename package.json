@@ -1,0 +1,28 @@
+{
+  "name": "country-balls-world-war",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Country Balls: World War — self-hosted, offline, pixel-identical build with deterministic frame verification",
+  "scripts": {
+    "serve": "node tools/serve.mjs 8787 .",
+    "verify": "node tools/verify.mjs",
+    "provenance": "node tools/provenance.mjs",
+    "manifest": "node tools/hash_manifest.mjs --write",
+    "capture": "node tools/capture_frames.mjs",
+    "validate:hash": "node tools/validate_pixel_hash.mjs",
+    "proto:build": "node src/build.mjs",
+    "proto:serve": "node tools/serve.mjs 8788 .",
+    "pages:stage": "node tools/pages_stage.mjs",
+    "pages:check": "node tools/pages_check.mjs dist/pages /country-balls-world-war/ 8899"
+  },
+  "dependencies": {
+    "pixelmatch": "^7.1.0",
+    "playwright-core": "^1.65.1",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

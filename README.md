@@ -1,106 +1,141 @@
-# Country Balls: World War — 同款玩法复刻
+# Country Balls: World War — 本地完全一致版
 
-一个纯前端、零构建、零外部素材的世界征服小游戏：22 个国旗球分踞世界地图，拖拽出兵、吞并邻国、升级经济，把整张地图涂成自己的颜色。
+把 Poki 上的 **Country Balls World War**（koro.games，Unity 6 / IL2CPP WebGL2）完整搬进本仓库：离线可玩、无广告、无 Poki 依赖，渲染帧与原版**逐帧像素一致**。
 
-美术**全部由代码程序化绘制**（国旗、球面、表情、地图、音效），仓库里不含任何第三方素材。
+> 验收口径：同一场景脚本、三路独立运行（原版基线 A、原版基线 B、交付版），**5,367 帧连续指纹全部相同**，11 个采样帧 PNG **0 像素差异 / PSNR = ∞**。
+>
+> 最近一次完整验证：[`reports/latest/index.html`](reports/latest/index.html)（2026-11-28）
 
-![gameplay](docs/screenshot-game.png)
-
-<p align="center"><img src="docs/screenshot-menu.png" width="620" alt="menu"></p>
+![验证采样](reports/latest/contact-sheet.png)
 
 ---
 
-## 跑起来
+## 在线试玩（GitHub Pages）
+
+| 页面 | 地址 |
+| --- | --- |
+| **源码复刻版场景回放**（`src/`，TypeScript + WebGL2，即本地 `8788/src/?scene=menu`） | <https://greensch.github.io/country-balls-world-war/src/?scene=menu> |
+| 站点入口（自动跳转到上面那一页） | <https://greensch.github.io/country-balls-world-war/> |
+
+发布由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 完成：`main` 分支一动，Actions 用 `tools/pages_stage.mjs` 生成 `dist/pages/`（站点根 = 落地页 + `src/` 全量静态文件，含 `assets/scene/menu/` 的 259 张贴图与场景数据），再部署到 Pages。CI 不跑 `npm install`：`src/dist/main.js` 已随仓库提交，构建可复现。
+
+本地照样能预演线上形态（Pages 同构服务器 + Chrome 真启动 + 截图）：
 
 ```bash
-python3 -m http.server 8099
-# 打开 http://127.0.0.1:8099/
+npm run pages:stage   # 生成 dist/pages/（站点根目录）
+npm run pages:check   # 起一个"像 Pages"的服务器：子路径、不压缩、.wasm 正确 MIME，再让 Chrome 真跑
+open reports/pages-check.png
 ```
 
-不需要 npm、不需要打包，ES Modules 直接跑。也可以用任意静态服务器（`npx serve`、nginx 皆可）。
+---
 
-## 玩法
-
-| 操作 | 效果 |
-|---|---|
-| 从**己方领土**拖到**相邻国家** | 出兵进攻（派出 80% 兵力） |
-| 拖到**己方相邻领土** | 调兵增援 |
-| 底部三个按钮 | 花金币升级：经济（产兵更快）/ 兵营（兵上限更高）/ 攻势（攻击力 +16%/级）|
-| 开局菜单点国旗 | 选国家 |
-| 滚轮 / 双指捏合 | 缩放（1×–2.6×），欧洲靠这个才点得准 |
-| 缩放后拖动海面 | 平移地图 |
-| `+` `-` `0` `C` | 缩放 / 复位 / 跳回本土 |
-| 双击海面 | 回到全球视角 |
-
-- 每个领土按自身产能持续产兵，上限受「兵营」等级限制
-- 战斗是数值对撞：`攻方兵力 × 攻势加成 ≥ 守方兵力` 即易主，剩余兵力驻守
-- AI 会互相打，也会联手吞你；随着时间推移 AI 兵力上限会爬升，拖不得
-- 占领 22 块领土即统一世界；丢光则出局
-
-## 结构
-
-```
-index.html            页面骨架（HUD / 升级栏 / 菜单 / 结算）
-css/style.css         视觉系统，960×600 舞台按窗口等比缩放
-js/main.js            启动、缩放、菜单与 HUD 接线、主循环
-js/game.js            核心：世界构建、锚点排版、战斗解算、AI、渲染
-js/flags.js           22 面国旗的程序化绘制（含 13 条纹、米字旗、枫叶等）
-js/ball.js            国旗球：球面着色 + 卡通表情
-js/audio.js           WebAudio 合成音效（无音频文件）
-js/assets.js          可选的贴图覆盖层
-js/data/world.js      投影后的国界多边形（由脚本生成，勿手改）
-js/selftest.js        无头自检（26 项）
-tools/build_geo.py    从 Natural Earth 生成 world.js
-test.html             自检入口
-```
-
-### 地图数据
-
-`js/data/world.js` 由 `tools/build_geo.py` 从 [Natural Earth 1:110m](https://www.naturalearthdata.com/)（公有领域）生成：等距圆柱投影 → 屏幕坐标 → Douglas-Peucker 简化（容差 0.55px），22 国共约 2500 个顶点，37 KB。
+## 三步跑起来
 
 ```bash
-curl -o /tmp/ne110.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
-python3 tools/build_geo.py /tmp/ne110.geojson
+npm install            # 只有验证工具需要依赖；游戏本身零依赖
+npm run serve          # http://127.0.0.1:8787/game/
 ```
 
-邻接关系是**手工维护**的地理表（见脚本里的 `NEIGHBORS`），不是几何探测——几何判邻会漏掉岛国和海峡，导致图不连通。
+macOS 也可以直接双击仓库根目录的 `start.command`（Linux 用 `start.sh`），它会起服务并自动打开浏览器。
 
-### 球的位置怎么排的
-
-地图只有 960px 宽，欧洲被压到 ~110px，8 个球必然打架。`Game.layout()` 用了一个贪心 max-min 布局：
-
-1. 每个国家从 Natural Earth 的 `LABEL_X/Y` 取一个**落在国境内**的锚点；
-2. 按国土面积从小到大排序（小国先挑，位置最紧张）；
-3. 在锚点周围 56–78px 内取候选格点，优先选「离已放置的球最远、且在自己国境内」的点，同时用 `-1.15 × 离家距离` 抑制漂移；
-4. 结果保证任意两球间距 ≥ 46px，被挤走的球会画一条细引线指回本土。
-
-自检里对这条不变量有断言。
-
-## 自检
+浏览器打开 <http://127.0.0.1:8787/game/>。也可以用任意静态服务器从仓库根目录起服务：
 
 ```bash
-# 无头跑 26 项断言（世界数据、排版、战斗、经济、终局、渲染、180 秒模拟）
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --disable-gpu --user-data-dir=/tmp/cp \
-  --virtual-time-budget=20000 --dump-dom \
-  http://127.0.0.1:8099/test.html | grep -o '<title>[^<]*'
+python3 -m http.server 8787
+# http://127.0.0.1:8787/game/
 ```
 
-或直接在浏览器打开 `/test.html`。
+要求：支持 **WebGL2** 的浏览器（Chrome / Edge / Safari 16+ / Firefox）。游戏舞台固定 960×600，自动等比缩放并居中，右下角可切全屏（快捷键 `F`）。必须通过 HTTP 打开，`file://` 下浏览器会拦截 wasm 与数据文件。
 
-> 注意：`--virtual-time-budget` 不会真正驱动 `requestAnimationFrame`，所以自检里推演用的是固定步长 `game.update(1/60)`，而不是等 rAF。
+---
 
-## 素材与权利
+## 交付物
 
-- 代码、地图渲染、国旗绘制、球体表情、音效：本项目原创，程序化生成。
-- 国界几何：Natural Earth，公有领域。
-- 国旗图案：各国国旗本身属于公共领域符号（多数司法辖区），此处为几何简化重绘，非官方规范稿。
-- 参考对象是 Poki 上的《Country Balls World War》（koro.games 开发，Unity 6 + IL2CPP 构建）。本仓库**不包含**该游戏的任何代码、贴图、音频或关卡数据，也不属于其衍生品。
+| 路径 | 内容 |
+| --- | --- |
+| `game/` | **完整可部署游戏**：`index.html` + 自写宿主壳 + 离线 Poki 桥 + 原版构建文件（`Build/`，4 个文件，SHA-256 与 Poki CDN 完全一致） |
+| `game/manifest.json` | 运行时清单：字节数、SHA-256、与 `reference/Build` 及 Poki CDN 的比对结果 |
+| `tools/` | 确定性采集器、逐帧指纹比对、验证流水线、静态服务器、溯源脚本 |
+| `reports/` | 验证报告（HTML / Markdown / JSON）、三组帧、采样对照图、与 CDN 的哈希对照；`reports/latest/` 永远指向最近一次 |
+| `reference/` | 原版基线宿主（验证时的对照组，保留以便复现） |
+| `docs/` | 方法学与溯源说明 |
+| `legacy/` | 早期 2D 复刻实验，**不属于交付物**，仅作过程存档 |
 
-如果你确实持有原素材的授权并希望完全一致，把贴图放进 `assets/` 并在 `assets/manifest.json` 里登记即可覆盖球面，详见 [assets/README.md](assets/README.md)。
+`game/` 目录可以单独拷走部署：只要保证 `Build/` 与 `game/` 同级，任何静态服务器都能跑。
 
-## 已知差距
+---
 
-- 原作为 Unity 3D（WebGL2）构建，这里的 2D Canvas 是重实现，不是反编译还原，逐像素不可能一致；
-- 数值手感按可观测行为调校（出兵比例、产兵速度、AI 节奏），并非原作真实数值；
-- 没有原作的美术资源，因此球体造型、地图配色是「同风格」而非「同图」。
+## 验证（一条命令）
+
+```bash
+npm run verify
+```
+
+约 6 分钟（三路采集 + 全帧哈希）。流水线会：
+
+1. 校验 `game/Build/*` 与 `reference/Build/*`、与 Poki CDN 的 SHA-256 全部一致；
+2. 用**冻结时钟 + 手动泵帧**的确定性采集器，分别在 `reference` 宿主和 `game` 宿主上跑同一套 5,367 帧场景（主菜单 → 选中国 → START → 12s 发展 → 拖拽出兵 → 88s 战局）；
+3. 每帧渲染完成后 `readPixels` 取默认帧缓冲，计算 64 位指纹；
+4. 再做 11 个关键帧的 PNG 逐像素比较（差异像素、最大通道差、MAD、PSNR）；
+5. 输出 `reports/verify-<时间戳>/index.html` 可视化报告，并把 `reports/latest` 指向它。
+
+最近一次结果（2026-11-28，Chrome 158 headless + SwiftShader，完整报告见 [`reports/latest/index.html`](reports/latest/index.html)）：
+
+| 检查 | 结果 |
+| --- | --- |
+| 4 个构建文件 vs `reference/Build` | ✅ SHA-256 全等 |
+| 4 个构建文件 vs Poki CDN 线上文件 | ✅ SHA-256 全等 |
+| 采集器确定性（基线 A vs 基线 B） | ✅ 5,367 / 5,367 帧指纹一致 |
+| 交付版 vs 原版（基线 A vs 交付版） | ✅ 5,367 / 5,367 帧指纹一致 |
+| 采样帧 PNG 像素比较 | ✅ 11 / 11 帧 0 差异，PSNR = ∞ |
+| 同帧重复截图 | ✅ `10_repeat` 与 `09_play_88s` SHA-256 相同 |
+
+---
+
+## 为什么能做到"像素级一致"
+
+原版的画面由四个文件决定：`framework.js`、`loader.js`、`.data`（资源与场景）、`.wasm`（逻辑）。我们交付的 `game/Build/` 与 Poki CDN 上正在分发的文件**逐字节相同**（见 `game/manifest.json`、`reports/provenance.json`），因此渲染管线、着色器、贴图、动画、AI、数值全部是原版本身。仓库自写的是宿主层：
+
+- `game/js/boot.js`：960×600 舞台缩放、加载进度、全屏、错误恢复；
+- `game/js/poki-bridge.js`：Poki Unity 消息契约的离线实现（`initPokiBridge` / `ready` / `commercialBreak` / `rewardedBreak` / `shareableURL`），不联网、不弹广告；
+- `game/css/app.css`：加载页与控件样式。
+
+这也解释了为什么不用"重写一遍"的路线：早期 `legacy/` 里的 2D Canvas 复刻能玩、手感接近，但它不是同一套渲染管线，**不可能**逐像素一致。要满足验收口径，只有让原版运行时在本地完整跑起来这一条路。
+
+---
+
+## 目录结构
+
+```
+game/
+  index.html            游戏入口
+  css/app.css           舞台、加载页、控件
+  js/boot.js            启动与宿主 UI
+  js/poki-bridge.js     离线 Poki 桥
+  Build/                原版构建（4 文件，哈希见 manifest.json）
+  manifest.json
+tools/
+  lib_frames.mjs        确定性浏览器会话（冻结时钟 / rAF 泵 / 帧指纹）
+  scenarios.mjs         场景脚本（按帧号驱动）
+  capture_frames.mjs    采集一组帧 + 逐帧指纹
+  diff.mjs              PNG 逐像素比较
+  verify.mjs            一键验证流水线
+  serve.mjs             静态服务器（wasm/data MIME、Range、gzip）
+  provenance.mjs        从 Poki CDN 拉取并比对哈希
+  hash_manifest.mjs     运行时哈希清单
+  contact_sheet.mjs     采样拼图
+reference/              原版基线宿主（对照组）
+reports/                验证产物
+docs/FIDELITY.md        验证方法学
+docs/PROVENANCE.md      构建文件溯源
+```
+
+---
+
+## 已知边界
+
+- **必须走 HTTP**：Unity WebGL 的 wasm/data 加载受 `file://` 限制。
+- **需要 WebGL2**：原版只提供 WebGL2 构建（`use_webgl_1_0: false`），无 WebGL2 的环境原版同样起不来。
+- **验证环境**：Chrome headless + ANGLE/SwiftShader 软件渲染，保证同机可复现。换 GPU/驱动后抗锯齿可能有 ±1 LSB 级差异；游戏逻辑、资源、动画时间轴不受影响。
+- **广告/内购**：Poki SDK 被替换为本地空实现，`commercialBreak`/`rewardedBreak` 立即返回，不加载任何第三方脚本。
+- `reference/`、`assets/`、`captures/` 是开发期产物，不影响 `game/` 独立运行。
