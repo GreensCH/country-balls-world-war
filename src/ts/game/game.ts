@@ -41,6 +41,8 @@ function sfx(kind: "click" | "attack" | "capture" | "warn") {
 }
 
 const SHOW_EDGES = false;
+const BALL_SHADE = false;
+const BALL_OUTLINE = true;
 
 export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
@@ -88,8 +90,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     const keep = new Set<number>();
     sceneAssets.scene.draws.forEach((d, i) => {
       if (d.kind === "clear" || d.program !== 2550) return;
-      const c = d.uniforms._Color?.value;
-      if (c && c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99) keep.add(i);
+      keep.add(i);
     });
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     // Ball anchors from the captured frame: exact original positions/sizes.
@@ -173,8 +174,15 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   const shakes: { id: number; until: number }[] = [];
 
   const colors = new Float32Array(map.provinces.length * 3);
+  const initialOwner = new Uint8Array(map.provinces.length);
   const save = () => {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ owner: [...owner], troops: [...troops].map((t) => +t.toFixed(1)), country, cards: cards.map((c) => c.level) })); } catch { /* quota */ }
+  };
+  initialOwner.set(owner);
+  const changed = () => {
+    const s = new Set<number>();
+    for (let i = 0; i < owner.length; i++) if (owner[i] !== initialOwner[i]) s.add(i);
+    return s;
   };
   const refresh = () => {
     for (const p of map.provinces) {
@@ -624,7 +632,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     gl.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (bgReplay && !noBg) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
-    renderer.draw(colors);
+    renderer.draw(colors, changed());
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
     for (const p of map.provinces) {
@@ -648,6 +656,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
+    if (BALL_SHADE) balls.drawShade(ballsList);
     const threatened: number[] = [];
     for (const p of map.provinces) {
       if (owner[p.id] !== 2) continue;
@@ -660,6 +669,13 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     ctx2d.save();
     for (const b of ballsList) {
       const r = b.size * 0.5;
+      if (BALL_OUTLINE) {
+        ctx2d.beginPath();
+        ctx2d.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2);
+        ctx2d.lineWidth = 1;
+        ctx2d.strokeStyle = "rgba(30,30,30,0.55)";
+        ctx2d.stroke();
+      }
       const ex = r * 0.34, ey = -r * 0.10, er = r * 0.20, pr = r * 0.095;
       for (const sx of [-1, 1]) {
         ctx2d.beginPath();

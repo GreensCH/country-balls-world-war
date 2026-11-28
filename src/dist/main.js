@@ -750,7 +750,7 @@ var MapRenderer2 = class {
       (y - this.center[1]) * this.zoom + this.center[1] + this.pan[1]
     ];
   }
-  draw(colors) {
+  draw(colors, only) {
     const gl2 = this.gl;
     gl2.disable(gl2.DEPTH_TEST);
     gl2.disable(gl2.STENCIL_TEST);
@@ -769,6 +769,7 @@ var MapRenderer2 = class {
     gl2.uniform1f(gl2.getUniformLocation(this.program, "uZoom"), this.zoom);
     const uColor = gl2.getUniformLocation(this.program, "uColor");
     for (const p of this.map.provinces) {
+      if (only && !only.has(p.id)) continue;
       gl2.uniform4f(uColor, colors[p.id * 3], colors[p.id * 3 + 1], colors[p.id * 3 + 2], 1);
       gl2.drawElements(gl2.TRIANGLES, p.indexCount, gl2.UNSIGNED_SHORT, p.indexOffset * 2);
     }
@@ -840,6 +841,7 @@ var BallRenderer = class {
   vbo;
   shadowProgram;
   textures = /* @__PURE__ */ new Map();
+  shadeTexture = null;
   constructor(gl2) {
     this.gl = gl2;
     const vs = gl2.createShader(gl2.VERTEX_SHADER);
@@ -926,6 +928,55 @@ void main() {
       gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
       gl2.bindTexture(gl2.TEXTURE_2D, mouth);
       gl2.uniform4f(uRect, b.x - b.size * 0.14, b.y + b.size * 0.12, b.size * 0.28, b.size * 0.155);
+      gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+  ensureShade() {
+    const gl2 = this.gl;
+    if (this.shadeTexture) return this.shadeTexture;
+    const S = 64;
+    const c = document.createElement("canvas");
+    c.width = S;
+    c.height = S;
+    const g = c.getContext("2d");
+    const img = g.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const nx = (x + 0.5) / S * 2 - 1, ny = (y + 0.5) / S * 2 - 1;
+      const r = Math.hypot(nx, ny);
+      let a = Math.max(0, Math.min(1, (r - 0.72) / 0.28)) * 0.38;
+      if (ny > 0.2) a *= 1.25;
+      const i = (y * S + x) * 4;
+      img.data[i] = 0;
+      img.data[i + 1] = 0;
+      img.data[i + 2] = 0;
+      img.data[i + 3] = Math.round(Math.min(1, a) * 255);
+    }
+    g.putImageData(img, 0, 0);
+    const tex = gl2.createTexture();
+    gl2.bindTexture(gl2.TEXTURE_2D, tex);
+    gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA, gl2.RGBA, gl2.UNSIGNED_BYTE, c);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MIN_FILTER, gl2.LINEAR);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MAG_FILTER, gl2.LINEAR);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_S, gl2.CLAMP_TO_EDGE);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_T, gl2.CLAMP_TO_EDGE);
+    this.shadeTexture = tex;
+    return tex;
+  }
+  drawShade(balls) {
+    const gl2 = this.gl;
+    const tex = this.ensureShade();
+    gl2.useProgram(this.program);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.bindTexture(gl2.TEXTURE_2D, tex);
+    gl2.uniform2f(gl2.getUniformLocation(this.program, "uView"), 960, 600);
+    gl2.uniform1i(gl2.getUniformLocation(this.program, "uTex"), 0);
+    const uRect = gl2.getUniformLocation(this.program, "uRect");
+    for (const b of balls) {
+      gl2.uniform4f(uRect, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
       gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
     }
   }
@@ -1087,6 +1138,8 @@ function sfx(kind) {
   }
 }
 var SHOW_EDGES = false;
+var BALL_SHADE = false;
+var BALL_OUTLINE = true;
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
@@ -1134,8 +1187,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const keep = /* @__PURE__ */ new Set();
     sceneAssets.scene.draws.forEach((d, i) => {
       if (d.kind === "clear" || d.program !== 2550) return;
-      const c = d.uniforms._Color?.value;
-      if (c && c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99) keep.add(i);
+      keep.add(i);
     });
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     const mul4 = (a, b) => {
@@ -1244,11 +1296,18 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const flashes = [];
   const shakes = [];
   const colors = new Float32Array(map.provinces.length * 3);
+  const initialOwner = new Uint8Array(map.provinces.length);
   const save = () => {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({ owner: [...owner], troops: [...troops].map((t) => +t.toFixed(1)), country, cards: cards.map((c) => c.level) }));
     } catch {
     }
+  };
+  initialOwner.set(owner);
+  const changed = () => {
+    const s = /* @__PURE__ */ new Set();
+    for (let i = 0; i < owner.length; i++) if (owner[i] !== initialOwner[i]) s.add(i);
+    return s;
   };
   const refresh = () => {
     for (const p of map.provinces) {
@@ -1796,7 +1855,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
     if (bgReplay && !noBg) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
-    renderer.draw(colors);
+    renderer.draw(colors, changed());
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
@@ -1820,6 +1879,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     balls.drawShadows(ballsList);
     balls.draw(ballsList);
+    if (BALL_SHADE) balls.drawShade(ballsList);
     const threatened = [];
     for (const p of map.provinces) {
       if (owner[p.id] !== 2) continue;
@@ -1835,6 +1895,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
     ctx2d.save();
     for (const b of ballsList) {
       const r = b.size * 0.5;
+      if (BALL_OUTLINE) {
+        ctx2d.beginPath();
+        ctx2d.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2);
+        ctx2d.lineWidth = 1;
+        ctx2d.strokeStyle = "rgba(30,30,30,0.55)";
+        ctx2d.stroke();
+      }
       const ex = r * 0.34, ey = -r * 0.1, er = r * 0.2, pr = r * 0.095;
       for (const sx of [-1, 1]) {
         ctx2d.beginPath();

@@ -26,6 +26,7 @@ export class BallRenderer {
   private vbo: WebGLBuffer;
   private shadowProgram: WebGLProgram;
   private textures = new Map<string, WebGLTexture>();
+  private shadeTexture: WebGLTexture | null = null;
 
   constructor(gl: WebGL2RenderingContext) {
     this.gl = gl;
@@ -111,6 +112,54 @@ void main() {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindTexture(gl.TEXTURE_2D, mouth);
       gl.uniform4f(uRect, b.x - b.size * 0.14, b.y + b.size * 0.12, b.size * 0.28, b.size * 0.155);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
+  private ensureShade(): WebGLTexture {
+    const gl = this.gl;
+    if (this.shadeTexture) return this.shadeTexture;
+    const S = 64;
+    const c = document.createElement("canvas");
+    c.width = S; c.height = S;
+    const g = c.getContext("2d")!;
+    const img = g.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const nx = (x + 0.5) / S * 2 - 1, ny = (y + 0.5) / S * 2 - 1;
+      const r = Math.hypot(nx, ny);
+      let a = Math.max(0, Math.min(1, (r - 0.72) / 0.28)) * 0.38;
+      if (ny > 0.2) a *= 1.25;
+      const i = (y * S + x) * 4;
+      img.data[i] = 0; img.data[i + 1] = 0; img.data[i + 2] = 0;
+      img.data[i + 3] = Math.round(Math.min(1, a) * 255);
+    }
+    g.putImageData(img, 0, 0);
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.shadeTexture = tex;
+    return tex;
+  }
+
+  drawShade(balls: { x: number; y: number; size: number }[]): void {
+    const gl = this.gl;
+    const tex = this.ensureShade();
+    gl.useProgram(this.program);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform2f(gl.getUniformLocation(this.program, "uView"), 960, 600);
+    gl.uniform1i(gl.getUniformLocation(this.program, "uTex"), 0);
+    const uRect = gl.getUniformLocation(this.program, "uRect");
+    for (const b of balls) {
+      gl.uniform4f(uRect, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }

@@ -84,7 +84,7 @@ export class MapRenderer {
             (y - this.center[1]) * this.zoom + this.center[1] + this.pan[1]];
   }
 
-  draw(colors: Float32Array): void {
+  draw(colors: Float32Array, only?: Set<number>): void {
     const gl = this.gl;
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.STENCIL_TEST);
@@ -103,6 +103,7 @@ export class MapRenderer {
     gl.uniform1f(gl.getUniformLocation(this.program, "uZoom"), this.zoom);
     const uColor = gl.getUniformLocation(this.program, "uColor");
     for (const p of this.map.provinces) {
+      if (only && !only.has(p.id)) continue;
       gl.uniform4f(uColor, colors[p.id * 3], colors[p.id * 3 + 1], colors[p.id * 3 + 2], 1);
       gl.drawElements(gl.TRIANGLES, p.indexCount, gl.UNSIGNED_SHORT, p.indexOffset * 2);
     }
