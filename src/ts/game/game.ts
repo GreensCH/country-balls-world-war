@@ -87,7 +87,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const bgScene = mapName === "china" ? "gameplay" : `${mapName}`;
+    const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
@@ -657,12 +657,14 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     gl.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    const changedSet = changed();
     if (bgReplay && !noBg) bgReplay.draw(undefined, undefined, undefined, undefined, false, bgSkip, []);
-    renderer.draw(colors, changed());
+    renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;
+      if (!changedSet.has(p.id)) continue;
       const anchor = ballAnchors.get(p.id);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
@@ -696,7 +698,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const q = faceQuads[i];
       ctx2d.drawImage(faceSprite[i], q.x, q.y);
     }
-    if (!FACE_REPLAY) {
+    if (false) {
     ctx2d.save();
     for (const b of ballsList) {
       const r = b.size * 0.5;
@@ -748,6 +750,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const [sx, sy] = renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
+      if (!changedSet.has(p.id)) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
       const ny = py + size * 0.95 + NY_OFF;

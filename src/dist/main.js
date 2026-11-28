@@ -1140,7 +1140,6 @@ function sfx(kind) {
 }
 var SHOW_EDGES = false;
 var BALL_SHADE = false;
-var BALL_OUTLINE = true;
 var BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
 var FACE_REPLAY = new URLSearchParams(location.search).get("face") === "1";
@@ -1185,7 +1184,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const bgScene = mapName === "china" ? "gameplay" : `${mapName}`;
+    const bgScene = mapName === "china" ? "gameplay60" : `${mapName}`;
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl2, sceneAssets, { flipY: true, depth: false, stencil: true, skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
@@ -1887,12 +1886,14 @@ async function startGame(gl2, canvas2, base, country = "china") {
     }
     gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
+    const changedSet = changed();
     if (bgReplay && !noBg) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
-    renderer.draw(colors, changed());
+    renderer.draw(colors, changedSet);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;
+      if (!changedSet.has(p.id)) continue;
       const anchor = ballAnchors.get(p.id);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
@@ -1929,7 +1930,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const q = faceQuads[i];
       ctx2d.drawImage(faceSprite[i], q.x, q.y);
     }
-    if (!FACE_REPLAY) {
+    if (false) {
       ctx2d.save();
       for (const b of ballsList) {
         const r = b.size * 0.5;
@@ -1986,6 +1987,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const [sx, sy] = renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
+      if (!changedSet.has(p.id)) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
       const ny = py + size * 0.95 + NY_OFF;
