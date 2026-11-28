@@ -522,6 +522,23 @@ if (process.argv.includes('--play')) {
 } else {
   await page.evaluate((n) => window.__cg.pump(n), PUMP - 1);
 }
+const dragUpArg = process.argv.find(a => a.startsWith('--dragup='));
+if (dragUpArg) {
+  const [x1, y1, x2, y2] = dragUpArg.split('=')[1].split(',').map(Number);
+  await page.mouse.move(x1, y1);
+  await page.mouse.down();
+  await page.mouse.move(x2, y2, { steps: 10 });
+  await page.mouse.up();
+  await page.evaluate((n) => window.__cg.pump(n), Number((process.argv.find(a => a.startsWith('--after=')) || '').split('=')[1] || 3));
+}
+const dragHoldArg = process.argv.find(a => a.startsWith('--draghold='));
+if (dragHoldArg) {
+  const [x1, y1, x2, y2] = dragHoldArg.split('=')[1].split(',').map(Number);
+  await page.mouse.move(x1, y1);
+  await page.mouse.down();
+  await page.mouse.move(x2, y2, { steps: 10 });
+  await page.evaluate(() => window.__cg.pump(3));
+}
 const clickArg = process.argv.find(a => a.startsWith('--click='));
 if (clickArg) {
   const [cx, cy] = clickArg.split('=')[1].split(',').map(Number);
