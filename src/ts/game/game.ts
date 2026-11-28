@@ -755,7 +755,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     if (bgReplay && FACE_REPLAY) bgReplay.draw(undefined, undefined, undefined, 357, false, [], []);
 
-    if (hover && !drag && !gameOver) {
+    if (!hideUi && hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
       if (id >= 0) {
         const team = owner[id] === 2 ? "我方" : owner[id] === 1 ? "敌方" : "中立";

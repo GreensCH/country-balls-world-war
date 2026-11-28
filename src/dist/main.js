@@ -2017,7 +2017,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       ctx2d.restore();
     }
     if (bgReplay && FACE_REPLAY) bgReplay.draw(void 0, void 0, void 0, 357, false, [], []);
-    if (hover && !drag && !gameOver) {
+    if (!hideUi && hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
       if (id >= 0) {
         const team = owner[id] === 2 ? "\u6211\u65B9" : owner[id] === 1 ? "\u654C\u65B9" : "\u4E2D\u7ACB";
