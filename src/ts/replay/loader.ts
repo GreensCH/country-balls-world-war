@@ -12,7 +12,14 @@ export async function loadScene(base: string): Promise<SceneAssets> {
     fetch(`${base}/scene.json`).then((r) => r.json() as Promise<SceneData>),
     fetch(`${base}/buffers.json`).then((r) => r.json() as Promise<Record<string, BufferIndexEntry>>),
     fetch(`${base}/textures.json`).then((r) => r.json() as Promise<Record<string, TextureIndexEntry>>),
-    fetch(`${base}/buffers.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
+    (async () => {
+      const gz = await fetch(`${base}/buffers.bin.gz`);
+      if (gz.ok && typeof DecompressionStream !== "undefined") {
+        const stream = gz.body!.pipeThrough(new DecompressionStream("gzip"));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      return fetch(`${base}/buffers.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b));
+    })(),
   ]);
   return { scene, buffers, bufferIndex, textures: textureIndex };
 }

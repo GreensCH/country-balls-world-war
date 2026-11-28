@@ -150,7 +150,14 @@ async function loadScene(base) {
     fetch(`${base}/scene.json`).then((r) => r.json()),
     fetch(`${base}/buffers.json`).then((r) => r.json()),
     fetch(`${base}/textures.json`).then((r) => r.json()),
-    fetch(`${base}/buffers.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b))
+    (async () => {
+      const gz = await fetch(`${base}/buffers.bin.gz`);
+      if (gz.ok && typeof DecompressionStream !== "undefined") {
+        const stream = gz.body.pipeThrough(new DecompressionStream("gzip"));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      return fetch(`${base}/buffers.bin`).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b));
+    })()
   ]);
   return { scene, buffers, bufferIndex, textures: textureIndex };
 }
@@ -263,8 +270,12 @@ var SceneReplay = class {
       entries.map(async ([idText, meta]) => {
         const id = Number(idText);
         try {
-          const response = await fetch(`${base}/textures/${meta.file}`);
-          if (!response.ok) return;
+          let response = await fetch(`${base}/textures/${meta.file}`);
+          if (!response.ok) {
+            const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
+            if (fallbackBase !== base) response = await fetch(`${fallbackBase}/textures/${meta.file}`);
+            if (!response.ok) return;
+          }
           const blob = await response.blob();
           const bitmap = await createImageBitmap(blob);
           const tex = gl2.createTexture();
@@ -2224,16 +2235,18 @@ if (params.get("game") === "1") {
     window.__REPLAY__ = replay;
     if (sceneName === "menu") {
       let selectedCountry = "china";
-      let selReplay = null;
+      const selCache = /* @__PURE__ */ new Map();
       const drawSelected = async (name) => {
         const selBase = `assets/scene/menu_${name}`;
         try {
-          if (!selReplay) {
+          let r = selCache.get(name);
+          if (!r) {
             const a = await loadScene(selBase);
-            selReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-            await selReplay.loadTextures(selBase);
+            r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+            await r.loadTextures(selBase);
+            selCache.set(name, r);
           }
-          selReplay.draw();
+          r.draw();
         } catch {
         }
       };

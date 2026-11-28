@@ -120,8 +120,12 @@ export class SceneReplay {
       entries.map(async ([idText, meta]) => {
         const id = Number(idText);
         try {
-          const response = await fetch(`${base}/textures/${meta.file}`);
-          if (!response.ok) return;
+          let response = await fetch(`${base}/textures/${meta.file}`);
+          if (!response.ok) {
+            const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
+            if (fallbackBase !== base) response = await fetch(`${fallbackBase}/textures/${meta.file}`);
+            if (!response.ok) return;
+          }
           const blob = await response.blob();
           const bitmap = await createImageBitmap(blob);
           const tex = gl.createTexture();

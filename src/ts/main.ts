@@ -80,16 +80,18 @@ if (sceneName) {
   (window as unknown as { __REPLAY__: SceneReplay }).__REPLAY__ = replay;
   if (sceneName === "menu") {
     let selectedCountry = "china";
-    let selReplay: SceneReplay | null = null;
+    const selCache = new Map<string, SceneReplay>();
     const drawSelected = async (name: string) => {
       const selBase = `assets/scene/menu_${name}`;
       try {
-        if (!selReplay) {
+        let r = selCache.get(name);
+        if (!r) {
           const a = await loadScene(selBase);
-          selReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-          await selReplay.loadTextures(selBase);
+          r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+          await r.loadTextures(selBase);
+          selCache.set(name, r);
         }
-        selReplay.draw();
+        r.draw();
       } catch { /* no captured selection scene for this country */ }
     };
     const rows: [number, number, string][] = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
