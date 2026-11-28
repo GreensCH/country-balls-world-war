@@ -124,8 +124,13 @@ export class SceneReplay {
           if (!response.ok) {
             const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
             if (fallbackBase !== base) response = await fetch(`${fallbackBase}/textures/${meta.file}`);
-            if (!response.ok) return;
           }
+          if (!response.ok) {
+            await new Promise((r) => setTimeout(r, 400));
+            const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
+            response = await fetch(`${fallbackBase === base ? base : fallbackBase}/textures/${meta.file}`, { cache: "reload" });
+          }
+          if (!response.ok) return;
           const blob = await response.blob();
           const bitmap = await createImageBitmap(blob);
           const tex = gl.createTexture();
