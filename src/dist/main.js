@@ -605,6 +605,1130 @@ var OverlayRenderer = class {
   }
 };
 
+// src/ts/game/provinces.ts
+function worldToScreen(vp, x, y) {
+  const cx = vp[0] * x + vp[4] * y + vp[12];
+  const cy = vp[1] * x + vp[5] * y + vp[13];
+  const cw = vp[3] * x + vp[7] * y + vp[15] || 1;
+  return [(cx / cw * 0.5 + 0.5) * 960, (1 - (cy / cw * 0.5 + 0.5)) * 600];
+}
+async function loadProvinces(base, mapName = "china") {
+  const meta = await fetch(`${base}/map/${mapName}/provinces.json`).then((r) => r.json());
+  const bin = await fetch(`${base}/map/${mapName}/provinces.bin`).then((r) => r.arrayBuffer());
+  const positions = new Float32Array(bin, 0, meta.vertexFloatCount);
+  const indices = new Uint16Array(bin, meta.vertexFloatCount * 4, meta.indexCount);
+  const provinces = meta.provinces;
+  const cell = 0.03;
+  const vertexHash = /* @__PURE__ */ new Map();
+  for (const p of provinces) {
+    for (let i = p.vertexOffset; i < p.vertexOffset + p.vertexCount; i++) {
+      const x = positions[i * 2], y = positions[i * 2 + 1];
+      const k = `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
+      let arr = vertexHash.get(k);
+      if (!arr) {
+        arr = [];
+        vertexHash.set(k, arr);
+      }
+      arr.push({ pid: p.id, x, y });
+    }
+  }
+  const adj = provinces.map(() => /* @__PURE__ */ new Set());
+  for (const p of provinces) {
+    for (let i = p.vertexOffset; i < p.vertexOffset + p.vertexCount; i++) {
+      const x = positions[i * 2], y = positions[i * 2 + 1];
+      const bx = Math.floor(x / cell), by = Math.floor(y / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const arr = vertexHash.get(`${bx + dx},${by + dy}`);
+        if (!arr) continue;
+        for (const v of arr) {
+          if (v.pid === p.id) continue;
+          if (Math.abs(v.x - x) <= 0.025 && Math.abs(v.y - y) <= 0.025) {
+            adj[p.id].add(v.pid);
+            adj[v.pid].add(p.id);
+          }
+        }
+      }
+    }
+  }
+  return { vp: meta.vp, provinces, positions, indices, adjacency: adj.map((s) => [...s]) };
+}
+
+// src/ts/game/map-renderer.ts
+var VS3 = `#version 300 es
+layout(location = 0) in vec2 aPos;
+uniform vec2 uCenter;
+uniform vec2 uPan;
+uniform float uZoom;
+void main() {
+  vec2 p = (aPos - uCenter) * uZoom + uCenter + uPan;
+  gl_Position = vec4(p.x / 960.0 * 2.0 - 1.0, 1.0 - p.y / 600.0 * 2.0, 0.0, 1.0);
+}`;
+var FS3 = `#version 300 es
+precision highp float;
+uniform vec4 uColor;
+out vec4 outColor;
+void main() { outColor = uColor; }`;
+var MapRenderer2 = class {
+  gl;
+  program;
+  vbo;
+  ibo;
+  map;
+  screen;
+  center = [480, 300];
+  pan = [0, 0];
+  zoom = 1;
+  constructor(gl2, map) {
+    this.gl = gl2;
+    this.map = map;
+    const vs = gl2.createShader(gl2.VERTEX_SHADER);
+    gl2.shaderSource(vs, VS3);
+    gl2.compileShader(vs);
+    const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
+    gl2.shaderSource(fs, FS3);
+    gl2.compileShader(fs);
+    const prog = gl2.createProgram();
+    gl2.attachShader(prog, vs);
+    gl2.attachShader(prog, fs);
+    gl2.linkProgram(prog);
+    this.program = prog;
+    const n = map.positions.length / 2;
+    this.screen = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) {
+      const [x, y] = worldToScreen(map.vp, map.positions[i * 2], map.positions[i * 2 + 1]);
+      this.screen[i * 2] = x;
+      this.screen[i * 2 + 1] = y;
+    }
+    this.vbo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.bufferData(gl2.ARRAY_BUFFER, this.screen, gl2.STATIC_DRAW);
+    this.ibo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl2.bufferData(gl2.ELEMENT_ARRAY_BUFFER, map.indices, gl2.STATIC_DRAW);
+    this.setView(480, 300, 1, 0, 0);
+  }
+  screenCoords() {
+    return this.screen;
+  }
+  screenOf(provinceId) {
+    const p = this.map.provinces[provinceId];
+    return worldToScreen(this.map.vp, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
+  }
+  setView(cx, cy, zoom2, panx, pany) {
+    this.center = [cx, cy];
+    this.zoom = zoom2;
+    this.pan = [panx, pany];
+  }
+  project(x, y) {
+    return [
+      (x - this.center[0]) * this.zoom + this.center[0] + this.pan[0],
+      (y - this.center[1]) * this.zoom + this.center[1] + this.pan[1]
+    ];
+  }
+  draw(colors) {
+    const gl2 = this.gl;
+    gl2.useProgram(this.program);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.bindBuffer(gl2.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl2.uniform2f(gl2.getUniformLocation(this.program, "uCenter"), this.center[0], this.center[1]);
+    gl2.uniform2f(gl2.getUniformLocation(this.program, "uPan"), this.pan[0], this.pan[1]);
+    gl2.uniform1f(gl2.getUniformLocation(this.program, "uZoom"), this.zoom);
+    const uColor = gl2.getUniformLocation(this.program, "uColor");
+    for (const p of this.map.provinces) {
+      gl2.uniform4f(uColor, colors[p.id * 3], colors[p.id * 3 + 1], colors[p.id * 3 + 2], 1);
+      gl2.drawElements(gl2.TRIANGLES, p.indexCount, gl2.UNSIGNED_SHORT, p.indexOffset * 2);
+    }
+  }
+  inverse(sx, sy) {
+    const [ox, oy] = worldToScreen(this.map.vp, 0, 0);
+    const [ex, ey] = worldToScreen(this.map.vp, 1, 0);
+    const [fx, fy] = worldToScreen(this.map.vp, 0, 1);
+    const bx = ex - ox, by = ey - oy;
+    const dx = fx - ox, dy = fy - oy;
+    const det = bx * dy - by * dx;
+    const px = sx - ox, py = sy - oy;
+    return [(px * dy - py * dx) / det, (py * bx - px * by) / det];
+  }
+  pick(sx, sy) {
+    const [px, py] = this.inverse(
+      (sx - this.center[0] - this.pan[0]) / this.zoom + this.center[0],
+      (sy - this.center[1] - this.pan[1]) / this.zoom + this.center[1]
+    );
+    for (const p of this.map.provinces) {
+      if (px < p.bbox[0] || px > p.bbox[2] || py < p.bbox[1] || py > p.bbox[3]) continue;
+      for (let i = 0; i < p.indexCount; i += 3) {
+        const a = this.map.indices[p.indexOffset + i];
+        const b = this.map.indices[p.indexOffset + i + 1];
+        const c = this.map.indices[p.indexOffset + i + 2];
+        if (this.pointInTri(px, py, a, b, c)) return p.id;
+      }
+    }
+    return -1;
+  }
+  pointInTri(px, py, a, b, c) {
+    const s = this.map.positions;
+    const ax = s[a * 2], ay = s[a * 2 + 1];
+    const bx = s[b * 2], by = s[b * 2 + 1];
+    const cx = s[c * 2], cy = s[c * 2 + 1];
+    const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+    const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+    const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNeg && hasPos);
+  }
+};
+
+// src/ts/game/ball-renderer.ts
+var VS4 = `#version 300 es
+layout(location = 0) in vec2 aPos;
+uniform vec4 uRect;
+uniform vec2 uView;
+out vec2 vUV;
+void main() {
+  vec2 px = uRect.xy + aPos * uRect.zw;
+  gl_Position = vec4(px.x / uView.x * 2.0 - 1.0, 1.0 - px.y / uView.y * 2.0, 0.0, 1.0);
+  vUV = vec2(aPos.x, aPos.y);
+}`;
+var FS4 = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+in vec2 vUV;
+out vec4 outColor;
+void main() {
+  vec4 c = texture(uTex, vUV);
+  if (c.a < 0.004) discard;
+  outColor = c;
+}`;
+var BallRenderer = class {
+  gl;
+  program;
+  vbo;
+  shadowProgram;
+  textures = /* @__PURE__ */ new Map();
+  constructor(gl2) {
+    this.gl = gl2;
+    const vs = gl2.createShader(gl2.VERTEX_SHADER);
+    gl2.shaderSource(vs, VS4);
+    gl2.compileShader(vs);
+    const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
+    gl2.shaderSource(fs, FS4);
+    gl2.compileShader(fs);
+    const prog = gl2.createProgram();
+    gl2.attachShader(prog, vs);
+    gl2.attachShader(prog, fs);
+    gl2.linkProgram(prog);
+    this.program = prog;
+    this.vbo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([0, 1, 1, 1, 0, 0, 1, 0]), gl2.STATIC_DRAW);
+    const svs = gl2.createShader(gl2.VERTEX_SHADER);
+    gl2.shaderSource(svs, VS4);
+    gl2.compileShader(svs);
+    const sfs = gl2.createShader(gl2.FRAGMENT_SHADER);
+    gl2.shaderSource(sfs, `#version 300 es
+precision highp float;
+in vec2 vUV;
+out vec4 o;
+void main() {
+  vec2 d = (vUV - 0.5) * vec2(1.0, 2.4);
+  float r = length(d);
+  float a = smoothstep(0.5, 0.32, r) * 0.30;
+  o = vec4(0.0, 0.0, 0.0, a);
+}`);
+    gl2.compileShader(sfs);
+    this.shadowProgram = gl2.createProgram();
+    gl2.attachShader(this.shadowProgram, svs);
+    gl2.attachShader(this.shadowProgram, sfs);
+    gl2.linkProgram(this.shadowProgram);
+  }
+  drawShadows(balls) {
+    const gl2 = this.gl;
+    gl2.useProgram(this.shadowProgram);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.uniform2f(gl2.getUniformLocation(this.shadowProgram, "uView"), 960, 600);
+    const uRect = gl2.getUniformLocation(this.shadowProgram, "uRect");
+    for (const b of balls) {
+      gl2.uniform4f(uRect, b.x - b.size * 0.62, b.y + b.size * 0.18, b.size * 1.24, b.size * 0.55);
+      gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+  async loadTexture(name, url) {
+    const gl2 = this.gl;
+    const blob = await fetch(url).then((r) => r.blob());
+    const bitmap = await createImageBitmap(blob);
+    const tex = gl2.createTexture();
+    gl2.bindTexture(gl2.TEXTURE_2D, tex);
+    gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA, gl2.RGBA, gl2.UNSIGNED_BYTE, bitmap);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MIN_FILTER, gl2.LINEAR);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MAG_FILTER, gl2.LINEAR);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_S, gl2.CLAMP_TO_EDGE);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_T, gl2.CLAMP_TO_EDGE);
+    bitmap.close();
+    this.textures.set(name, tex);
+  }
+  drawFaces(balls) {
+    const gl2 = this.gl;
+    gl2.useProgram(this.program);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.uniform2f(gl2.getUniformLocation(this.program, "uView"), 960, 600);
+    gl2.uniform1i(gl2.getUniformLocation(this.program, "uTex"), 0);
+    const uRect = gl2.getUniformLocation(this.program, "uRect");
+    const eyes = this.textures.get("eyes");
+    const mouth = this.textures.get("mouth");
+    if (!eyes || !mouth) return;
+    for (const b of balls) {
+      gl2.activeTexture(gl2.TEXTURE0);
+      gl2.bindTexture(gl2.TEXTURE_2D, eyes);
+      gl2.uniform4f(uRect, b.x - b.size * 0.31, b.y - b.size * 0.06, b.size * 0.62, b.size * 0.14);
+      gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+      gl2.bindTexture(gl2.TEXTURE_2D, mouth);
+      gl2.uniform4f(uRect, b.x - b.size * 0.14, b.y + b.size * 0.12, b.size * 0.28, b.size * 0.155);
+      gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+  draw(balls) {
+    const gl2 = this.gl;
+    gl2.useProgram(this.program);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.uniform2f(gl2.getUniformLocation(this.program, "uView"), 960, 600);
+    gl2.uniform1i(gl2.getUniformLocation(this.program, "uTex"), 0);
+    const uRect = gl2.getUniformLocation(this.program, "uRect");
+    for (const b of balls) {
+      const tex = this.textures.get(b.tex);
+      if (!tex) continue;
+      gl2.activeTexture(gl2.TEXTURE0);
+      gl2.bindTexture(gl2.TEXTURE_2D, tex);
+      gl2.uniform4f(uRect, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+      gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+};
+
+// src/ts/game/edge-renderer.ts
+var VS5 = `#version 300 es
+layout(location = 0) in vec2 aPos;
+void main() { gl_Position = vec4(aPos.x / 960.0 * 2.0 - 1.0, 1.0 - aPos.y / 600.0 * 2.0, 0.0, 1.0); }`;
+var FS5 = `#version 300 es
+precision highp float;
+uniform vec4 uColor;
+out vec4 o;
+void main() { o = uColor; }`;
+var EdgeRenderer = class {
+  gl;
+  program;
+  vbo;
+  ibo;
+  count = 0;
+  constructor(gl2, map, screen) {
+    this.gl = gl2;
+    const vs = gl2.createShader(gl2.VERTEX_SHADER);
+    gl2.shaderSource(vs, VS5);
+    gl2.compileShader(vs);
+    const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
+    gl2.shaderSource(fs, FS5);
+    gl2.compileShader(fs);
+    const prog = gl2.createProgram();
+    gl2.attachShader(prog, vs);
+    gl2.attachShader(prog, fs);
+    gl2.linkProgram(prog);
+    this.program = prog;
+    const edges = [];
+    for (const p of map.provinces) {
+      const counts = /* @__PURE__ */ new Map();
+      for (let i = 0; i < p.indexCount; i += 3) {
+        const a = map.indices[p.indexOffset + i];
+        const b = map.indices[p.indexOffset + i + 1];
+        const c = map.indices[p.indexOffset + i + 2];
+        for (const [u, v] of [[a, b], [b, c], [c, a]]) {
+          const key = u < v ? u * 1e5 + v : v * 1e5 + u;
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      }
+      for (const [key, n] of counts) {
+        if (n !== 1) continue;
+        const u = Math.floor(key / 1e5), v = key % 1e5;
+        edges.push(u, v);
+      }
+    }
+    this.count = edges.length;
+    this.vbo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.bufferData(gl2.ARRAY_BUFFER, screen, gl2.STATIC_DRAW);
+    this.ibo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl2.bufferData(gl2.ELEMENT_ARRAY_BUFFER, new Uint16Array(edges), gl2.STATIC_DRAW);
+  }
+  draw(alpha = 0.55) {
+    const gl2 = this.gl;
+    gl2.useProgram(this.program);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.bindBuffer(gl2.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl2.uniform4f(gl2.getUniformLocation(this.program, "uColor"), 0.78, 0.8, 0.81, alpha);
+    gl2.drawElements(gl2.LINES, this.count, gl2.UNSIGNED_SHORT, 0);
+  }
+};
+
+// src/ts/game/game.ts
+var NEUTRAL = [0.95, 0.95, 0.95];
+var BLUE = [0.27, 0.49, 0.75];
+var RED = [0.85, 0.34, 0.32];
+var SELECT = [1, 0.83, 0.32];
+var THIRD = [0.55, 0.42, 0.72];
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = a + 1831565813 >>> 0;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var audioCtx = null;
+var sfxMuted = false;
+try {
+  sfxMuted = localStorage.getItem("cbww.mute") === "1";
+} catch {
+}
+function sfx(kind) {
+  if (sfxMuted) return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    if (kind === "click") {
+      o.frequency.value = 520;
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.08);
+      o.start(t);
+      o.stop(t + 0.09);
+    }
+    if (kind === "attack") {
+      o.type = "square";
+      o.frequency.setValueAtTime(300, t);
+      o.frequency.exponentialRampToValueAtTime(160, t + 0.12);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.15);
+      o.start(t);
+      o.stop(t + 0.16);
+    }
+    if (kind === "capture") {
+      o.type = "triangle";
+      o.frequency.setValueAtTime(440, t);
+      o.frequency.setValueAtTime(660, t + 0.09);
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(1e-3, t + 0.3);
+      o.start(t);
+      o.stop(t + 0.32);
+    }
+  } catch {
+  }
+}
+async function startGame(gl2, canvas2, base, country = "china") {
+  const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
+  const mode = new URLSearchParams(location.search).get("mode") || "conquest";
+  const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
+  const AI = {
+    easy: { interval: 5, chance: 0.3, growth: 0.4 },
+    normal: { interval: 3, chance: 0.5, growth: 0.5 },
+    hard: { interval: 1.6, chance: 0.8, growth: 0.7 }
+  }[aiLevel];
+  const wantedMap = new URLSearchParams(location.search).get("map") || country;
+  let mapName = wantedMap;
+  let map;
+  try {
+    map = await loadProvinces(base, wantedMap);
+  } catch {
+    mapName = "china";
+    map = await loadProvinces(base, "china");
+  }
+  let palette = { player: [0.85, 0.34, 0.32], enemy: [0.27, 0.49, 0.75] };
+  try {
+    const maps = await fetch(`${base}/map/maps.json`).then((r) => r.json());
+    if (maps[mapName]) palette = maps[mapName];
+  } catch {
+  }
+  const renderer = new MapRenderer2(gl2, map);
+  const edges = new EdgeRenderer(gl2, map, renderer.screenCoords());
+  const balls = new BallRenderer(gl2);
+  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"];
+  for (const f of FLAGS) await balls.loadTexture(f, `${base}/map/flags/${f}.png`);
+  const enemyFlag = palette.enemyFlag || "mongolia";
+  if (!FLAGS.includes(enemyFlag)) await balls.loadTexture(enemyFlag, `${base}/map/flags/${enemyFlag}.png`);
+  const thirdFlag = palette.thirdFlag || enemyFlag;
+  if (!FLAGS.includes(thirdFlag)) await balls.loadTexture(thirdFlag, `${base}/map/flags/${thirdFlag}.png`);
+  await balls.loadTexture("eyes", `${base}/map/ui/eyes.png`);
+  await balls.loadTexture("mouth", `${base}/map/ui/mouth.png`);
+  const owner = new Uint8Array(map.provinces.length);
+  const troops = new Float32Array(map.provinces.length);
+  const rnd = mulberry(1337);
+  const close = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 0.12;
+  for (const p of map.provinces) {
+    owner[p.id] = close(p.color, palette.player) ? 2 : close(p.color, palette.enemy) ? 1 : palette.third && close(p.color, palette.third) ? 3 : 0;
+    troops[p.id] = Math.round(5 + rnd() * 20);
+  }
+  let selected = -1;
+  const SAVE_KEY = `cbww.save.v2.${mapName}`;
+  let savedCardLevels = null;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw && !location.search.includes("new=1")) {
+      const data = JSON.parse(raw);
+      if (data.owner?.length === owner.length && data.country === country) {
+        for (let i = 0; i < owner.length; i++) {
+          owner[i] = data.owner[i];
+          troops[i] = data.troops[i];
+        }
+        if (data.cards) savedCardLevels = data.cards;
+      }
+    }
+  } catch {
+  }
+  let drag = null;
+  let hover = null;
+  let bonusUntil = 0;
+  let eventOpen = false;
+  let nextEventAt = performance.now() + 2e4;
+  let startedAt = performance.now();
+  let gameOver = false;
+  let growthUntil = 0;
+  let nextAttackUntil = 0;
+  const flights = [];
+  const floats = [];
+  const flashes = [];
+  const shakes = [];
+  const colors = new Float32Array(map.provinces.length * 3);
+  const save = () => {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ owner: [...owner], troops: [...troops].map((t) => +t.toFixed(1)), country, cards: cards.map((c) => c.level) }));
+    } catch {
+    }
+  };
+  const refresh = () => {
+    for (const p of map.provinces) {
+      const c = owner[p.id] === 2 ? RED : owner[p.id] === 1 ? BLUE : owner[p.id] === 3 ? THIRD : NEUTRAL;
+      colors[p.id * 3] = c[0];
+      colors[p.id * 3 + 1] = c[1];
+      colors[p.id * 3 + 2] = c[2];
+    }
+    if (selected >= 0) {
+      colors[selected * 3] = SELECT[0];
+      colors[selected * 3 + 1] = SELECT[1];
+      colors[selected * 3 + 2] = SELECT[2];
+    }
+  };
+  refresh();
+  const overlay = document.createElement("canvas");
+  overlay.width = 960;
+  overlay.height = 600;
+  overlay.style.cssText = "position:absolute;inset:0;pointer-events:none";
+  canvas2.parentElement?.appendChild(overlay);
+  const ctx2d = overlay.getContext("2d");
+  const picker = document.createElement("select");
+  picker.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const f of FLAGS) {
+    const o = document.createElement("option");
+    o.value = f;
+    o.textContent = f;
+    o.selected = f === country;
+    picker.appendChild(o);
+  }
+  picker.addEventListener("change", () => {
+    location.search = `?game=1&country=${picker.value}`;
+  });
+  canvas2.parentElement?.appendChild(picker);
+  const aiPicker = document.createElement("select");
+  aiPicker.style.cssText = "position:absolute;left:76px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const lvl of ["easy", "normal", "hard"]) {
+    const o = document.createElement("option");
+    o.value = lvl;
+    o.textContent = lvl;
+    o.selected = lvl === aiLevel;
+    aiPicker.appendChild(o);
+  }
+  aiPicker.addEventListener("change", () => {
+    location.search = `?game=1&country=${country}&ai=${aiPicker.value}`;
+  });
+  canvas2.parentElement?.appendChild(aiPicker);
+  const modePicker = document.createElement("select");
+  modePicker.style.cssText = "position:absolute;left:156px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const m of ["conquest", "timed"]) {
+    const o = document.createElement("option");
+    o.value = m;
+    o.textContent = m;
+    o.selected = m === mode;
+    modePicker.appendChild(o);
+  }
+  modePicker.addEventListener("change", () => {
+    location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`;
+  });
+  canvas2.parentElement?.appendChild(modePicker);
+  const muteBtn = document.createElement("button");
+  muteBtn.textContent = sfxMuted ? "\u{1F507}" : "\u{1F50A}";
+  muteBtn.style.cssText = "position:absolute;right:12px;top:10px;font:14px system-ui;padding:3px 7px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  muteBtn.addEventListener("click", () => {
+    sfxMuted = !sfxMuted;
+    try {
+      localStorage.setItem("cbww.mute", sfxMuted ? "1" : "0");
+    } catch {
+    }
+    muteBtn.textContent = sfxMuted ? "\u{1F507}" : "\u{1F50A}";
+  });
+  canvas2.parentElement?.appendChild(muteBtn);
+  const resetBtn = document.createElement("button");
+  resetBtn.textContent = "\u91CD\u5F00";
+  resetBtn.style.cssText = "position:absolute;left:252px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  resetBtn.addEventListener("click", () => {
+    try {
+      localStorage.removeItem("cbww.save.v1");
+    } catch {
+    }
+    location.search = `?game=1&country=${country}&new=1`;
+  });
+  canvas2.parentElement?.appendChild(resetBtn);
+  const cardBar = document.createElement("div");
+  cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
+  canvas2.parentElement?.appendChild(cardBar);
+  const cards = [
+    { name: "\u5F81\u5175", cd: 2e4, last: -1e9, icon: "assets/map/ui/plus.png", invert: true, level: 1, run: () => applyAll(2 + 2 * cards[0].level) },
+    { name: "\u7A81\u88AD", cd: 25e3, last: -1e9, icon: "assets/map/ui/arrow.png", invert: false, level: 1, run: () => {
+      nextAttackUntil = performance.now() + (8e3 + 4e3 * cards[1].level);
+    } },
+    { name: "\u589E\u957F", cd: 3e4, last: -1e9, icon: "assets/map/ui/star.png", invert: true, level: 1, run: () => {
+      growthUntil = performance.now() + (12e3 + 8e3 * cards[2].level);
+    } }
+  ];
+  if (savedCardLevels) cards.forEach((c, i) => {
+    c.level = Math.max(1, Math.min(3, savedCardLevels[i] ?? 1));
+  });
+  const cardLabels = [];
+  const cardButtons = cards.map((c) => {
+    const b = document.createElement("button");
+    b.style.cssText = "min-width:96px;padding:8px 10px;border-radius:10px;border:1px solid #b8c0c2;background:url('assets/map/ui/card.png') center/100% 100% no-repeat,#fff;cursor:pointer;font:600 12px system-ui;line-height:1.2;color:#333;display:flex;align-items:center;justify-content:center;gap:4px";
+    const img = document.createElement("img");
+    img.src = c.icon;
+    img.style.cssText = "width:16px;height:16px;display:block" + (c.invert ? ";filter:invert(1)" : "");
+    const span = document.createElement("span");
+    span.textContent = c.name;
+    b.appendChild(img);
+    b.appendChild(span);
+    cardLabels.push(span);
+    b.addEventListener("click", () => {
+      const now = performance.now();
+      if (now - c.last < c.cd || gameOver) return;
+      c.last = now;
+      c.run();
+      c.level = Math.min(3, c.level + 1);
+      logEvent(`\u4F7F\u7528 ${c.name}`, "#555");
+      sfx("capture");
+    });
+    cardBar.appendChild(b);
+    return b;
+  });
+  const hud2 = document.createElement("div");
+  hud2.style.cssText = "position:absolute;left:12px;bottom:10px;font:13px/1.4 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.75);padding:6px 8px;border-radius:6px";
+  canvas2.parentElement?.appendChild(hud2);
+  const logBox = document.createElement("div");
+  logBox.style.cssText = "position:absolute;right:12px;top:48px;width:220px;max-height:132px;overflow:hidden;font:12px/1.5 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.78);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column-reverse;gap:2px;z-index:5";
+  canvas2.parentElement?.appendChild(logBox);
+  const logEvent = (text, color = "#333") => {
+    const line = document.createElement("div");
+    line.textContent = text;
+    line.style.color = color;
+    logBox.prepend(line);
+    while (logBox.childElementCount > 5) logBox.lastElementChild?.remove();
+  };
+  const modal = document.createElement("div");
+  modal.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:320px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:16px;font:14px/1.5 system-ui,sans-serif;display:none;z-index:10;text-align:center";
+  canvas2.parentElement?.appendChild(modal);
+  const applyAll = (n) => {
+    for (const p of map.provinces) if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + n);
+    refresh();
+  };
+  const endModal = document.createElement("div");
+  endModal.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:300px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:14px/1.6 system-ui,sans-serif;display:none;z-index:11;text-align:center";
+  canvas2.parentElement?.appendChild(endModal);
+  const showEnd = (win, reason = "") => {
+    if (gameOver) return;
+    gameOver = true;
+    const secs = Math.round((performance.now() - startedAt) / 1e3);
+    let mine = 0;
+    for (let i = 0; i < owner.length; i++) if (owner[i] === 2) mine++;
+    endModal.innerHTML = "";
+    const t = document.createElement("div");
+    t.textContent = win ? "\u80DC\u5229" : "\u5931\u8D25";
+    t.style.cssText = "font-weight:800;font-size:26px;margin-bottom:6px;color:" + (win ? "#2e7d32" : "#b3261e");
+    const info = document.createElement("div");
+    info.textContent = `${reason ? reason + " \xB7 " : ""}\u7528\u65F6 ${secs} \u79D2 \xB7 \u5360\u9886 ${mine} \u7701`;
+    info.style.cssText = "color:#555;margin-bottom:12px";
+    const again = document.createElement("button");
+    again.textContent = "\u518D\u6765\u4E00\u5C40";
+    again.style.cssText = "display:block;width:100%;padding:9px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:14px system-ui";
+    again.addEventListener("click", () => {
+      try {
+        localStorage.removeItem("cbww.save.v1");
+      } catch {
+      }
+      location.search = `?game=1&country=${country}&new=1`;
+    });
+    endModal.appendChild(t);
+    endModal.appendChild(info);
+    endModal.appendChild(again);
+    endModal.style.display = "block";
+    try {
+      if (!sfxMuted) {
+        const ac = audioCtx || new AudioContext();
+        audioCtx = ac;
+        const notes = win ? [523, 659, 784] : [392, 311, 233];
+        notes.forEach((f, i) => {
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = "triangle";
+          o.frequency.value = f;
+          o.connect(g);
+          g.connect(ac.destination);
+          const t0 = ac.currentTime + i * 0.12;
+          g.gain.setValueAtTime(1e-3, t0);
+          g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(1e-3, t0 + 0.16);
+          o.start(t0);
+          o.stop(t0 + 0.18);
+        });
+      }
+    } catch {
+    }
+  };
+  const tutorial = document.createElement("div");
+  tutorial.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:13px/1.7 system-ui,sans-serif;display:none;z-index:12";
+  canvas2.parentElement?.appendChild(tutorial);
+  if (!localStorage.getItem("cbww.seen")) {
+    tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">\u73A9\u6CD5</div>
+      \u6309\u4F4F\u81EA\u5DF1\u7684\u7EA2\u8272\u7701\u4EFD\uFF0C\u62D6\u5230\u76F8\u90BB\u7701\u4EFD\u677E\u5F00\u5373\u53EF\u51FA\u5175\uFF1B\u4E5F\u53EF\u4EE5\u5148\u70B9\u81EA\u5DF1\u7684\u7701\uFF0C\u518D\u70B9\u76EE\u6807\u7701\u3002<br/>
+      \u5175\u529B\u6BCF\u79D2\u589E\u957F\uFF0C\u53F3\u952E\u62D6\u52A8\u5730\u56FE\uFF0C\u6EDA\u8F6E\u7F29\u653E\u3002<br/>
+      \u53F3\u4E0B\u89D2\u4E09\u5F20\u5361\uFF1A\u5F81\u5175\u3001\u7A81\u88AD\u3001\u589E\u957F\uFF0C\u6709\u51B7\u5374\u3002<br/>
+      \u6D88\u706D\u5168\u90E8\u84DD\u8272\u7701\u4EFD\u5373\u80DC\u5229\u3002`;
+    const ok = document.createElement("button");
+    ok.textContent = "\u5F00\u59CB";
+    ok.style.cssText = "display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
+    ok.addEventListener("click", () => {
+      tutorial.style.display = "none";
+      eventOpen = false;
+      try {
+        localStorage.setItem("cbww.seen", "1");
+      } catch {
+      }
+    });
+    tutorial.appendChild(ok);
+    tutorial.style.display = "block";
+    eventOpen = true;
+    setTimeout(() => {
+      if (!localStorage.getItem("cbww.seen")) tutorial.style.display = "block";
+    }, 0);
+  }
+  const openEvent = () => {
+    if (eventOpen) return;
+    eventOpen = true;
+    const events = [
+      { title: "\u5F81\u5175\u4EE4", a: { label: "\u5168\u56FD +3 \u5175", run: () => applyAll(3) }, b: { label: "\u653B\u51FB +50%\uFF0812 \u79D2\uFF09", run: () => {
+        bonusUntil = performance.now() + 12e3;
+      } } },
+      { title: "\u8865\u7ED9\u8F66\u961F", a: { label: "\u5168\u56FD +5 \u5175", run: () => applyAll(5) }, b: { label: "\u653B\u51FB +50%\uFF0810 \u79D2\uFF09", run: () => {
+        bonusUntil = performance.now() + 1e4;
+      } } },
+      { title: "\u58EB\u6C14\u9AD8\u6DA8", a: { label: "\u653B\u51FB +50%\uFF0815 \u79D2\uFF09", run: () => {
+        bonusUntil = performance.now() + 15e3;
+      } }, b: { label: "\u5168\u56FD +4 \u5175", run: () => applyAll(4) } }
+    ];
+    const ev = events[Math.floor(rnd() * events.length)];
+    modal.innerHTML = "";
+    const h = document.createElement("div");
+    h.textContent = ev.title;
+    h.style.cssText = "font-weight:700;font-size:16px;margin-bottom:4px";
+    modal.appendChild(h);
+    const sub = document.createElement("div");
+    sub.textContent = "\u9009\u62E9\u4E00\u9879\u589E\u76CA";
+    sub.style.cssText = "color:#666;margin-bottom:10px";
+    modal.appendChild(sub);
+    for (const opt of [ev.a, ev.b]) {
+      const btn = document.createElement("button");
+      btn.textContent = opt.label;
+      btn.style.cssText = "display:block;width:100%;margin:6px 0;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
+      btn.addEventListener("click", () => {
+        opt.run();
+        modal.style.display = "none";
+        eventOpen = false;
+        sfx("click");
+      });
+      modal.appendChild(btn);
+    }
+    modal.style.display = "block";
+  };
+  const attack = (from, to) => {
+    if (owner[from] !== 2 || owner[to] === 2) return;
+    if (!map.adjacency[from].includes(to)) return;
+    if (troops[from] <= 1) return;
+    const now = performance.now();
+    const mult = (now < bonusUntil ? 1.5 : 1) * (now < nextAttackUntil ? 2 : 1);
+    const send = Math.floor((troops[from] - 1) * mult);
+    if (now < nextAttackUntil) nextAttackUntil = 0;
+    flights.push({ from, to, t0: performance.now(), tex: owner[from] === 2 ? country : owner[from] === 3 ? thirdFlag : enemyFlag });
+    shakes.push({ id: from, until: performance.now() + 260 }, { id: to, until: performance.now() + 320 });
+    const [sx, sy] = renderer.screenOf(to);
+    const [px, py] = renderer.project(sx, sy);
+    if (send > troops[to]) {
+      owner[to] = 2;
+      troops[to] = send - troops[to];
+      troops[from] = 1;
+      floats.push({ x: px, y: py - 16, text: "\u5360\u9886", color: "#2e7d32", t0: performance.now() });
+      logEvent(`\u5360\u9886 #${to}`, "#2e7d32");
+      flashes.push({ id: to, until: performance.now() + 260 });
+      troops[to] = Math.min(80, troops[to] + 1);
+    } else {
+      troops[to] -= send;
+      troops[from] = 1;
+      floats.push({ x: px, y: py - 16, text: `-${send}`, color: "#b3261e", t0: performance.now() });
+    }
+    refresh();
+  };
+  canvas2.addEventListener("contextmenu", (e) => e.preventDefault());
+  const toCanvas = (e) => {
+    const rect = canvas2.getBoundingClientRect();
+    return [(e.clientX - rect.left) * (960 / rect.width), (e.clientY - rect.top) * (600 / rect.height)];
+  };
+  canvas2.addEventListener("pointerdown", (e) => {
+    if (gameOver) return;
+    if (e.button === 2) {
+      const start = { x: e.clientX, y: e.clientY, pan: [...renderer.pan] };
+      const move = (ev) => {
+        renderer.pan = [start.pan[0] + ev.clientX - start.x, start.pan[1] + ev.clientY - start.y];
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      return;
+    }
+    const [x, y] = toCanvas(e);
+    const hit = renderer.pick(x, y);
+    if (hit >= 0 && owner[hit] === 2) {
+      drag = { from: hit, x, y, moved: false };
+      selected = hit;
+      refresh();
+      sfx("click");
+      return;
+    }
+    if (selected >= 0 && hit >= 0 && hit !== selected) {
+      attack(selected, hit);
+      sfx(owner[hit] === 2 ? "capture" : "attack");
+      selected = owner[hit] === 2 ? hit : -1;
+      refresh();
+      return;
+    }
+    selected = hit >= 0 && owner[hit] === 2 ? hit : -1;
+    refresh();
+  });
+  canvas2.addEventListener("pointermove", (e) => {
+    const [hx, hy] = toCanvas(e);
+    hover = [hx, hy];
+    if (!drag) return;
+    const [x, y] = toCanvas(e);
+    if (Math.abs(x - drag.x) + Math.abs(y - drag.y) > 5) drag.moved = true;
+    drag.x = x;
+    drag.y = y;
+  });
+  canvas2.addEventListener("pointerleave", () => {
+    hover = null;
+  });
+  canvas2.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const [x, y] = toCanvas(e);
+    const target = renderer.pick(x, y);
+    const from = drag.from;
+    const moved = drag.moved;
+    drag = null;
+    if (moved && target >= 0 && target !== from && owner[target] !== 2) {
+      attack(from, target);
+      sfx(owner[target] === 2 ? "capture" : "attack");
+      selected = owner[target] === 2 ? target : -1;
+    } else if (!moved) {
+      selected = from;
+    }
+    refresh();
+  });
+  canvas2.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas2.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (960 / rect.width);
+    const my = (e.clientY - rect.top) * (600 / rect.height);
+    const before = renderer.project(mx, my);
+    const next = Math.min(4, Math.max(0.6, renderer.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    renderer.zoom = next;
+    const after = renderer.project(mx, my);
+    renderer.pan = [renderer.pan[0] + (before[0] - after[0]) * 0, renderer.pan[1]];
+  }, { passive: false });
+  let last = performance.now();
+  let acc = 0;
+  let aiAcc = 0;
+  const loop = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1e3);
+    last = now;
+    const tNow = performance.now();
+    acc += dt;
+    aiAcc += dt;
+    while (acc >= 1) {
+      acc -= 1;
+      save();
+      const playerRate = tNow < growthUntil ? 1 : 0.5;
+      for (const p of map.provinces) {
+        if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + playerRate);
+        else if (owner[p.id] === 1 || owner[p.id] === 3) troops[p.id] = Math.min(80, troops[p.id] + AI.growth);
+      }
+    }
+    if (tNow > nextEventAt && !eventOpen) {
+      nextEventAt = tNow + 25e3 + rnd() * 15e3;
+      openEvent();
+    }
+    if (aiAcc >= AI.interval && !eventOpen) {
+      aiAcc = 0;
+      for (const p of map.provinces) {
+        const me = owner[p.id];
+        if (me !== 1 && me !== 3) continue;
+        let targets = map.adjacency[p.id].filter((q) => owner[q] !== me && troops[q] < troops[p.id] - 1);
+        const neutrals = targets.filter((q) => owner[q] === 0);
+        if (neutrals.length) targets = neutrals;
+        if (!targets.length) continue;
+        const t = aiLevel === "hard" ? targets.reduce((a, b) => troops[a] <= troops[b] ? a : b) : targets[Math.floor(rnd() * targets.length)];
+        if (rnd() < AI.chance) {
+          const send = troops[p.id] - 1;
+          const wasPlayer = owner[t] === 2;
+          if (send > troops[t]) {
+            owner[t] = me;
+            troops[t] = send - troops[t];
+            troops[p.id] = 1;
+            if (wasPlayer) {
+              const [sx, sy] = renderer.screenOf(t);
+              const [px, py] = renderer.project(sx, sy);
+              floats.push({ x: px, y: py - 16, text: "\u5931\u5B88", color: "#b3261e", t0: performance.now() });
+              logEvent(`\u5931\u5B88 #${t}`, "#b3261e");
+              sfx("attack");
+            }
+          } else {
+            troops[t] -= send;
+            troops[p.id] = 1;
+          }
+          refresh();
+        }
+      }
+      for (const q of map.provinces) {
+        const me = owner[q.id];
+        if (me !== 1 && me !== 3 || troops[q.id] < 12) continue;
+        const touchesEnemy = map.adjacency[q.id].some((r) => owner[r] !== me);
+        if (touchesEnemy) continue;
+        const front = map.adjacency[q.id].find((r) => owner[r] === me && map.adjacency[r].some((x) => owner[x] !== me));
+        if (front === void 0) continue;
+        const ratio = aiLevel === "easy" ? 0 : aiLevel === "hard" ? 0.55 : 0.4;
+        const send = Math.floor((troops[q.id] - 1) * ratio);
+        if (send <= 0) continue;
+        troops[q.id] -= send;
+        troops[front] += send;
+        const [fsx, fsy] = renderer.screenOf(front);
+        const [fpx, fpy] = renderer.project(fsx, fsy);
+        floats.push({ x: fpx, y: fpy - 14, text: `+${send}`, color: "#285a9c", t0: performance.now() });
+      }
+    }
+    for (let i = shakes.length - 1; i >= 0; i--) if (tNow > shakes[i].until) shakes.splice(i, 1);
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      if (tNow > f.until) {
+        flashes.splice(i, 1);
+        refresh();
+        continue;
+      }
+      const k = 0.55 * (1 - (tNow - (f.until - 260)) / 260);
+      colors[f.id * 3] = Math.min(1, colors[f.id * 3] * (1 - k) + k);
+      colors[f.id * 3 + 1] = Math.min(1, colors[f.id * 3 + 1] * (1 - k) + k);
+      colors[f.id * 3 + 2] = Math.min(1, colors[f.id * 3 + 2] * (1 - k) + k);
+    }
+    gl2.clearColor(0.847, 0.863, 0.867, 1);
+    gl2.clear(gl2.COLOR_BUFFER_BIT);
+    renderer.draw(colors);
+    edges.draw(country === "china" ? 0.55 : 0.55);
+    const ballsList = [];
+    for (const p of map.provinces) {
+      if (owner[p.id] === 0) continue;
+      const [sx, sy] = renderer.screenOf(p.id);
+      const [px, py] = renderer.project(sx, sy);
+      const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
+      const shaking = shakes.some((sh) => sh.id === p.id && tNow < sh.until);
+      const sx2 = shaking ? Math.sin(tNow % 80 / 80 * Math.PI * 2) * 3 : 0;
+      ballsList.push({ x: px + sx2, y: py, size, tex: owner[p.id] === 2 ? country : owner[p.id] === 3 ? thirdFlag : enemyFlag });
+    }
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i];
+      const k = Math.min(1, (tNow - f.t0) / 420);
+      const a = renderer.screenOf(f.from), b = renderer.screenOf(f.to);
+      const [ax, ay] = renderer.project(a[0], a[1]);
+      const [bx, by] = renderer.project(b[0], b[1]);
+      ballsList.push({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k - Math.sin(Math.PI * k) * 14, size: 20, tex: f.tex });
+      if (k >= 1) flights.splice(i, 1);
+    }
+    balls.drawShadows(ballsList);
+    balls.draw(ballsList);
+    balls.drawFaces(ballsList);
+    ctx2d.clearRect(0, 0, 960, 600);
+    if (hover && !drag && !gameOver) {
+      const id = renderer.pick(hover[0], hover[1]);
+      if (id >= 0) {
+        const team = owner[id] === 2 ? "\u6211\u65B9" : owner[id] === 1 ? "\u654C\u65B9" : "\u4E2D\u7ACB";
+        const text = `${team} #${id} \xB7 ${Math.round(troops[id])}\u5175 \xB7 ${map.adjacency[id].length}\u90BB`;
+        ctx2d.font = "12px system-ui, sans-serif";
+        const w = ctx2d.measureText(text).width + 12;
+        ctx2d.fillStyle = "rgba(255,255,255,.92)";
+        ctx2d.fillRect(hover[0] + 12, hover[1] - 26, w, 20);
+        ctx2d.strokeStyle = "rgba(150,160,165,.8)";
+        ctx2d.strokeRect(hover[0] + 12, hover[1] - 26, w, 20);
+        ctx2d.fillStyle = "#222";
+        ctx2d.fillText(text, hover[0] + 18, hover[1] - 12);
+      }
+    }
+    ctx2d.font = "bold 11px system-ui, sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.lineWidth = 3;
+    for (const p of map.provinces) {
+      if (owner[p.id] === 0) continue;
+      const [sx, sy] = renderer.screenOf(p.id);
+      const [px, py] = renderer.project(sx, sy);
+      if (px < -20 || py < -20 || px > 980 || py > 620) continue;
+      const label = String(Math.round(troops[p.id]));
+      ctx2d.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx2d.strokeText(label, px, py + 4);
+      ctx2d.fillStyle = "#222";
+      ctx2d.fillText(label, px, py + 4);
+    }
+    if (drag && drag.moved) {
+      const [sx, sy] = renderer.screenOf(drag.from);
+      const [px, py] = renderer.project(sx, sy);
+      ctx2d.strokeStyle = "rgba(40,90,160,.85)";
+      ctx2d.lineWidth = 3;
+      ctx2d.setLineDash([8, 6]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(px, py);
+      ctx2d.lineTo(drag.x, drag.y);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = "rgba(40,90,160,.85)";
+      ctx2d.beginPath();
+      ctx2d.arc(drag.x, drag.y, 5, 0, Math.PI * 2);
+      ctx2d.fill();
+      const target = renderer.pick(drag.x, drag.y);
+      if (target >= 0 && target !== drag.from && owner[target] !== 2 && map.adjacency[drag.from].includes(target)) {
+        const mult = (performance.now() < bonusUntil ? 1.5 : 1) * (performance.now() < nextAttackUntil ? 2 : 1);
+        const send = Math.floor((troops[drag.from] - 1) * mult);
+        const win = send > troops[target];
+        const text = win ? `\u80DC \xB7 \u4F59 ${Math.floor(send - troops[target])}` : `\u5DEE ${Math.ceil(troops[target] - send)}`;
+        ctx2d.font = "bold 13px system-ui, sans-serif";
+        ctx2d.fillStyle = win ? "#2e7d32" : "#b3261e";
+        ctx2d.strokeStyle = "rgba(255,255,255,.95)";
+        ctx2d.lineWidth = 3;
+        ctx2d.strokeText(text, drag.x + 10, drag.y - 8);
+        ctx2d.fillText(text, drag.x + 10, drag.y - 8);
+      }
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      const age = (tNow - f.t0) / 900;
+      if (age > 1) {
+        floats.splice(i, 1);
+        continue;
+      }
+      ctx2d.globalAlpha = 1 - age;
+      ctx2d.font = "bold 15px system-ui, sans-serif";
+      ctx2d.fillStyle = f.color;
+      ctx2d.strokeStyle = "rgba(255,255,255,.9)";
+      ctx2d.lineWidth = 3;
+      ctx2d.strokeText(f.text, f.x, f.y - age * 22);
+      ctx2d.fillText(f.text, f.x, f.y - age * 22);
+      ctx2d.globalAlpha = 1;
+    }
+    let red = 0, blue = 0, third = 0;
+    for (const p of map.provinces) {
+      if (owner[p.id] === 2) red++;
+      else if (owner[p.id] === 1) blue++;
+      else if (owner[p.id] === 3) third++;
+    }
+    cards.forEach((c, i) => {
+      const left = Math.max(0, c.cd - (tNow - c.last)) / 1e3;
+      cardLabels[i].textContent = left > 0 ? `${c.name} Lv${c.level} ${left.toFixed(0)}s` : `${c.name} Lv${c.level}`;
+      cardButtons[i].disabled = left > 0 || gameOver;
+    });
+    const bonusLeft = Math.max(0, bonusUntil - tNow) / 1e3;
+    const timeLeft = mode === "timed" ? Math.max(0, timeLimit - (tNow - startedAt) / 1e3) : 0;
+    const timeStr = mode === "timed" ? ` \xB7 \u23F1 ${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, "0")}` : "";
+    const selInfo = selected >= 0 ? ` \xB7 \u9009\u4E2D #${selected} ${Math.round(troops[selected])}\u5175/${map.adjacency[selected].length}\u90BB` : "";
+    hud2.textContent = `play \xB7 ${country} \xB7 AI ${aiLevel}${timeStr} \xB7 player ${red} \xB7 enemy ${blue}${third ? ` \xB7 third ${third}` : ""}${bonusLeft > 0 ? ` \xB7 \u653B\u51FB+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} \xB7 \u62D6\u62FD\u51FA\u5175 \xB7 \u53F3\u952E\u62D6\u52A8 \xB7 \u6EDA\u8F6E\u7F29\u653E`;
+    if (!gameOver && (red === 0 || blue === 0 && third === 0)) showEnd(red > 0);
+    if (mode === "timed" && !gameOver) {
+      const left = timeLimit - (performance.now() - startedAt) / 1e3;
+      if (left <= 0) showEnd(red >= blue + third, "\u65F6\u95F4\u5230");
+    }
+    requestAnimationFrame(loop);
+  };
+  window.__GAME__ = {
+    owner,
+    troops,
+    adjacency: map.adjacency,
+    renderer,
+    map,
+    select: (i) => {
+      selected = i;
+      refresh();
+    },
+    attack,
+    triggerEvent: openEvent,
+    reset: () => {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    },
+    info: () => ({
+      mode,
+      timeLimit,
+      startedAt,
+      now: performance.now(),
+      gameOver,
+      drag: drag ? { from: drag.from, x: drag.x, y: drag.y, moved: drag.moved } : null,
+      selected,
+      red: [...owner].filter((o) => o === 2).length,
+      blue: [...owner].filter((o) => o === 1).length,
+      third: [...owner].filter((o) => o === 3).length
+    })
+  };
+  requestAnimationFrame(loop);
+}
+
 // src/ts/main.ts
 var canvas = document.getElementById("game");
 var hud = document.getElementById("hud");
@@ -622,67 +1746,116 @@ async function loadMesh(url) {
   if (!response.ok) throw new Error(`mesh load failed: ${response.status} ${url}`);
   return await response.json();
 }
-var sceneName = params.get("scene");
-if (sceneName) {
-  const base = `assets/scene/${sceneName}`;
-  const assets = await loadScene(base);
-  const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
-  await replay.loadTextures(base);
-  const only = params.get("only");
-  const from = params.get("from"), to = params.get("to");
-  const texFilter = params.get("tex");
-  const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
-  const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-  replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
-  if (!only && !from && !to && !texFilter) {
-    const overlays = new OverlayRenderer(gl);
-    await overlays.load(base);
-    const renderFull = (skipList) => {
-      replay.draw(void 0, void 0, void 0, void 0, false, skipList);
-      overlays.draw();
-    };
-    renderFull(skip);
-    window.__RENDER__ = (skipList) => {
-      renderFull(skipList);
-      return canvas.toDataURL("image/png");
-    };
-    window.__DRAW_ONLY__ = (index) => {
-      replay.draw(index);
-      return canvas.toDataURL("image/png");
-    };
-  }
-  window.__REDRAW__ = (n) => replay.draw(n);
-  hud.textContent = `scene ${sceneName}: ${assets.scene.draws.length} draws \xB7 ${Object.keys(assets.textures).length} textures \xB7 ${Object.keys(assets.scene.programs).length} programs`;
+if (params.get("game") === "1") {
+  await startGame(gl, canvas, "assets", params.get("country") || "china");
   window.__READY__ = true;
-  window.__REPLAY__ = replay;
-  window.__PROBE__ = (x, y, w, h) => {
-    replay.setUseStencil(false);
-    return replay.probeRegion(x, y, w, h);
-  };
+  setInterval(() => {
+  }, 1e3);
 } else {
-  let frame2 = function() {
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(bg[0], bg[1], bg[2], 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    renderer.draw(camera, [land[0], land[1], land[2], 1]);
-    const stats = renderer.stats();
-    hud.textContent = `${mesh.name} \xB7 ${stats.vertices} verts \xB7 ${stats.triangles} tris \xB7 ${camera.scale.toFixed(1)} px/unit \xB7 fit=${fit} zoom=${zoom}`;
-  };
-  frame = frame2;
-  const mesh = await loadMesh("assets/extracted/vector-batch-1.json");
-  if (flipY) for (let i = 1; i < mesh.verts.length; i += 2) mesh.verts[i] = -mesh.verts[i];
-  const renderer = new MapRenderer(gl, mesh);
-  const camera = new Camera2D({
-    viewWidth: canvas.width,
-    viewHeight: canvas.height,
-    bbox: mesh.bbox,
-    fit,
-    zoom,
-    offsetX,
-    offsetY
-  });
-  frame2();
-  window.__READY__ = true;
+  const sceneName = params.get("scene");
+  if (sceneName) {
+    const base = `assets/scene/${sceneName}`;
+    const assets = await loadScene(base);
+    const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
+    await replay.loadTextures(base);
+    const only = params.get("only");
+    const from = params.get("from"), to = params.get("to");
+    const texFilter = params.get("tex");
+    const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
+    const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
+    replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
+    if (!only && !from && !to && !texFilter) {
+      const overlays = new OverlayRenderer(gl);
+      await overlays.load(base);
+      const renderFull = (skipList) => {
+        replay.draw(void 0, void 0, void 0, void 0, false, skipList);
+        overlays.draw();
+      };
+      renderFull(skip);
+      window.__RENDER__ = (skipList) => {
+        renderFull(skipList);
+        return canvas.toDataURL("image/png");
+      };
+      window.__DRAW_ONLY__ = (index) => {
+        replay.draw(index);
+        return canvas.toDataURL("image/png");
+      };
+    }
+    window.__REDRAW__ = (n) => replay.draw(n);
+    hud.textContent = `scene ${sceneName}: ${assets.scene.draws.length} draws \xB7 ${Object.keys(assets.textures).length} textures \xB7 ${Object.keys(assets.scene.programs).length} programs`;
+    window.__READY__ = true;
+    window.__REPLAY__ = replay;
+    if (sceneName === "menu") {
+      let selectedCountry = "china";
+      const marker = document.createElement("div");
+      marker.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;border:2px solid rgba(120,180,90,.9);border-radius:6px;display:none;z-index:4";
+      canvas.parentElement?.appendChild(marker);
+      const countrySelect = document.createElement("select");
+      countrySelect.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:6";
+      for (const c of ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"]) {
+        const o = document.createElement("option");
+        o.value = c;
+        o.textContent = c;
+        o.selected = c === "china";
+        countrySelect.appendChild(o);
+      }
+      countrySelect.addEventListener("change", () => {
+        selectedCountry = countrySelect.value;
+      });
+      canvas.parentElement?.appendChild(countrySelect);
+      const rows = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
+      const placeMarker = (y0, y1) => {
+        const r = canvas.getBoundingClientRect();
+        const scale = r.height / 600;
+        marker.style.left = `${r.left - (canvas.parentElement?.getBoundingClientRect().left || 0) + 338 * (r.width / 960)}px`;
+        marker.style.top = `${r.top - (canvas.parentElement?.getBoundingClientRect().top || 0) + y0 * scale}px`;
+        marker.style.width = `${294 * (r.width / 960)}px`;
+        marker.style.height = `${(y1 - y0) * scale}px`;
+        marker.style.display = "block";
+      };
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (960 / rect.width);
+        const y = (e.clientY - rect.top) * (600 / rect.height);
+        for (const [y0, y1, name] of rows) {
+          if (x > 338 && x < 632 && y >= y0 && y <= y1) {
+            selectedCountry = name;
+            placeMarker(y0, y1);
+            return;
+          }
+        }
+        if (x > 330 && x < 632 && y > 520 && y < 582) location.href = `?game=1&country=${selectedCountry}`;
+      });
+    }
+    window.__PROBE__ = (x, y, w, h) => {
+      replay.setUseStencil(false);
+      return replay.probeRegion(x, y, w, h);
+    };
+  } else {
+    let frame2 = function() {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(bg[0], bg[1], bg[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      renderer.draw(camera, [land[0], land[1], land[2], 1]);
+      const stats = renderer.stats();
+      hud.textContent = `${mesh.name} \xB7 ${stats.vertices} verts \xB7 ${stats.triangles} tris \xB7 ${camera.scale.toFixed(1)} px/unit \xB7 fit=${fit} zoom=${zoom}`;
+    };
+    frame = frame2;
+    const mesh = await loadMesh("assets/extracted/vector-batch-1.json");
+    if (flipY) for (let i = 1; i < mesh.verts.length; i += 2) mesh.verts[i] = -mesh.verts[i];
+    const renderer = new MapRenderer(gl, mesh);
+    const camera = new Camera2D({
+      viewWidth: canvas.width,
+      viewHeight: canvas.height,
+      bbox: mesh.bbox,
+      fit,
+      zoom,
+      offsetX,
+      offsetY
+    });
+    frame2();
+    window.__READY__ = true;
+  }
 }
 var frame;
 //# sourceMappingURL=main.js.map

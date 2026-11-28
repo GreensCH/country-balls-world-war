@@ -459,7 +459,39 @@ const page = await ctx.newPage();
 await page.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
 await page.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
 await page.evaluate(() => window.__cap.setContext(document.getElementById('unity-canvas').getContext('webgl2')));
-await page.evaluate((n) => window.__cg.pump(n), PUMP - 1);
+if (process.argv.includes('--play')) {
+  await page.evaluate(() => window.__cg.pump(45));
+  const searchArg = process.argv.find(a => a.startsWith('--search='));
+  if (searchArg) {
+    await page.mouse.click(480, 365);
+    await page.keyboard.type(searchArg.split('=')[1], { delay: 40 });
+    await page.evaluate(() => window.__cg.pump(20));
+    await page.mouse.click(425, 393);
+  } else {
+    const rowY = Number((process.argv.find(a => a.startsWith('--row=')) || '').split('=')[1] || 483);
+    await page.mouse.click(425, rowY);
+  }
+  await page.evaluate(() => window.__cg.pump(45));
+  await page.mouse.click(480, 551);
+  await page.evaluate((n) => window.__cg.pump(n), Math.max(120, PUMP - 30));
+  if (process.argv.includes('--zoombtn')) {
+    for (let i = 0; i < 5; i++) {
+      await page.mouse.click(30, 447);
+      await page.evaluate(() => window.__cg.pump(20));
+    }
+    await page.evaluate(() => window.__cg.pump(30));
+  }
+  if (process.argv.includes('--zoomout')) {
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(480, 300);
+      await page.mouse.wheel(0, 240);
+      await page.evaluate(() => window.__cg.pump(10));
+    }
+    await page.evaluate(() => window.__cg.pump(30));
+  }
+} else {
+  await page.evaluate((n) => window.__cg.pump(n), PUMP - 1);
+}
 const assets = await page.evaluate(() => {
   window.__cap.start();
   window.__cg.pump(1);

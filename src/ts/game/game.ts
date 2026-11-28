@@ -1,0 +1,609 @@
+import { loadProvinces, type ProvinceMap } from "./provinces";
+import { MapRenderer } from "./map-renderer";
+import { BallRenderer } from "./ball-renderer";
+import { EdgeRenderer } from "./edge-renderer";
+
+const NEUTRAL = [0.95, 0.95, 0.95];
+const BLUE = [0.27, 0.49, 0.75];
+const RED = [0.85, 0.34, 0.32];
+const SELECT = [1.0, 0.83, 0.32];
+const THIRD = [0.55, 0.42, 0.72];
+
+function mulberry(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let audioCtx: AudioContext | null = null;
+let sfxMuted = false;
+try { sfxMuted = localStorage.getItem("cbww.mute") === "1"; } catch { /* ignore */ }
+function sfx(kind: "click" | "attack" | "capture") {
+  if (sfxMuted) return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (kind === "click") { o.frequency.value = 520; g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.start(t); o.stop(t + 0.09); }
+    if (kind === "attack") { o.type = "square"; o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.12); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); o.start(t); o.stop(t + 0.16); }
+    if (kind === "capture") { o.type = "triangle"; o.frequency.setValueAtTime(440, t); o.frequency.setValueAtTime(660, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.start(t); o.stop(t + 0.32); }
+  } catch { /* audio unavailable */ }
+}
+
+export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, base: string, country = "china"): Promise<void> {
+  const aiLevel = (new URLSearchParams(location.search).get("ai") || "normal") as "easy" | "normal" | "hard";
+  const mode = (new URLSearchParams(location.search).get("mode") || "conquest") as "conquest" | "timed";
+  const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
+  const AI = {
+    easy: { interval: 5.0, chance: 0.3, growth: 0.4 },
+    normal: { interval: 3.0, chance: 0.5, growth: 0.5 },
+    hard: { interval: 1.6, chance: 0.8, growth: 0.7 },
+  }[aiLevel];
+  const wantedMap = new URLSearchParams(location.search).get("map") || country;
+  let mapName = wantedMap;
+  let map: ProvinceMap;
+  try {
+    map = await loadProvinces(base, wantedMap);
+  } catch {
+    mapName = "china";
+    map = await loadProvinces(base, "china");
+  }
+  let palette: { player: number[]; enemy: number[]; enemyFlag?: string; third?: number[]; thirdFlag?: string } = { player: [0.85, 0.34, 0.32], enemy: [0.27, 0.49, 0.75] };
+  try {
+    const maps = await fetch(`${base}/map/maps.json`).then((r) => r.json());
+    if (maps[mapName]) palette = maps[mapName];
+  } catch { /* defaults */ }
+  const renderer = new MapRenderer(gl, map);
+  const edges = new EdgeRenderer(gl, map, renderer.screenCoords());
+  const balls = new BallRenderer(gl);
+  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"];
+  for (const f of FLAGS) await balls.loadTexture(f, `${base}/map/flags/${f}.png`);
+  const enemyFlag = palette.enemyFlag || "mongolia";
+  if (!FLAGS.includes(enemyFlag)) await balls.loadTexture(enemyFlag, `${base}/map/flags/${enemyFlag}.png`);
+  const thirdFlag = palette.thirdFlag || enemyFlag;
+  if (!FLAGS.includes(thirdFlag)) await balls.loadTexture(thirdFlag, `${base}/map/flags/${thirdFlag}.png`);
+  await balls.loadTexture("eyes", `${base}/map/ui/eyes.png`);
+  await balls.loadTexture("mouth", `${base}/map/ui/mouth.png`);
+  const owner = new Uint8Array(map.provinces.length);
+  const troops = new Float32Array(map.provinces.length);
+  const rnd = mulberry(1337);
+  const close = (a: number[], b: number[]) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 0.12;
+  for (const p of map.provinces) {
+    owner[p.id] = close(p.color, palette.player) ? 2
+      : close(p.color, palette.enemy) ? 1
+      : palette.third && close(p.color, palette.third) ? 3 : 0;
+    troops[p.id] = Math.round(5 + rnd() * 20);
+  }
+  let selected = -1;
+  const SAVE_KEY = `cbww.save.v2.${mapName}`;
+  let savedCardLevels: number[] | null = null;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw && !location.search.includes("new=1")) {
+      const data = JSON.parse(raw) as { owner: number[]; troops: number[]; country: string; cards?: number[] };
+      if (data.owner?.length === owner.length && data.country === country) {
+        for (let i = 0; i < owner.length; i++) { owner[i] = data.owner[i]; troops[i] = data.troops[i]; }
+        if (data.cards) savedCardLevels = data.cards;
+      }
+    }
+  } catch { /* ignore corrupt save */ }
+  let drag: { from: number; x: number; y: number; moved: boolean } | null = null;
+  let hover: [number, number] | null = null;
+  let bonusUntil = 0;
+  let eventOpen = false;
+  let nextEventAt = performance.now() + 20000;
+  let startedAt = performance.now();
+  let gameOver = false;
+  let growthUntil = 0;
+  let nextAttackUntil = 0;
+  const flights: { from: number; to: number; t0: number; tex: string }[] = [];
+  const floats: { x: number; y: number; text: string; color: string; t0: number }[] = [];
+  const flashes: { id: number; until: number }[] = [];
+  const shakes: { id: number; until: number }[] = [];
+
+  const colors = new Float32Array(map.provinces.length * 3);
+  const save = () => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ owner: [...owner], troops: [...troops].map((t) => +t.toFixed(1)), country, cards: cards.map((c) => c.level) })); } catch { /* quota */ }
+  };
+  const refresh = () => {
+    for (const p of map.provinces) {
+      const c = owner[p.id] === 2 ? RED : owner[p.id] === 1 ? BLUE : owner[p.id] === 3 ? THIRD : NEUTRAL;
+      colors[p.id * 3] = c[0]; colors[p.id * 3 + 1] = c[1]; colors[p.id * 3 + 2] = c[2];
+    }
+    if (selected >= 0) { colors[selected * 3] = SELECT[0]; colors[selected * 3 + 1] = SELECT[1]; colors[selected * 3 + 2] = SELECT[2]; }
+  };
+  refresh();
+
+  const overlay = document.createElement("canvas");
+  overlay.width = 960; overlay.height = 600;
+  overlay.style.cssText = "position:absolute;inset:0;pointer-events:none";
+  canvas.parentElement?.appendChild(overlay);
+  const ctx2d = overlay.getContext("2d")!;
+
+  const picker = document.createElement("select");
+  picker.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const f of FLAGS) {
+    const o = document.createElement("option");
+    o.value = f; o.textContent = f; o.selected = f === country;
+    picker.appendChild(o);
+  }
+  picker.addEventListener("change", () => { location.search = `?game=1&country=${picker.value}`; });
+  canvas.parentElement?.appendChild(picker);
+  const aiPicker = document.createElement("select");
+  aiPicker.style.cssText = "position:absolute;left:76px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const lvl of ["easy", "normal", "hard"]) {
+    const o = document.createElement("option");
+    o.value = lvl; o.textContent = lvl; o.selected = lvl === aiLevel;
+    aiPicker.appendChild(o);
+  }
+  aiPicker.addEventListener("change", () => { location.search = `?game=1&country=${country}&ai=${aiPicker.value}`; });
+  canvas.parentElement?.appendChild(aiPicker);
+
+  const modePicker = document.createElement("select");
+  modePicker.style.cssText = "position:absolute;left:156px;top:10px;font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:5";
+  for (const m of ["conquest", "timed"]) {
+    const o = document.createElement("option");
+    o.value = m; o.textContent = m; o.selected = m === mode;
+    modePicker.appendChild(o);
+  }
+  modePicker.addEventListener("change", () => { location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`; });
+  canvas.parentElement?.appendChild(modePicker);
+
+  const muteBtn = document.createElement("button");
+  muteBtn.textContent = sfxMuted ? "🔇" : "🔊";
+  muteBtn.style.cssText = "position:absolute;right:12px;top:10px;font:14px system-ui;padding:3px 7px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  muteBtn.addEventListener("click", () => {
+    sfxMuted = !sfxMuted;
+    try { localStorage.setItem("cbww.mute", sfxMuted ? "1" : "0"); } catch { /* ignore */ }
+    muteBtn.textContent = sfxMuted ? "🔇" : "🔊";
+  });
+  canvas.parentElement?.appendChild(muteBtn);
+
+  const resetBtn = document.createElement("button");
+  resetBtn.textContent = "重开";
+  resetBtn.style.cssText = "position:absolute;left:252px;top:10px;font:12px ui-monospace,monospace;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer;z-index:5";
+  resetBtn.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
+  canvas.parentElement?.appendChild(resetBtn);
+
+  const cardBar = document.createElement("div");
+  cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
+  canvas.parentElement?.appendChild(cardBar);
+  const cards: { name: string; cd: number; last: number; icon: string; invert: boolean; level: number; run: () => void }[] = [
+    { name: "征兵", cd: 20000, last: -1e9, icon: "assets/map/ui/plus.png", invert: true, level: 1, run: () => applyAll(2 + 2 * cards[0].level) },
+    { name: "突袭", cd: 25000, last: -1e9, icon: "assets/map/ui/arrow.png", invert: false, level: 1, run: () => { nextAttackUntil = performance.now() + (8000 + 4000 * cards[1].level); } },
+    { name: "增长", cd: 30000, last: -1e9, icon: "assets/map/ui/star.png", invert: true, level: 1, run: () => { growthUntil = performance.now() + (12000 + 8000 * cards[2].level); } },
+  ];
+  if (savedCardLevels) cards.forEach((c, i) => { c.level = Math.max(1, Math.min(3, savedCardLevels![i] ?? 1)); });
+  const cardLabels: HTMLSpanElement[] = [];
+  const cardButtons: HTMLButtonElement[] = cards.map((c) => {
+    const b = document.createElement("button");
+    b.style.cssText = "min-width:96px;padding:8px 10px;border-radius:10px;border:1px solid #b8c0c2;background:url('assets/map/ui/card.png') center/100% 100% no-repeat,#fff;cursor:pointer;font:600 12px system-ui;line-height:1.2;color:#333;display:flex;align-items:center;justify-content:center;gap:4px";
+    const img = document.createElement("img");
+    img.src = c.icon;
+    img.style.cssText = "width:16px;height:16px;display:block" + (c.invert ? ";filter:invert(1)" : "");
+    const span = document.createElement("span");
+    span.textContent = c.name;
+    b.appendChild(img); b.appendChild(span);
+    cardLabels.push(span);
+    b.addEventListener("click", () => {
+      const now = performance.now();
+      if (now - c.last < c.cd || gameOver) return;
+      c.last = now;
+      c.run();
+      c.level = Math.min(3, c.level + 1);
+      logEvent(`使用 ${c.name}`, "#555");
+      sfx("capture");
+    });
+    cardBar.appendChild(b);
+    return b;
+  });
+
+  const hud = document.createElement("div");
+  hud.style.cssText = "position:absolute;left:12px;bottom:10px;font:13px/1.4 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.75);padding:6px 8px;border-radius:6px";
+  canvas.parentElement?.appendChild(hud);
+
+  const logBox = document.createElement("div");
+  logBox.style.cssText = "position:absolute;right:12px;top:48px;width:220px;max-height:132px;overflow:hidden;font:12px/1.5 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.78);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column-reverse;gap:2px;z-index:5";
+  canvas.parentElement?.appendChild(logBox);
+  const logEvent = (text: string, color = "#333") => {
+    const line = document.createElement("div");
+    line.textContent = text;
+    line.style.color = color;
+    logBox.prepend(line);
+    while (logBox.childElementCount > 5) logBox.lastElementChild?.remove();
+  };
+
+  const modal = document.createElement("div");
+  modal.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:320px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:16px;font:14px/1.5 system-ui,sans-serif;display:none;z-index:10;text-align:center";
+  canvas.parentElement?.appendChild(modal);
+  const applyAll = (n: number) => {
+    for (const p of map.provinces) if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + n);
+    refresh();
+  };
+  const endModal = document.createElement("div");
+  endModal.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:300px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:14px/1.6 system-ui,sans-serif;display:none;z-index:11;text-align:center";
+  canvas.parentElement?.appendChild(endModal);
+  const showEnd = (win: boolean, reason = "") => {
+    if (gameOver) return;
+    gameOver = true;
+    const secs = Math.round((performance.now() - startedAt) / 1000);
+    let mine = 0;
+    for (let i = 0; i < owner.length; i++) if (owner[i] === 2) mine++;
+    endModal.innerHTML = "";
+    const t = document.createElement("div");
+    t.textContent = win ? "胜利" : "失败";
+    t.style.cssText = "font-weight:800;font-size:26px;margin-bottom:6px;color:" + (win ? "#2e7d32" : "#b3261e");
+    const info = document.createElement("div");
+    info.textContent = `${reason ? reason + " · " : ""}用时 ${secs} 秒 · 占领 ${mine} 省`;
+    info.style.cssText = "color:#555;margin-bottom:12px";
+    const again = document.createElement("button");
+    again.textContent = "再来一局";
+    again.style.cssText = "display:block;width:100%;padding:9px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:14px system-ui";
+    again.addEventListener("click", () => { try { localStorage.removeItem("cbww.save.v1"); } catch { /* ignore */ } location.search = `?game=1&country=${country}&new=1`; });
+    endModal.appendChild(t); endModal.appendChild(info); endModal.appendChild(again);
+    endModal.style.display = "block";
+    try {
+      if (!sfxMuted) {
+        const ac = audioCtx || new AudioContext();
+        audioCtx = ac;
+        const notes = win ? [523, 659, 784] : [392, 311, 233];
+        notes.forEach((f, i) => {
+          const o = ac.createOscillator(); const g = ac.createGain();
+          o.type = "triangle"; o.frequency.value = f;
+          o.connect(g); g.connect(ac.destination);
+          const t0 = ac.currentTime + i * 0.12;
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+          o.start(t0); o.stop(t0 + 0.18);
+        });
+      }
+    } catch { /* audio */ }
+  };
+
+  const tutorial = document.createElement("div");
+  tutorial.style.cssText = "position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:340px;background:rgba(255,255,255,.97);border:1px solid #cfd4d6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px;font:13px/1.7 system-ui,sans-serif;display:none;z-index:12";
+  canvas.parentElement?.appendChild(tutorial);
+  if (!localStorage.getItem("cbww.seen")) {
+    tutorial.innerHTML = `<div style="font-weight:800;font-size:17px;margin-bottom:6px">玩法</div>
+      按住自己的红色省份，拖到相邻省份松开即可出兵；也可以先点自己的省，再点目标省。<br/>
+      兵力每秒增长，右键拖动地图，滚轮缩放。<br/>
+      右下角三张卡：征兵、突袭、增长，有冷却。<br/>
+      消灭全部蓝色省份即胜利。`;
+    const ok = document.createElement("button");
+    ok.textContent = "开始";
+    ok.style.cssText = "display:block;width:100%;margin-top:10px;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
+    ok.addEventListener("click", () => { tutorial.style.display = "none"; eventOpen = false; try { localStorage.setItem("cbww.seen", "1"); } catch { /* ignore */ } });
+    tutorial.appendChild(ok);
+    tutorial.style.display = "block";
+    eventOpen = true;
+    setTimeout(() => { if (!localStorage.getItem("cbww.seen")) tutorial.style.display = "block"; }, 0);
+  }
+
+  const openEvent = () => {
+    if (eventOpen) return;
+    eventOpen = true;
+    const events = [
+      { title: "征兵令", a: { label: "全国 +3 兵", run: () => applyAll(3) }, b: { label: "攻击 +50%（12 秒）", run: () => { bonusUntil = performance.now() + 12000; } } },
+      { title: "补给车队", a: { label: "全国 +5 兵", run: () => applyAll(5) }, b: { label: "攻击 +50%（10 秒）", run: () => { bonusUntil = performance.now() + 10000; } } },
+      { title: "士气高涨", a: { label: "攻击 +50%（15 秒）", run: () => { bonusUntil = performance.now() + 15000; } }, b: { label: "全国 +4 兵", run: () => applyAll(4) } },
+    ];
+    const ev = events[Math.floor(rnd() * events.length)];
+    modal.innerHTML = "";
+    const h = document.createElement("div");
+    h.textContent = ev.title;
+    h.style.cssText = "font-weight:700;font-size:16px;margin-bottom:4px";
+    modal.appendChild(h);
+    const sub = document.createElement("div");
+    sub.textContent = "选择一项增益";
+    sub.style.cssText = "color:#666;margin-bottom:10px";
+    modal.appendChild(sub);
+    for (const opt of [ev.a, ev.b]) {
+      const btn = document.createElement("button");
+      btn.textContent = opt.label;
+      btn.style.cssText = "display:block;width:100%;margin:6px 0;padding:8px;border-radius:8px;border:1px solid #b8c0c2;background:#f3f6f2;cursor:pointer;font:13px system-ui";
+      btn.addEventListener("click", () => { opt.run(); modal.style.display = "none"; eventOpen = false; sfx("click"); });
+      modal.appendChild(btn);
+    }
+    modal.style.display = "block";
+  };
+
+  const attack = (from: number, to: number) => {
+    if (owner[from] !== 2 || owner[to] === 2) return;
+    if (!map.adjacency[from].includes(to)) return;
+    if (troops[from] <= 1) return;
+    const now = performance.now();
+    const mult = (now < bonusUntil ? 1.5 : 1) * (now < nextAttackUntil ? 2 : 1);
+    const send = Math.floor((troops[from] - 1) * mult);
+    if (now < nextAttackUntil) nextAttackUntil = 0;
+    flights.push({ from, to, t0: performance.now(), tex: owner[from] === 2 ? country : owner[from] === 3 ? thirdFlag : enemyFlag });
+    shakes.push({ id: from, until: performance.now() + 260 }, { id: to, until: performance.now() + 320 });
+    const [sx, sy] = renderer.screenOf(to);
+    const [px, py] = renderer.project(sx, sy);
+    if (send > troops[to]) {
+      owner[to] = 2;
+      troops[to] = send - troops[to];
+      troops[from] = 1;
+      floats.push({ x: px, y: py - 16, text: "占领", color: "#2e7d32", t0: performance.now() });
+      logEvent(`占领 #${to}`, "#2e7d32");
+      flashes.push({ id: to, until: performance.now() + 260 });
+      troops[to] = Math.min(80, troops[to] + 1);
+    } else {
+      troops[to] -= send;
+      troops[from] = 1;
+      floats.push({ x: px, y: py - 16, text: `-${send}`, color: "#b3261e", t0: performance.now() });
+    }
+    refresh();
+  };
+
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  const toCanvas = (e: PointerEvent | MouseEvent): [number, number] => {
+    const rect = canvas.getBoundingClientRect();
+    return [(e.clientX - rect.left) * (960 / rect.width), (e.clientY - rect.top) * (600 / rect.height)];
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameOver) return;
+    if (e.button === 2) {
+      const start = { x: e.clientX, y: e.clientY, pan: [...renderer.pan] as [number, number] };
+      const move = (ev: PointerEvent) => { renderer.pan = [start.pan[0] + ev.clientX - start.x, start.pan[1] + ev.clientY - start.y]; };
+      const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      return;
+    }
+    const [x, y] = toCanvas(e);
+    const hit = renderer.pick(x, y);
+    if (hit >= 0 && owner[hit] === 2) {
+      drag = { from: hit, x, y, moved: false };
+      selected = hit; refresh(); sfx("click");
+      return;
+    }
+    if (selected >= 0 && hit >= 0 && hit !== selected) {
+      attack(selected, hit);
+      sfx(owner[hit] === 2 ? "capture" : "attack");
+      selected = owner[hit] === 2 ? hit : -1;
+      refresh();
+      return;
+    }
+    selected = hit >= 0 && owner[hit] === 2 ? hit : -1;
+    refresh();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const [hx, hy] = toCanvas(e);
+    hover = [hx, hy];
+    if (!drag) return;
+    const [x, y] = toCanvas(e);
+    if (Math.abs(x - drag.x) + Math.abs(y - drag.y) > 5) drag.moved = true;
+    drag.x = x; drag.y = y;
+  });
+  canvas.addEventListener("pointerleave", () => { hover = null; });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!drag) return;
+    const [x, y] = toCanvas(e);
+    const target = renderer.pick(x, y);
+    const from = drag.from;
+    const moved = drag.moved;
+    drag = null;
+    if (moved && target >= 0 && target !== from && owner[target] !== 2) {
+      attack(from, target);
+      sfx(owner[target] === 2 ? "capture" : "attack");
+      selected = owner[target] === 2 ? target : -1;
+    } else if (!moved) {
+      selected = from;
+    }
+    refresh();
+  });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (960 / rect.width);
+    const my = (e.clientY - rect.top) * (600 / rect.height);
+    const before = renderer.project(mx, my);
+    const next = Math.min(4, Math.max(0.6, renderer.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    renderer.zoom = next;
+    const after = renderer.project(mx, my);
+    renderer.pan = [renderer.pan[0] + (before[0] - after[0]) * 0, renderer.pan[1]];
+  }, { passive: false });
+
+  let last = performance.now();
+  let acc = 0;
+  let aiAcc = 0;
+  const loop = (now: number) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const tNow = performance.now();
+    acc += dt; aiAcc += dt;
+    while (acc >= 1) {
+      acc -= 1;
+      save();
+      const playerRate = (tNow < growthUntil ? 1.0 : 0.5);
+      for (const p of map.provinces) {
+        if (owner[p.id] === 2) troops[p.id] = Math.min(80, troops[p.id] + playerRate);
+        else if (owner[p.id] === 1 || owner[p.id] === 3) troops[p.id] = Math.min(80, troops[p.id] + AI.growth);
+      }
+    }
+    if (tNow > nextEventAt && !eventOpen) { nextEventAt = tNow + 25000 + rnd() * 15000; openEvent(); }
+    if (aiAcc >= AI.interval && !eventOpen) {
+      aiAcc = 0;
+      for (const p of map.provinces) {
+        const me = owner[p.id];
+        if (me !== 1 && me !== 3) continue;
+        let targets = map.adjacency[p.id].filter((q) => owner[q] !== me && troops[q] < troops[p.id] - 1);
+        const neutrals = targets.filter((q) => owner[q] === 0);
+        if (neutrals.length) targets = neutrals;
+        if (!targets.length) continue;
+        const t = aiLevel === "hard"
+          ? targets.reduce((a, b) => (troops[a] <= troops[b] ? a : b))
+          : targets[Math.floor(rnd() * targets.length)];
+        if (rnd() < AI.chance) {
+          const send = troops[p.id] - 1;
+          const wasPlayer = owner[t] === 2;
+          if (send > troops[t]) {
+            owner[t] = me; troops[t] = send - troops[t]; troops[p.id] = 1;
+            if (wasPlayer) {
+              const [sx, sy] = renderer.screenOf(t);
+              const [px, py] = renderer.project(sx, sy);
+              floats.push({ x: px, y: py - 16, text: "失守", color: "#b3261e", t0: performance.now() });
+              logEvent(`失守 #${t}`, "#b3261e");
+              sfx("attack");
+            }
+          } else { troops[t] -= send; troops[p.id] = 1; }
+          refresh();
+        }
+      }
+      for (const q of map.provinces) {
+        const me = owner[q.id];
+        if ((me !== 1 && me !== 3) || troops[q.id] < 12) continue;
+        const touchesEnemy = map.adjacency[q.id].some((r) => owner[r] !== me);
+        if (touchesEnemy) continue;
+        const front = map.adjacency[q.id].find((r) => owner[r] === me && map.adjacency[r].some((x) => owner[x] !== me));
+        if (front === undefined) continue;
+        const ratio = aiLevel === "easy" ? 0 : aiLevel === "hard" ? 0.55 : 0.4;
+        const send = Math.floor((troops[q.id] - 1) * ratio);
+        if (send <= 0) continue;
+        troops[q.id] -= send;
+        troops[front] += send;
+        const [fsx, fsy] = renderer.screenOf(front);
+        const [fpx, fpy] = renderer.project(fsx, fsy);
+        floats.push({ x: fpx, y: fpy - 14, text: `+${send}`, color: "#285a9c", t0: performance.now() });
+      }
+    }
+    for (let i = shakes.length - 1; i >= 0; i--) if (tNow > shakes[i].until) shakes.splice(i, 1);
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      if (tNow > f.until) { flashes.splice(i, 1); refresh(); continue; }
+      const k = 0.55 * (1 - (tNow - (f.until - 260)) / 260);
+      colors[f.id * 3] = Math.min(1, colors[f.id * 3] * (1 - k) + k);
+      colors[f.id * 3 + 1] = Math.min(1, colors[f.id * 3 + 1] * (1 - k) + k);
+      colors[f.id * 3 + 2] = Math.min(1, colors[f.id * 3 + 2] * (1 - k) + k);
+    }
+    gl.clearColor(0.847, 0.863, 0.867, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    renderer.draw(colors);
+    edges.draw(country === "china" ? 0.55 : 0.55);
+    const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
+    for (const p of map.provinces) {
+      if (owner[p.id] === 0) continue;
+      const [sx, sy] = renderer.screenOf(p.id);
+      const [px, py] = renderer.project(sx, sy);
+      const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3.0));
+      const shaking = shakes.some((sh) => sh.id === p.id && tNow < sh.until);
+      const sx2 = shaking ? Math.sin((tNow % 80) / 80 * Math.PI * 2) * 3 : 0;
+      ballsList.push({ x: px + sx2, y: py, size, tex: owner[p.id] === 2 ? country : owner[p.id] === 3 ? thirdFlag : enemyFlag });
+    }
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i];
+      const k = Math.min(1, (tNow - f.t0) / 420);
+      const a = renderer.screenOf(f.from), b = renderer.screenOf(f.to);
+      const [ax, ay] = renderer.project(a[0], a[1]);
+      const [bx, by] = renderer.project(b[0], b[1]);
+      ballsList.push({ x: ax + (bx - ax) * k, y: ay + (by - ay) * k - Math.sin(Math.PI * k) * 14, size: 20, tex: f.tex });
+      if (k >= 1) flights.splice(i, 1);
+    }
+    balls.drawShadows(ballsList);
+    balls.draw(ballsList);
+    balls.drawFaces(ballsList);
+    ctx2d.clearRect(0, 0, 960, 600);
+    if (hover && !drag && !gameOver) {
+      const id = renderer.pick(hover[0], hover[1]);
+      if (id >= 0) {
+        const team = owner[id] === 2 ? "我方" : owner[id] === 1 ? "敌方" : "中立";
+        const text = `${team} #${id} · ${Math.round(troops[id])}兵 · ${map.adjacency[id].length}邻`;
+        ctx2d.font = "12px system-ui, sans-serif";
+        const w = ctx2d.measureText(text).width + 12;
+        ctx2d.fillStyle = "rgba(255,255,255,.92)";
+        ctx2d.fillRect(hover[0] + 12, hover[1] - 26, w, 20);
+        ctx2d.strokeStyle = "rgba(150,160,165,.8)";
+        ctx2d.strokeRect(hover[0] + 12, hover[1] - 26, w, 20);
+        ctx2d.fillStyle = "#222";
+        ctx2d.fillText(text, hover[0] + 18, hover[1] - 12);
+      }
+    }
+    ctx2d.font = "bold 11px system-ui, sans-serif";
+    ctx2d.textAlign = "center";
+    ctx2d.lineWidth = 3;
+    for (const p of map.provinces) {
+      if (owner[p.id] === 0) continue;
+      const [sx, sy] = renderer.screenOf(p.id);
+      const [px, py] = renderer.project(sx, sy);
+      if (px < -20 || py < -20 || px > 980 || py > 620) continue;
+      const label = String(Math.round(troops[p.id]));
+      ctx2d.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx2d.strokeText(label, px, py + 4);
+      ctx2d.fillStyle = "#222";
+      ctx2d.fillText(label, px, py + 4);
+    }
+    if (drag && drag.moved) {
+      const [sx, sy] = renderer.screenOf(drag.from);
+      const [px, py] = renderer.project(sx, sy);
+      ctx2d.strokeStyle = "rgba(40,90,160,.85)";
+      ctx2d.lineWidth = 3;
+      ctx2d.setLineDash([8, 6]);
+      ctx2d.beginPath(); ctx2d.moveTo(px, py); ctx2d.lineTo(drag.x, drag.y); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = "rgba(40,90,160,.85)";
+      ctx2d.beginPath(); ctx2d.arc(drag.x, drag.y, 5, 0, Math.PI * 2); ctx2d.fill();
+      const target = renderer.pick(drag.x, drag.y);
+      if (target >= 0 && target !== drag.from && owner[target] !== 2 && map.adjacency[drag.from].includes(target)) {
+        const mult = (performance.now() < bonusUntil ? 1.5 : 1) * (performance.now() < nextAttackUntil ? 2 : 1);
+        const send = Math.floor((troops[drag.from] - 1) * mult);
+        const win = send > troops[target];
+        const text = win ? `胜 · 余 ${Math.floor(send - troops[target])}` : `差 ${Math.ceil(troops[target] - send)}`;
+        ctx2d.font = "bold 13px system-ui, sans-serif";
+        ctx2d.fillStyle = win ? "#2e7d32" : "#b3261e";
+        ctx2d.strokeStyle = "rgba(255,255,255,.95)";
+        ctx2d.lineWidth = 3;
+        ctx2d.strokeText(text, drag.x + 10, drag.y - 8);
+        ctx2d.fillText(text, drag.x + 10, drag.y - 8);
+      }
+    }
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      const age = (tNow - f.t0) / 900;
+      if (age > 1) { floats.splice(i, 1); continue; }
+      ctx2d.globalAlpha = 1 - age;
+      ctx2d.font = "bold 15px system-ui, sans-serif";
+      ctx2d.fillStyle = f.color;
+      ctx2d.strokeStyle = "rgba(255,255,255,.9)";
+      ctx2d.lineWidth = 3;
+      ctx2d.strokeText(f.text, f.x, f.y - age * 22);
+      ctx2d.fillText(f.text, f.x, f.y - age * 22);
+      ctx2d.globalAlpha = 1;
+    }
+    let red = 0, blue = 0, third = 0;
+    for (const p of map.provinces) { if (owner[p.id] === 2) red++; else if (owner[p.id] === 1) blue++; else if (owner[p.id] === 3) third++; }
+    cards.forEach((c, i) => {
+      const left = Math.max(0, c.cd - (tNow - c.last)) / 1000;
+      cardLabels[i].textContent = left > 0 ? `${c.name} Lv${c.level} ${left.toFixed(0)}s` : `${c.name} Lv${c.level}`;
+      cardButtons[i].disabled = left > 0 || gameOver;
+    });
+    const bonusLeft = Math.max(0, bonusUntil - tNow) / 1000;
+    const timeLeft = mode === "timed" ? Math.max(0, timeLimit - (tNow - startedAt) / 1000) : 0;
+    const timeStr = mode === "timed" ? ` · ⏱ ${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, "0")}` : "";
+    const selInfo = selected >= 0 ? ` · 选中 #${selected} ${Math.round(troops[selected])}兵/${map.adjacency[selected].length}邻` : "";
+    hud.textContent = `play · ${country} · AI ${aiLevel}${timeStr} · player ${red} · enemy ${blue}${third ? ` · third ${third}` : ""}${bonusLeft > 0 ? ` · 攻击+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} · 拖拽出兵 · 右键拖动 · 滚轮缩放`;
+    if (!gameOver && (red === 0 || (blue === 0 && third === 0))) showEnd(red > 0);
+    if (mode === "timed" && !gameOver) {
+      const left = timeLimit - (performance.now() - startedAt) / 1000;
+      if (left <= 0) showEnd(red >= blue + third, "时间到");
+    }
+    requestAnimationFrame(loop);
+  };
+  (window as unknown as { __GAME__: unknown }).__GAME__ = {
+    owner, troops, adjacency: map.adjacency, renderer, map,
+    select: (i: number) => { selected = i; refresh(); },
+    attack,
+    triggerEvent: openEvent,
+    reset: () => { localStorage.removeItem(SAVE_KEY); location.reload(); },
+    info: () => ({
+      mode, timeLimit, startedAt, now: performance.now(), gameOver, drag: drag ? { from: drag.from, x: drag.x, y: drag.y, moved: drag.moved } : null, selected, red: [...owner].filter((o) => o === 2).length, blue: [...owner].filter((o) => o === 1).length, third: [...owner].filter((o) => o === 3).length }),
+  };
+  requestAnimationFrame(loop);
+}

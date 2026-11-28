@@ -1,0 +1,79 @@
+{
+  "china": {
+    "player": [
+      0.85,
+      0.34,
+      0.32
+    ],
+    "enemy": [
+      0.27,
+      0.49,
+      0.75
+    ],
+    "enemyFlag": "mongolia"
+  },
+  "brazil": {
+    "player": [
+      0.61,
+      0.77,
+      0.56
+    ],
+    "enemy": [
+      0.69,
+      0.8,
+      0.88
+    ],
+    "third": [
+      0.44,
+      0.28,
+      0.24
+    ],
+    "enemyFlag": "argentina",
+    "thirdFlag": "chile"
+  },
+  "canada": {
+    "player": [
+      1.0,
+      0.55,
+      0.55
+    ],
+    "enemy": [
+      0.42,
+      0.8,
+      0.96
+    ],
+    "enemyFlag": "usa"
+  },
+  "russia": {
+    "player": [
+      0.27,
+      0.49,
+      0.75
+    ],
+    "enemy": [
+      0.85,
+      0.34,
+      0.32
+    ],
+    "third": [
+      0.54,
+      0.64,
+      0.86
+    ],
+    "enemyFlag": "china",
+    "thirdFlag": "mongolia"
+  },
+  "australia": {
+    "player": [
+      0.52,
+      0.64,
+      0.35
+    ],
+    "enemy": [
+      0.89,
+      0.43,
+      0.63
+    ],
+    "enemyFlag": "redwhite"
+  }
+}

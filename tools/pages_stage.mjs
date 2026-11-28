@@ -10,10 +10,12 @@
  *     index.html     -> 立即跳转到 src/?scene=menu（干净入口）
  *     404.html       -> 深链接 404 也回到入口
  *     src/           -> 源码复刻页面原文（index.html + dist/main.js + assets/scene/menu）
+ *     build.json     -> 本次发布对应的 commit（线上验收靠它对齐）
  *     .nojekyll      -> 关掉 Jekyll，保证 assets/ 下的文件原样发布
  */
 import { cp, mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(".");
@@ -108,6 +110,34 @@ async function walk(dir) {
 }
 
 const totals = await walk(OUT);
+
+// 构建指纹：线上 /build.json 的 commit 与本机 HEAD 一致，就说明这次推送真的部署完了
+const git = (args) => {
+  try {
+    return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+};
+const commit = process.env.GITHUB_SHA || git(["rev-parse", "HEAD"]) || "unknown";
+await writeFile(
+  join(OUT, "build.json"),
+  JSON.stringify(
+    {
+      commit,
+      short: commit.slice(0, 7),
+      branch: process.env.GITHUB_REF_NAME || git(["rev-parse", "--abbrev-ref", "HEAD"]) || "main",
+      builtAt: new Date().toISOString(),
+      origin: process.env.GITHUB_ACTIONS ? "github-actions" : "local",
+      files: totals.files,
+      bytes: totals.bytes,
+    },
+    null,
+    2,
+  ) + "\n",
+  "utf8",
+);
+
 console.log(`[pages] staged ${OUT}`);
 console.log(`[pages] ${totals.files} files, ${(totals.bytes / 1048576).toFixed(1)} MB`);
 console.log(`[pages] entry: ./${ENTRY}`);

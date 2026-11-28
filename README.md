@@ -30,7 +30,34 @@ ready      true   6.5s   0 失败请求
 
 发布由 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 完成：`main` 分支一动，Actions 用 `tools/pages_stage.mjs` 生成 `dist/pages/`（站点根 = 落地页 + `src/` 全量静态文件，含 `assets/scene/menu/` 的 259 张贴图与场景数据），再部署到 Pages。CI 不跑 `npm install`：`src/dist/main.js` 已随仓库提交，构建可复现。
 
-本地照样能预演线上形态（Pages 同构服务器 + Chrome 真启动 + 截图）：
+---
+
+## 一键发布
+
+```bash
+npm run deploy                                  # 编译 → 打包 → 自检 → 提交推送 → 等部署 → 线上验收
+npm run deploy -- -m "feat: 国家选择 + 游玩模式"   # 自定义提交信息
+./deploy.sh                                     # 同一个脚本的快捷方式
+```
+
+macOS 也可以直接双击仓库根目录的 `deploy.command`。
+
+`tools/deploy.mjs` 的六步，任一步失败就停下、不推半成品：
+
+| # | 步骤 | 门禁 |
+| --- | --- | --- |
+| 1 | `node src/build.mjs` | esbuild 打包 `src/dist/main.js` |
+| 2 | `node tools/pages_stage.mjs` | 生成 `dist/pages/`（含 `build.json`：commit / 文件数 / 构建来源） |
+| 3 | `node tools/pages_check.mjs` | 本地 Pages 同构服务器 + Chrome：必须 `ready`、0 个 404、MIME 正确 |
+| 4 | `git add -A && commit && push origin main` | 无改动则跳过提交，只做验收 |
+| 5 | 轮询线上 `build.json` | 线上 commit **等于** 本地 `HEAD` 才算部署完成 |
+| 6 | `node tools/live_check.mjs` | 真浏览器打开菜单页与 `?game=1&country=china` 游玩页 |
+
+参数：`-m "消息"`、`--skip-build`、`--skip-check`、`--no-push`、`--no-verify`。日常发布不需要任何 GitHub token（推送走 SSH，验收走公开 HTTP）。
+
+> 「大改动后跑 `npm run deploy`」这条规则也写进了 [`AGENTS.md`](AGENTS.md)，后续 agent 接手时自动生效。
+
+本地也可以只预演、不发布：
 
 ```bash
 npm run pages:stage   # 生成 dist/pages/（站点根目录）

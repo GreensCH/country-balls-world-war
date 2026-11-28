@@ -4,6 +4,7 @@ import { MapRenderer, type MapMesh } from "./render/map-renderer";
 import { loadScene } from "./replay/loader";
 import { SceneReplay } from "./replay/renderer";
 import { OverlayRenderer } from "./replay/overlay-renderer";
+import { startGame } from "./game/game";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const hud = document.getElementById("hud") as HTMLDivElement;
@@ -24,6 +25,11 @@ async function loadMesh(url: string): Promise<MapMesh> {
   return (await response.json()) as MapMesh;
 }
 
+if (params.get("game") === "1") {
+  await startGame(gl, canvas, "assets", params.get("country") || "china");
+  (window as unknown as { __READY__: boolean }).__READY__ = true;
+  setInterval(() => { /* keep page alive */ }, 1000);
+} else {
 const sceneName = params.get("scene");
 if (sceneName) {
   const base = `assets/scene/${sceneName}`;
@@ -57,6 +63,40 @@ if (sceneName) {
   hud.textContent = `scene ${sceneName}: ${assets.scene.draws.length} draws · ${Object.keys(assets.textures).length} textures · ${Object.keys(assets.scene.programs).length} programs`;
   (window as unknown as { __READY__: boolean }).__READY__ = true;
   (window as unknown as { __REPLAY__: SceneReplay }).__REPLAY__ = replay;
+  if (sceneName === "menu") {
+    let selectedCountry = "china";
+    const marker = document.createElement("div");
+    marker.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;border:2px solid rgba(120,180,90,.9);border-radius:6px;display:none;z-index:4";
+    canvas.parentElement?.appendChild(marker);
+    const countrySelect = document.createElement("select");
+    countrySelect.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:6";
+    for (const c of ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"]) {
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c; o.selected = c === "china";
+      countrySelect.appendChild(o);
+    }
+    countrySelect.addEventListener("change", () => { selectedCountry = countrySelect.value; });
+    canvas.parentElement?.appendChild(countrySelect);
+    const rows: [number, number, string][] = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
+    const placeMarker = (y0: number, y1: number) => {
+      const r = canvas.getBoundingClientRect();
+      const scale = r.height / 600;
+      marker.style.left = `${r.left - (canvas.parentElement?.getBoundingClientRect().left || 0) + 338 * (r.width / 960)}px`;
+      marker.style.top = `${r.top - (canvas.parentElement?.getBoundingClientRect().top || 0) + y0 * scale}px`;
+      marker.style.width = `${294 * (r.width / 960)}px`;
+      marker.style.height = `${(y1 - y0) * scale}px`;
+      marker.style.display = "block";
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (960 / rect.width);
+      const y = (e.clientY - rect.top) * (600 / rect.height);
+      for (const [y0, y1, name] of rows) {
+        if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; placeMarker(y0, y1); return; }
+      }
+      if (x > 330 && x < 632 && y > 520 && y < 582) location.href = `?game=1&country=${selectedCountry}`;
+    });
+  }
   (window as unknown as { __PROBE__: (x: number, y: number, w: number, h: number) => unknown }).__PROBE__ = (x, y, w, h) => { replay.setUseStencil(false); return replay.probeRegion(x, y, w, h); };
 } else {
 const mesh = await loadMesh("assets/extracted/vector-batch-1.json");
@@ -83,4 +123,5 @@ function frame(): void {
 
 frame();
 (window as unknown as { __READY__: boolean }).__READY__ = true;
+}
 }

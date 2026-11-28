@@ -1,0 +1,2002 @@
+{
+ "vp": [
+  0.46992701292037964,
+  0,
+  0,
+  0,
+  0,
+  0.7518832683563232,
+  0,
+  0,
+  0,
+  0,
+  0.0020006000995635986,
+  0,
+  4.370716094970703,
+  -2.5847928524017334,
+  -0.981983482837677,
+  1
+ ],
+ "vertexFloatCount": 31290,
+ "indexCount": 46431,
+ "provinces": [
+  {
+   "id": 0,
+   "color": [
+    0.41568630933761597,
+    0.7960785031318665,
+    0.9647059440612793
+   ],
+   "tris": 170,
+   "centroid": [
+    -9.7132,
+    4.0086
+   ],
+   "bbox": [
+    -9.904,
+    3.701,
+    -9.494,
+    4.055
+   ],
+   "vertexOffset": 0,
+   "vertexCount": 172,
+   "indexOffset": 0,
+   "indexCount": 510
+  },
+  {
+   "id": 1,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 462,
+   "centroid": [
+    -10.2561,
+    3.8978
+   ],
+   "bbox": [
+    -10.661,
+    3.576,
+    -9.917,
+    4.102
+   ],
+   "vertexOffset": 172,
+   "vertexCount": 464,
+   "indexOffset": 510,
+   "indexCount": 1386
+  },
+  {
+   "id": 2,
+   "color": [
+    0.41568630933761597,
+    0.7960785031318665,
+    0.9647059440612793
+   ],
+   "tris": 86,
+   "centroid": [
+    -9.2367,
+    3.9326
+   ],
+   "bbox": [
+    -9.481,
+    3.512,
+    -9.053,
+    3.979
+   ],
+   "vertexOffset": 636,
+   "vertexCount": 88,
+   "indexOffset": 1896,
+   "indexCount": 258
+  },
+  {
+   "id": 3,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 879,
+   "centroid": [
+    -8.5,
+    3.7875
+   ],
+   "bbox": [
+    -8.742,
+    3.414,
+    -8.092,
+    4.023
+   ],
+   "vertexOffset": 724,
+   "vertexCount": 881,
+   "indexOffset": 2154,
+   "indexCount": 2637
+  },
+  {
+   "id": 4,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 211,
+   "centroid": [
+    -7.9522,
+    3.9009
+   ],
+   "bbox": [
+    -8.074,
+    3.417,
+    -7.626,
+    3.978
+   ],
+   "vertexOffset": 1605,
+   "vertexCount": 213,
+   "indexOffset": 4791,
+   "indexCount": 633
+  },
+  {
+   "id": 5,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 241,
+   "centroid": [
+    -7.3712,
+    3.7737
+   ],
+   "bbox": [
+    -7.729,
+    3.487,
+    -7.111,
+    3.906
+   ],
+   "vertexOffset": 1818,
+   "vertexCount": 243,
+   "indexOffset": 5424,
+   "indexCount": 723
+  },
+  {
+   "id": 6,
+   "color": [
+    1,
+    0.5509433746337891,
+    0.5509433746337891
+   ],
+   "tris": 484,
+   "centroid": [
+    -8.5622,
+    3.4992
+   ],
+   "bbox": [
+    -9.035,
+    3.277,
+    -8.365,
+    3.912
+   ],
+   "vertexOffset": 2061,
+   "vertexCount": 486,
+   "indexOffset": 6147,
+   "indexCount": 1452
+  },
+  {
+   "id": 7,
+   "color": [
+    0.41568630933761597,
+    0.7960785031318665,
+    0.9647059440612793
+   ],
+   "tris": 6,
+   "centroid": [
+    -9.6603,
+    3.4419
+   ],
+   "bbox": [
+    -9.906,
+    3.292,
+    -9.494,
+    3.691
+   ],
+   "vertexOffset": 2547,
+   "vertexCount": 8,
+   "indexOffset": 7599,
+   "indexCount": 18
+  },
+  {
+   "id": 8,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 479,
+   "centroid": [
+    -10.4869,
+    3.4595
+   ],
+   "bbox": [
+    -10.76,
+    3.287,
+    -9.918,
+    3.575
+   ],
+   "vertexOffset": 2555,
+   "vertexCount": 481,
+   "indexOffset": 7617,
+   "indexCount": 1437
+  },
+  {
+   "id": 9,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 13,
+   "centroid": [
+    -7.3195,
+    3.4308
+   ],
+   "bbox": [
+    -7.61,
+    3.171,
+    -7.21,
+    3.665
+   ],
+   "vertexOffset": 3036,
+   "vertexCount": 15,
+   "indexOffset": 9054,
+   "indexCount": 39
+  },
+  {
+   "id": 10,
+   "color": [
+    0.41568630933761597,
+    0.7960785031318665,
+    0.9647059440612793
+   ],
+   "tris": 392,
+   "centroid": [
+    -9.2557,
+    2.9788
+   ],
+   "bbox": [
+    -9.483,
+    2.897,
+    -8.935,
+    3.499
+   ],
+   "vertexOffset": 3051,
+   "vertexCount": 394,
+   "indexOffset": 9093,
+   "indexCount": 1176
+  },
+  {
+   "id": 11,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 13,
+   "centroid": [
+    -7.0369,
+    3.2452
+   ],
+   "bbox": [
+    -7.185,
+    2.918,
+    -6.869,
+    3.452
+   ],
+   "vertexOffset": 3445,
+   "vertexCount": 15,
+   "indexOffset": 10269,
+   "indexCount": 39
+  },
+  {
+   "id": 12,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 520,
+   "centroid": [
+    -8.2364,
+    3.156
+   ],
+   "bbox": [
+    -8.484,
+    2.943,
+    -7.96,
+    3.397
+   ],
+   "vertexOffset": 3460,
+   "vertexCount": 522,
+   "indexOffset": 10308,
+   "indexCount": 1560
+  },
+  {
+   "id": 13,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 6,
+   "centroid": [
+    -7.7583,
+    3.1044
+   ],
+   "bbox": [
+    -7.954,
+    2.924,
+    -7.626,
+    3.403
+   ],
+   "vertexOffset": 3982,
+   "vertexCount": 8,
+   "indexOffset": 11868,
+   "indexCount": 18
+  },
+  {
+   "id": 14,
+   "color": [
+    1,
+    0.5509433746337891,
+    0.5509433746337891
+   ],
+   "tris": 60,
+   "centroid": [
+    -8.9475,
+    2.9621
+   ],
+   "bbox": [
+    -9.038,
+    2.923,
+    -8.688,
+    3.26
+   ],
+   "vertexOffset": 3990,
+   "vertexCount": 62,
+   "indexOffset": 11886,
+   "indexCount": 180
+  },
+  {
+   "id": 15,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 414,
+   "centroid": [
+    -8.1953,
+    3.0644
+   ],
+   "bbox": [
+    -8.663,
+    2.913,
+    -7.959,
+    3.251
+   ],
+   "vertexOffset": 4052,
+   "vertexCount": 416,
+   "indexOffset": 12066,
+   "indexCount": 1242
+  },
+  {
+   "id": 16,
+   "color": [
+    0.41568630933761597,
+    0.7960785031318665,
+    0.9647059440612793
+   ],
+   "tris": 647,
+   "centroid": [
+    -9.6369,
+    2.9597
+   ],
+   "bbox": [
+    -9.844,
+    2.851,
+    -9.492,
+    3.279
+   ],
+   "vertexOffset": 4468,
+   "vertexCount": 649,
+   "indexOffset": 13308,
+   "indexCount": 1941
+  },
+  {
+   "id": 17,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 7,
+   "centroid": [
+    -7.384,
+    3.0528
+   ],
+   "bbox": [
+    -7.609,
+    2.921,
+    -7.209,
+    3.156
+   ],
+   "vertexOffset": 5117,
+   "vertexCount": 8,
+   "indexOffset": 15249,
+   "indexCount": 21
+  },
+  {
+   "id": 18,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 1482,
+   "centroid": [
+    -10.2939,
+    2.8811
+   ],
+   "bbox": [
+    -10.627,
+    2.53,
+    -9.841,
+    3.277
+   ],
+   "vertexOffset": 5125,
+   "vertexCount": 1482,
+   "indexOffset": 15270,
+   "indexCount": 4446
+  },
+  {
+   "id": 19,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 8,
+   "centroid": [
+    -7.8837,
+    2.7433
+   ],
+   "bbox": [
+    -8.053,
+    2.492,
+    -7.675,
+    2.911
+   ],
+   "vertexOffset": 6607,
+   "vertexCount": 10,
+   "indexOffset": 19716,
+   "indexCount": 24
+  },
+  {
+   "id": 20,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 262,
+   "centroid": [
+    -8.4121,
+    2.6305
+   ],
+   "bbox": [
+    -8.662,
+    2.487,
+    -8.07,
+    2.901
+   ],
+   "vertexOffset": 6617,
+   "vertexCount": 264,
+   "indexOffset": 19740,
+   "indexCount": 786
+  },
+  {
+   "id": 21,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 7,
+   "centroid": [
+    -7.4851,
+    2.6732
+   ],
+   "bbox": [
+    -7.655,
+    2.381,
+    -7.353,
+    2.902
+   ],
+   "vertexOffset": 6881,
+   "vertexCount": 8,
+   "indexOffset": 20526,
+   "indexCount": 21
+  },
+  {
+   "id": 22,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 6,
+   "centroid": [
+    -7.1485,
+    2.6459
+   ],
+   "bbox": [
+    -7.337,
+    2.381,
+    -7.035,
+    2.902
+   ],
+   "vertexOffset": 6889,
+   "vertexCount": 8,
+   "indexOffset": 20547,
+   "indexCount": 18
+  },
+  {
+   "id": 23,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 1287,
+   "centroid": [
+    -7.8984,
+    2.171
+   ],
+   "bbox": [
+    -8.321,
+    1.947,
+    -7.301,
+    2.474
+   ],
+   "vertexOffset": 6897,
+   "vertexCount": 1289,
+   "indexOffset": 20565,
+   "indexCount": 3861
+  },
+  {
+   "id": 24,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 414,
+   "centroid": [
+    -7.458,
+    2.1712
+   ],
+   "bbox": [
+    -7.654,
+    1.946,
+    -7.03,
+    2.365
+   ],
+   "vertexOffset": 8186,
+   "vertexCount": 416,
+   "indexOffset": 24426,
+   "indexCount": 1242
+  },
+  {
+   "id": 25,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 2276,
+   "centroid": [
+    -2.6351,
+    4.3231
+   ],
+   "bbox": [
+    -4.618,
+    2.941,
+    -0.69,
+    5.852
+   ],
+   "vertexOffset": 8602,
+   "vertexCount": 2278,
+   "indexOffset": 25668,
+   "indexCount": 6828
+  },
+  {
+   "id": 26,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 12,
+   "centroid": [
+    -2.9326,
+    3.0333
+   ],
+   "bbox": [
+    -2.954,
+    3.02,
+    -2.917,
+    3.048
+   ],
+   "vertexOffset": 10880,
+   "vertexCount": 14,
+   "indexOffset": 32496,
+   "indexCount": 36
+  },
+  {
+   "id": 27,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 9,
+   "centroid": [
+    -2.332,
+    3.5203
+   ],
+   "bbox": [
+    -2.342,
+    3.511,
+    -2.324,
+    3.531
+   ],
+   "vertexOffset": 10894,
+   "vertexCount": 11,
+   "indexOffset": 32532,
+   "indexCount": 27
+  },
+  {
+   "id": 28,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 61,
+   "centroid": [
+    -3.3934,
+    3.9698
+   ],
+   "bbox": [
+    -3.474,
+    3.918,
+    -3.281,
+    4.038
+   ],
+   "vertexOffset": 10905,
+   "vertexCount": 63,
+   "indexOffset": 32559,
+   "indexCount": 183
+  },
+  {
+   "id": 29,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 15,
+   "centroid": [
+    -4.5672,
+    4.9266
+   ],
+   "bbox": [
+    -4.599,
+    4.915,
+    -4.532,
+    4.935
+   ],
+   "vertexOffset": 10968,
+   "vertexCount": 17,
+   "indexOffset": 32742,
+   "indexCount": 45
+  },
+  {
+   "id": 30,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 26,
+   "centroid": [
+    -3.5176,
+    4.3227
+   ],
+   "bbox": [
+    -3.557,
+    4.304,
+    -3.48,
+    4.338
+   ],
+   "vertexOffset": 10985,
+   "vertexCount": 28,
+   "indexOffset": 32787,
+   "indexCount": 78
+  },
+  {
+   "id": 31,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 14,
+   "centroid": [
+    -2.9012,
+    5.6605
+   ],
+   "bbox": [
+    -2.99,
+    5.606,
+    -2.823,
+    5.705
+   ],
+   "vertexOffset": 11013,
+   "vertexCount": 16,
+   "indexOffset": 32865,
+   "indexCount": 42
+  },
+  {
+   "id": 32,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 20,
+   "centroid": [
+    -1.1246,
+    4.636
+   ],
+   "bbox": [
+    -1.167,
+    4.608,
+    -1.071,
+    4.662
+   ],
+   "vertexOffset": 11029,
+   "vertexCount": 22,
+   "indexOffset": 32907,
+   "indexCount": 60
+  },
+  {
+   "id": 33,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 9,
+   "centroid": [
+    -1.1061,
+    4.9749
+   ],
+   "bbox": [
+    -1.125,
+    4.96,
+    -1.088,
+    4.992
+   ],
+   "vertexOffset": 11051,
+   "vertexCount": 11,
+   "indexOffset": 32967,
+   "indexCount": 27
+  },
+  {
+   "id": 34,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 18,
+   "centroid": [
+    -3.227,
+    3.9719
+   ],
+   "bbox": [
+    -3.246,
+    3.947,
+    -3.203,
+    3.993
+   ],
+   "vertexOffset": 11062,
+   "vertexCount": 20,
+   "indexOffset": 32994,
+   "indexCount": 54
+  },
+  {
+   "id": 35,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 11,
+   "centroid": [
+    -1.1876,
+    5.5916
+   ],
+   "bbox": [
+    -1.214,
+    5.567,
+    -1.154,
+    5.615
+   ],
+   "vertexOffset": 11082,
+   "vertexCount": 13,
+   "indexOffset": 33048,
+   "indexCount": 33
+  },
+  {
+   "id": 36,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 14,
+   "centroid": [
+    -3.3932,
+    4.136
+   ],
+   "bbox": [
+    -3.413,
+    4.122,
+    -3.379,
+    4.153
+   ],
+   "vertexOffset": 11095,
+   "vertexCount": 16,
+   "indexOffset": 33081,
+   "indexCount": 42
+  },
+  {
+   "id": 37,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 9,
+   "centroid": [
+    -1.1659,
+    4.798
+   ],
+   "bbox": [
+    -1.181,
+    4.741,
+    -1.148,
+    4.832
+   ],
+   "vertexOffset": 11111,
+   "vertexCount": 11,
+   "indexOffset": 33123,
+   "indexCount": 27
+  },
+  {
+   "id": 38,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 43,
+   "centroid": [
+    -1.658,
+    4.0859
+   ],
+   "bbox": [
+    -1.754,
+    4.054,
+    -1.582,
+    4.122
+   ],
+   "vertexOffset": 11122,
+   "vertexCount": 45,
+   "indexOffset": 33150,
+   "indexCount": 129
+  },
+  {
+   "id": 39,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 11,
+   "centroid": [
+    -3.2821,
+    4.1061
+   ],
+   "bbox": [
+    -3.297,
+    4.101,
+    -3.262,
+    4.115
+   ],
+   "vertexOffset": 11167,
+   "vertexCount": 13,
+   "indexOffset": 33279,
+   "indexCount": 33
+  },
+  {
+   "id": 40,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 12,
+   "centroid": [
+    -1.1806,
+    5.0407
+   ],
+   "bbox": [
+    -1.195,
+    5.001,
+    -1.167,
+    5.071
+   ],
+   "vertexOffset": 11180,
+   "vertexCount": 14,
+   "indexOffset": 33312,
+   "indexCount": 36
+  },
+  {
+   "id": 41,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 11,
+   "centroid": [
+    -1.1253,
+    5.2791
+   ],
+   "bbox": [
+    -1.184,
+    5.252,
+    -1.073,
+    5.302
+   ],
+   "vertexOffset": 11194,
+   "vertexCount": 13,
+   "indexOffset": 33348,
+   "indexCount": 33
+  },
+  {
+   "id": 42,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 19,
+   "centroid": [
+    -6.472,
+    4.9802
+   ],
+   "bbox": [
+    -6.518,
+    4.966,
+    -6.424,
+    4.995
+   ],
+   "vertexOffset": 11207,
+   "vertexCount": 21,
+   "indexOffset": 33381,
+   "indexCount": 57
+  },
+  {
+   "id": 43,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 19,
+   "centroid": [
+    -5.749,
+    4.9335
+   ],
+   "bbox": [
+    -5.795,
+    4.9,
+    -5.7,
+    4.961
+   ],
+   "vertexOffset": 11228,
+   "vertexCount": 21,
+   "indexOffset": 33438,
+   "indexCount": 57
+  },
+  {
+   "id": 44,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 12,
+   "centroid": [
+    -6.4257,
+    4.8269
+   ],
+   "bbox": [
+    -6.463,
+    4.815,
+    -6.377,
+    4.839
+   ],
+   "vertexOffset": 11249,
+   "vertexCount": 14,
+   "indexOffset": 33495,
+   "indexCount": 36
+  },
+  {
+   "id": 45,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 26,
+   "centroid": [
+    -6.6069,
+    4.8066
+   ],
+   "bbox": [
+    -6.654,
+    4.782,
+    -6.554,
+    4.827
+   ],
+   "vertexOffset": 11263,
+   "vertexCount": 28,
+   "indexOffset": 33531,
+   "indexCount": 78
+  },
+  {
+   "id": 46,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 34,
+   "centroid": [
+    -6.5598,
+    4.7418
+   ],
+   "bbox": [
+    -6.642,
+    4.707,
+    -6.488,
+    4.78
+   ],
+   "vertexOffset": 11291,
+   "vertexCount": 36,
+   "indexOffset": 33609,
+   "indexCount": 102
+  },
+  {
+   "id": 47,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 205,
+   "centroid": [
+    -6.3463,
+    4.7183
+   ],
+   "bbox": [
+    -6.539,
+    4.606,
+    -6.189,
+    4.831
+   ],
+   "vertexOffset": 11327,
+   "vertexCount": 207,
+   "indexOffset": 33711,
+   "indexCount": 615
+  },
+  {
+   "id": 48,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 75,
+   "centroid": [
+    -6.1557,
+    5.0507
+   ],
+   "bbox": [
+    -6.253,
+    4.982,
+    -6.032,
+    5.122
+   ],
+   "vertexOffset": 11534,
+   "vertexCount": 77,
+   "indexOffset": 34326,
+   "indexCount": 225
+  },
+  {
+   "id": 49,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 142,
+   "centroid": [
+    -6.524,
+    5.1006
+   ],
+   "bbox": [
+    -6.717,
+    4.98,
+    -6.296,
+    5.2
+   ],
+   "vertexOffset": 11611,
+   "vertexCount": 144,
+   "indexOffset": 34551,
+   "indexCount": 426
+  },
+  {
+   "id": 50,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 23,
+   "centroid": [
+    -6.6302,
+    4.6371
+   ],
+   "bbox": [
+    -6.673,
+    4.612,
+    -6.593,
+    4.664
+   ],
+   "vertexOffset": 11755,
+   "vertexCount": 25,
+   "indexOffset": 34977,
+   "indexCount": 69
+  },
+  {
+   "id": 51,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 32,
+   "centroid": [
+    -6.72,
+    4.404
+   ],
+   "bbox": [
+    -6.805,
+    4.347,
+    -6.651,
+    4.452
+   ],
+   "vertexOffset": 11780,
+   "vertexCount": 34,
+   "indexOffset": 35046,
+   "indexCount": 96
+  },
+  {
+   "id": 52,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 25,
+   "centroid": [
+    -6.3223,
+    5.2843
+   ],
+   "bbox": [
+    -6.368,
+    5.254,
+    -6.281,
+    5.315
+   ],
+   "vertexOffset": 11814,
+   "vertexCount": 27,
+   "indexOffset": 35142,
+   "indexCount": 75
+  },
+  {
+   "id": 53,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 129,
+   "centroid": [
+    -6.8761,
+    4.7166
+   ],
+   "bbox": [
+    -7,
+    4.589,
+    -6.711,
+    4.848
+   ],
+   "vertexOffset": 11841,
+   "vertexCount": 131,
+   "indexOffset": 35217,
+   "indexCount": 387
+  },
+  {
+   "id": 54,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 8,
+   "centroid": [
+    -6.9869,
+    5.0126
+   ],
+   "bbox": [
+    -7,
+    4.999,
+    -6.975,
+    5.021
+   ],
+   "vertexOffset": 11972,
+   "vertexCount": 10,
+   "indexOffset": 35604,
+   "indexCount": 24
+  },
+  {
+   "id": 55,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 15,
+   "centroid": [
+    -6.977,
+    5.0774
+   ],
+   "bbox": [
+    -7,
+    5.051,
+    -6.957,
+    5.105
+   ],
+   "vertexOffset": 11982,
+   "vertexCount": 17,
+   "indexOffset": 35628,
+   "indexCount": 45
+  },
+  {
+   "id": 56,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 26,
+   "centroid": [
+    -6.6939,
+    4.9323
+   ],
+   "bbox": [
+    -6.748,
+    4.889,
+    -6.645,
+    4.975
+   ],
+   "vertexOffset": 11999,
+   "vertexCount": 28,
+   "indexOffset": 35673,
+   "indexCount": 78
+  },
+  {
+   "id": 57,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 244,
+   "centroid": [
+    -6.3066,
+    4.341
+   ],
+   "bbox": [
+    -6.533,
+    4.153,
+    -6.132,
+    4.475
+   ],
+   "vertexOffset": 12027,
+   "vertexCount": 246,
+   "indexOffset": 35751,
+   "indexCount": 732
+  },
+  {
+   "id": 58,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 94,
+   "centroid": [
+    -5.9459,
+    4.3946
+   ],
+   "bbox": [
+    -6.081,
+    4.236,
+    -5.742,
+    4.504
+   ],
+   "vertexOffset": 12273,
+   "vertexCount": 96,
+   "indexOffset": 36483,
+   "indexCount": 282
+  },
+  {
+   "id": 59,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 117,
+   "centroid": [
+    -6.2158,
+    3.9093
+   ],
+   "bbox": [
+    -6.332,
+    3.828,
+    -6.057,
+    3.986
+   ],
+   "vertexOffset": 12369,
+   "vertexCount": 119,
+   "indexOffset": 36765,
+   "indexCount": 351
+  },
+  {
+   "id": 60,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 384,
+   "centroid": [
+    -5.6116,
+    4.6765
+   ],
+   "bbox": [
+    -6.161,
+    4.541,
+    -5.041,
+    4.881
+   ],
+   "vertexOffset": 12488,
+   "vertexCount": 386,
+   "indexOffset": 37116,
+   "indexCount": 1152
+  },
+  {
+   "id": 61,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 354,
+   "centroid": [
+    -5.8023,
+    5.2392
+   ],
+   "bbox": [
+    -6.153,
+    5.03,
+    -5.402,
+    5.498
+   ],
+   "vertexOffset": 12874,
+   "vertexCount": 356,
+   "indexOffset": 38268,
+   "indexCount": 1062
+  },
+  {
+   "id": 62,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 17,
+   "centroid": [
+    -5.0291,
+    4.7339
+   ],
+   "bbox": [
+    -5.06,
+    4.715,
+    -5.006,
+    4.758
+   ],
+   "vertexOffset": 13230,
+   "vertexCount": 19,
+   "indexOffset": 39330,
+   "indexCount": 51
+  },
+  {
+   "id": 63,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 57,
+   "centroid": [
+    -5.0032,
+    4.3895
+   ],
+   "bbox": [
+    -5.135,
+    4.328,
+    -4.829,
+    4.452
+   ],
+   "vertexOffset": 13249,
+   "vertexCount": 59,
+   "indexOffset": 39381,
+   "indexCount": 171
+  },
+  {
+   "id": 64,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 20,
+   "centroid": [
+    -6.0152,
+    4.722
+   ],
+   "bbox": [
+    -6.033,
+    4.705,
+    -5.995,
+    4.738
+   ],
+   "vertexOffset": 13308,
+   "vertexCount": 22,
+   "indexOffset": 39552,
+   "indexCount": 60
+  },
+  {
+   "id": 65,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 55,
+   "centroid": [
+    -6.0401,
+    4.6146
+   ],
+   "bbox": [
+    -6.142,
+    4.562,
+    -5.941,
+    4.69
+   ],
+   "vertexOffset": 13330,
+   "vertexCount": 57,
+   "indexOffset": 39612,
+   "indexCount": 165
+  },
+  {
+   "id": 66,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 25,
+   "centroid": [
+    -5.7179,
+    4.8233
+   ],
+   "bbox": [
+    -5.756,
+    4.803,
+    -5.7,
+    4.85
+   ],
+   "vertexOffset": 13387,
+   "vertexCount": 27,
+   "indexOffset": 39777,
+   "indexCount": 75
+  },
+  {
+   "id": 67,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 23,
+   "centroid": [
+    -6.0151,
+    4.9602
+   ],
+   "bbox": [
+    -6.121,
+    4.933,
+    -5.92,
+    4.98
+   ],
+   "vertexOffset": 13414,
+   "vertexCount": 25,
+   "indexOffset": 39852,
+   "indexCount": 69
+  },
+  {
+   "id": 68,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 17,
+   "centroid": [
+    -6.1573,
+    4.365
+   ],
+   "bbox": [
+    -6.174,
+    4.349,
+    -6.142,
+    4.381
+   ],
+   "vertexOffset": 13439,
+   "vertexCount": 19,
+   "indexOffset": 39921,
+   "indexCount": 51
+  },
+  {
+   "id": 69,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 13,
+   "centroid": [
+    -6.075,
+    4.5526
+   ],
+   "bbox": [
+    -6.094,
+    4.545,
+    -6.057,
+    4.562
+   ],
+   "vertexOffset": 13458,
+   "vertexCount": 15,
+   "indexOffset": 39972,
+   "indexCount": 39
+  },
+  {
+   "id": 70,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 25,
+   "centroid": [
+    -6.1343,
+    4.6756
+   ],
+   "bbox": [
+    -6.169,
+    4.656,
+    -6.101,
+    4.693
+   ],
+   "vertexOffset": 13473,
+   "vertexCount": 27,
+   "indexOffset": 40011,
+   "indexCount": 75
+  },
+  {
+   "id": 71,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 26,
+   "centroid": [
+    -6.2699,
+    4.4753
+   ],
+   "bbox": [
+    -6.322,
+    4.458,
+    -6.21,
+    4.496
+   ],
+   "vertexOffset": 13500,
+   "vertexCount": 28,
+   "indexOffset": 40086,
+   "indexCount": 78
+  },
+  {
+   "id": 72,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 11,
+   "centroid": [
+    -6.1994,
+    4.5507
+   ],
+   "bbox": [
+    -6.216,
+    4.54,
+    -6.186,
+    4.561
+   ],
+   "vertexOffset": 13528,
+   "vertexCount": 13,
+   "indexOffset": 40164,
+   "indexCount": 33
+  },
+  {
+   "id": 73,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 11,
+   "centroid": [
+    -6.5557,
+    5.0357
+   ],
+   "bbox": [
+    -6.569,
+    5.026,
+    -6.538,
+    5.046
+   ],
+   "vertexOffset": 13541,
+   "vertexCount": 13,
+   "indexOffset": 40197,
+   "indexCount": 33
+  },
+  {
+   "id": 74,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 887,
+   "centroid": [
+    -5.0578,
+    5.3037
+   ],
+   "bbox": [
+    -5.827,
+    4.761,
+    -3.877,
+    5.773
+   ],
+   "vertexOffset": 13554,
+   "vertexCount": 889,
+   "indexOffset": 40230,
+   "indexCount": 2661
+  },
+  {
+   "id": 75,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 8,
+   "centroid": [
+    -7.0103,
+    4.7856
+   ],
+   "bbox": [
+    -7.02,
+    4.771,
+    -7,
+    4.802
+   ],
+   "vertexOffset": 14443,
+   "vertexCount": 10,
+   "indexOffset": 42891,
+   "indexCount": 24
+  },
+  {
+   "id": 76,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 12,
+   "centroid": [
+    -7.2615,
+    4.8459
+   ],
+   "bbox": [
+    -7.309,
+    4.833,
+    -7.223,
+    4.858
+   ],
+   "vertexOffset": 14453,
+   "vertexCount": 14,
+   "indexOffset": 42915,
+   "indexCount": 36
+  },
+  {
+   "id": 77,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 155,
+   "centroid": [
+    -7.7678,
+    4.3538
+   ],
+   "bbox": [
+    -8.014,
+    4.128,
+    -7.345,
+    4.55
+   ],
+   "vertexOffset": 14467,
+   "vertexCount": 157,
+   "indexOffset": 42951,
+   "indexCount": 465
+  },
+  {
+   "id": 78,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 17,
+   "centroid": [
+    -7.7054,
+    4.7179
+   ],
+   "bbox": [
+    -7.719,
+    4.704,
+    -7.696,
+    4.73
+   ],
+   "vertexOffset": 14624,
+   "vertexCount": 19,
+   "indexOffset": 43416,
+   "indexCount": 51
+  },
+  {
+   "id": 79,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 27,
+   "centroid": [
+    -7.2703,
+    4.9981
+   ],
+   "bbox": [
+    -7.322,
+    4.97,
+    -7.231,
+    5.019
+   ],
+   "vertexOffset": 14643,
+   "vertexCount": 29,
+   "indexOffset": 43467,
+   "indexCount": 81
+  },
+  {
+   "id": 80,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 206,
+   "centroid": [
+    -7.2599,
+    4.6706
+   ],
+   "bbox": [
+    -7.486,
+    4.532,
+    -7,
+    4.805
+   ],
+   "vertexOffset": 14672,
+   "vertexCount": 208,
+   "indexOffset": 43548,
+   "indexCount": 618
+  },
+  {
+   "id": 81,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 34,
+   "centroid": [
+    -7.0964,
+    5.0704
+   ],
+   "bbox": [
+    -7.21,
+    5.047,
+    -7,
+    5.115
+   ],
+   "vertexOffset": 14880,
+   "vertexCount": 36,
+   "indexOffset": 44166,
+   "indexCount": 102
+  },
+  {
+   "id": 82,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 180,
+   "centroid": [
+    -7.575,
+    4.8112
+   ],
+   "bbox": [
+    -7.826,
+    4.715,
+    -7.35,
+    4.946
+   ],
+   "vertexOffset": 14916,
+   "vertexCount": 182,
+   "indexOffset": 44268,
+   "indexCount": 540
+  },
+  {
+   "id": 83,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 22,
+   "centroid": [
+    -7.5442,
+    4.7111
+   ],
+   "bbox": [
+    -7.601,
+    4.675,
+    -7.48,
+    4.754
+   ],
+   "vertexOffset": 15098,
+   "vertexCount": 24,
+   "indexOffset": 44808,
+   "indexCount": 66
+  },
+  {
+   "id": 84,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 50,
+   "centroid": [
+    -7.1046,
+    4.9715
+   ],
+   "bbox": [
+    -7.21,
+    4.919,
+    -7,
+    5.023
+   ],
+   "vertexOffset": 15122,
+   "vertexCount": 52,
+   "indexOffset": 44874,
+   "indexCount": 150
+  },
+  {
+   "id": 85,
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "tris": 469,
+   "centroid": [
+    -6.9519,
+    4.1138
+   ],
+   "bbox": [
+    -7.568,
+    3.835,
+    -6.429,
+    4.39
+   ],
+   "vertexOffset": 15174,
+   "vertexCount": 471,
+   "indexOffset": 45024,
+   "indexCount": 1407
+  }
+ ]
+}

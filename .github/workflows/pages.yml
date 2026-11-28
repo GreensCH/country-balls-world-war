@@ -6,12 +6,10 @@ name: Deploy source rebuild to GitHub Pages
 # 因此 CI 不需要 npm install，构建可复现且快）。
 
 on:
+  # 每次推 main 都重新发布：站点内容完全由仓库决定，多跑一次很便宜，
+  # 换来的是「npm run deploy 之后线上一定等于 HEAD」这个确定性。
   push:
     branches: [main]
-    paths:
-      - "src/**"
-      - "tools/pages_stage.mjs"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:

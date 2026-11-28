@@ -20,7 +20,7 @@ import { chromium } from "playwright-core";
 const ROOT = resolve(process.argv[2] || "dist/pages");
 const PREFIX = (process.argv[3] || "/country-balls-world-war/").replace(/\/?$/, "/");
 const PORT = Number(process.argv[4] || process.env.PORT || 8899);
-const OUT = resolve("reports/pages-check.png");
+const OUT = resolve(process.argv[5] || "reports/pages-check.png");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
