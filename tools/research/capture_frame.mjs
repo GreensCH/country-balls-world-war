@@ -501,7 +501,7 @@ if (process.argv.includes('--play')) {
   }
   await page.evaluate(() => window.__cg.pump(45));
   await page.mouse.click(480, 551);
-  await page.evaluate((n) => window.__cg.pump(n), Math.max(120, PUMP - 30));
+  await page.evaluate((n) => window.__cg.pump(n), Number((process.argv.find(a => a.startsWith('--play-pump=')) || '').split('=')[1] || Math.max(120, PUMP - 30)));
   if (process.argv.includes('--zoombtn')) {
     for (let i = 0; i < 5; i++) {
       await page.mouse.click(30, 447);

@@ -727,6 +727,13 @@ var MapRenderer2 = class {
   }
   draw(colors) {
     const gl2 = this.gl;
+    gl2.disable(gl2.DEPTH_TEST);
+    gl2.disable(gl2.STENCIL_TEST);
+    gl2.disable(gl2.CULL_FACE);
+    gl2.enable(gl2.BLEND);
+    gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
+    gl2.colorMask(true, true, true, true);
+    gl2.viewport(0, 0, 960, 600);
     gl2.useProgram(this.program);
     gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
     gl2.enableVertexAttribArray(0);
@@ -1843,7 +1850,24 @@ if (params.get("game") === "1") {
     const texFilter = params.get("tex");
     const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
     const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-    replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
+    if (sceneName === "gameplay" && params.has("tint")) {
+      const draws = assets.scene.draws;
+      let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
+      if (split < 0) split = draws.length;
+      replay.draw(void 0, 0, split - 1);
+      const map = await loadProvinces("assets", "china");
+      const mr = new MapRenderer2(gl, map);
+      const colors = new Float32Array(map.provinces.length * 3);
+      map.provinces.forEach((p, i) => {
+        colors[i * 3] = p.color[0];
+        colors[i * 3 + 1] = p.color[1];
+        colors[i * 3 + 2] = p.color[2];
+      });
+      mr.draw(colors);
+      replay.draw(void 0, split, draws.length - 1);
+    } else {
+      replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
+    }
     if (!only && !from && !to && !texFilter) {
       const overlays = new OverlayRenderer(gl);
       await overlays.load(base);

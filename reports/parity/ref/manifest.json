@@ -1,0 +1,26 @@
+[
+  {
+    "name": "menu",
+    "canvas": "reports/parity/ref/menu.png",
+    "full": "reports/parity/ref/menu.full.png",
+    "sha": "51bf666ca75571a7"
+  },
+  {
+    "name": "menu_scrolled",
+    "canvas": "reports/parity/ref/menu_scrolled.png",
+    "full": "reports/parity/ref/menu_scrolled.full.png",
+    "sha": "823f41c068106e7e"
+  },
+  {
+    "name": "gameplay_china_0",
+    "canvas": "reports/parity/ref/gameplay_china_0.png",
+    "full": "reports/parity/ref/gameplay_china_0.full.png",
+    "sha": "a5f1155360879b77"
+  },
+  {
+    "name": "gameplay_china_3s",
+    "canvas": "reports/parity/ref/gameplay_china_3s.png",
+    "full": "reports/parity/ref/gameplay_china_3s.full.png",
+    "sha": "9268ea8a076110b9"
+  }
+]

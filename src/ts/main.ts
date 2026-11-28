@@ -5,6 +5,8 @@ import { loadScene } from "./replay/loader";
 import { SceneReplay } from "./replay/renderer";
 import { OverlayRenderer } from "./replay/overlay-renderer";
 import { startGame } from "./game/game";
+import { loadProvinces } from "./game/provinces";
+import { MapRenderer as ProvMapRenderer } from "./game/map-renderer";
 
 const canvas = document.getElementById("game") as HTMLCanvasElement;
 const hud = document.getElementById("hud") as HTMLDivElement;
@@ -41,7 +43,20 @@ if (sceneName) {
   const texFilter = params.get("tex");
   const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
   const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-  replay.draw(only == null ? undefined : Number(only), from == null ? undefined : Number(from), to == null ? undefined : Number(to), texFilter == null ? undefined : Number(texFilter), false, skip, front);
+  if (sceneName === "gameplay" && params.has("tint")) {
+    const draws = assets.scene.draws;
+    let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
+    if (split < 0) split = draws.length;
+    replay.draw(undefined, 0, split - 1);
+    const map = await loadProvinces("assets", "china");
+    const mr = new ProvMapRenderer(gl, map);
+    const colors = new Float32Array(map.provinces.length * 3);
+    map.provinces.forEach((p, i) => { colors[i * 3] = p.color[0]; colors[i * 3 + 1] = p.color[1]; colors[i * 3 + 2] = p.color[2]; });
+    mr.draw(colors);
+    replay.draw(undefined, split, draws.length - 1);
+  } else {
+    replay.draw(only == null ? undefined : Number(only), from == null ? undefined : Number(from), to == null ? undefined : Number(to), texFilter == null ? undefined : Number(texFilter), false, skip, front);
+  }
   if (!only && !from && !to && !texFilter) {
     const overlays = new OverlayRenderer(gl);
     await overlays.load(base);
