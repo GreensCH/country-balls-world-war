@@ -1062,6 +1062,7 @@ function sfx(kind) {
   }
 }
 async function startGame(gl2, canvas2, base, country = "china") {
+  const hideUi = new URLSearchParams(location.search).get("ui") === "0";
   const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
   const mode = new URLSearchParams(location.search).get("mode") || "conquest";
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
@@ -1351,6 +1352,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     muteBtn.textContent = sfxMuted ? "\u{1F507}" : "\u{1F50A}";
   });
   canvas2.parentElement?.appendChild(muteBtn);
+  if (hideUi) muteBtn.style.display = "none";
   const resetBtn = document.createElement("button");
   resetBtn.textContent = "\u91CD\u5F00";
   resetBtn.title = "\u6E05\u6863\u91CD\u5F00";
@@ -1375,6 +1377,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const cardBar = document.createElement("div");
   cardBar.style.cssText = "position:absolute;right:12px;bottom:10px;display:flex;gap:8px;z-index:6";
   canvas2.parentElement?.appendChild(cardBar);
+  if (hideUi) cardBar.style.display = "none";
   const cards = [
     { name: "\u5F81\u5175", cd: 2e4, last: -1e9, icon: "assets/map/ui/plus.png", invert: true, level: 1, run: () => applyAll(2 + 2 * cards[0].level) },
     { name: "\u7A81\u88AD", cd: 25e3, last: -1e9, icon: "assets/map/ui/arrow.png", invert: false, level: 1, run: () => {
@@ -1414,9 +1417,14 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const hud2 = document.createElement("div");
   hud2.style.cssText = "position:absolute;left:12px;bottom:10px;font:13px/1.4 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.75);padding:6px 8px;border-radius:6px";
   canvas2.parentElement?.appendChild(hud2);
+  if (hideUi) {
+    topbar.style.display = "none";
+    hud2.style.display = "none";
+  }
   const logBox = document.createElement("div");
   logBox.style.cssText = "position:absolute;right:12px;top:48px;width:220px;max-height:132px;overflow:hidden;font:12px/1.5 ui-monospace,monospace;color:#333;background:rgba(255,255,255,.78);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column-reverse;gap:2px;z-index:5";
   canvas2.parentElement?.appendChild(logBox);
+  if (hideUi) logBox.style.display = "none";
   const logEvent = (text, color = "#333") => {
     const line = document.createElement("div");
     line.textContent = text;
@@ -1748,7 +1756,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       colors[f.id * 3 + 1] = Math.min(1, colors[f.id * 3 + 1] * (1 - k) + k);
       colors[f.id * 3 + 2] = Math.min(1, colors[f.id * 3 + 2] * (1 - k) + k);
     }
-    gl2.clearColor(0.847, 0.863, 0.867, 1);
+    gl2.clearColor(bgReplay ? 1 : 0.847, bgReplay ? 1 : 0.863, bgReplay ? 1 : 0.867, 1);
     gl2.clear(gl2.COLOR_BUFFER_BIT);
     if (bgReplay) bgReplay.draw(void 0, void 0, void 0, void 0, false, bgSkip, []);
     renderer.draw(colors);
