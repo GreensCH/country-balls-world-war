@@ -1929,7 +1929,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       }
       ctx2d.restore();
     }
-    if (bgReplay && FACE_REPLAY) bgReplay.draw(void 0, void 0, void 0, 357, false, bgSkip, []);
+    if (bgReplay && FACE_REPLAY) bgReplay.draw(void 0, void 0, void 0, 357, false, [], []);
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
       if (id >= 0) {

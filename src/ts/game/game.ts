@@ -696,7 +696,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
     ctx2d.restore();
     }
-    if (bgReplay && FACE_REPLAY) bgReplay.draw(undefined, undefined, undefined, 357, false, bgSkip, []);
+    if (bgReplay && FACE_REPLAY) bgReplay.draw(undefined, undefined, undefined, 357, false, [], []);
 
     if (hover && !drag && !gameOver) {
       const id = renderer.pick(hover[0], hover[1]);
