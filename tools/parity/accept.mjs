@@ -115,6 +115,15 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   results.push({ name: `scroll_${name}`, ref, shot: flow, metric, errors: [] });
   console.log(`scroll_${name}`, JSON.stringify(metric));
 }
+for (const [country, bx, by] of [["china", 729, 258], ["russia", 741, 161]]) {
+  const tag = `ball_${country}`;
+  if (want && !want.has(tag)) continue;
+  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(bx, by); }, 3200);
+  const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);
+  const metric = compare(ref, flow);
+  results.push({ name: tag, ref, shot: flow, metric, errors: [] });
+  console.log(tag, JSON.stringify(metric));
+}
 for (const [country, y] of [["china", 482], ["russia", 516]]) {
   if (want && !want.has(`selection_${country}`)) continue;
   const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 3200);

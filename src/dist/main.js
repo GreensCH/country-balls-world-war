@@ -2348,11 +2348,26 @@ if (params.get("game") === "1") {
         }
       };
       const rows = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
+      const BALL_HITS = [
+        { x: 209, y: 151, name: "canada" },
+        { x: 741, y: 161, name: "russia" },
+        { x: 208, y: 213, name: "united_states" },
+        { x: 729, y: 258, name: "china" },
+        { x: 340, y: 385, name: "brazil" },
+        { x: 821, y: 435, name: "australia" }
+      ];
       canvas.addEventListener("pointerdown", (e) => {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) * (960 / rect.width);
         const y = (e.clientY - rect.top) * (600 / rect.height);
         const activeRows = scrollNotches >= 20 ? [[378, 408, "angola"], [408, 438, "anguilla"], [438, 468, "antigua"], [468, 500, "argentina"], [500, 532, "armenia"]] : scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
+        for (const b of BALL_HITS) {
+          if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) {
+            selectedCountry = b.name;
+            void drawSelected(b.name);
+            return;
+          }
+        }
         const ry = scrollNotches === 1 ? y + 15 : y;
         for (const [y0, y1, name] of activeRows) {
           if (x > 338 && x < 632 && ry >= y0 && ry <= y1) {

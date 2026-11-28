@@ -402,3 +402,15 @@ gameplay_30s / scroll_menu_scrolled1 / scroll_menu_scrolled3 / selection_russia
 - 本地验收扩到 **14 项**，全部通过。
 
 时间切片：`1.5s→gp120 · 3s→gp300 · 8s→gp600 · 13s→gp900 · 28s→gp1800 · 55s→gp3600 · 85s→gp5400`。
+
+### 30. 点击地图球选国（Round 106）
+
+原版菜单支持**直接点击地图上的球**选国（点击俄罗斯球 → 高亮俄罗斯并出现绿色选中块）。
+
+实现：从菜单场景的 3474 球体 draw 解析出可点击球坐标（用 256 纹理哈希与 `assets/map/flags/*.png` 匹配得到国家）：
+
+```text
+canada(209,151) russia(741,161) united_states(208,213) china(729,258) brazil(340,385) australia(821,435)
+```
+
+点击后切换到对应选中态场景；验收新增 `ball_china` / `ball_russia` 两项，均 **0 差异**。
