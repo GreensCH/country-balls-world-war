@@ -54,7 +54,7 @@ for (const st of states) {
   const errors = [];
   page.on("response", (r) => { if (r.status() === 429) errors.push("429"); });
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`${baseUrl}${st.url}`, { waitUntil: "networkidle", timeout: 60000 });
+  await gotoRetry(page, `${baseUrl}${st.url}`);
   await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
   if (st.start) {
     const tut = await page.getByRole("button", { name: "开始" }).count();
@@ -71,10 +71,21 @@ for (const st of states) {
   if (pace) await sleep(pace);
 }
 // selection flow: menu -> click country should render the captured selection scene
+async function gotoRetry(page, url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+      return;
+    } catch (e) {
+      if (attempt === 2) throw e;
+      await new Promise((r) => setTimeout(r, 20000));
+    }
+  }
+}
 async function shotPage(url, actions, wait) {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
   page.on("response", (r) => { if (r.status() === 429) console.log("WARN 429", r.url().slice(-60)); });
-  await page.goto(`${baseUrl}${url}`, { waitUntil: "networkidle", timeout: 60000 });
+  await gotoRetry(page, `${baseUrl}${url}`);
   await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
   if (actions) await actions(page);
   await page.waitForTimeout(wait);

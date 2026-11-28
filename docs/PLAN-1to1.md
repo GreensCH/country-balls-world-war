@@ -380,3 +380,17 @@ menu 14.29%  gameplay 1s 6.18%  5s 5.66%  60s 6.04%  selection_china 0%
 ```
 
 与本地逐项一致；其余 8 项可按需分批复验，避免 Pages 429。
+
+### 28. 线上分批复验进度（Round 103）
+
+已线上验证（与本地逐项一致）：
+
+```text
+menu 14.29 / menu_scrolled 9.97 / 1s 6.18 / 2s 6.44 / 5s 5.66 / 10s 5.83 / 15s 5.98 / 60s 6.04 / selection_china 0
+```
+
+待复验（Pages 429 限流中，脚本已加 3 次重试 + 20s 退避）：
+
+```text
+gameplay_30s / scroll_menu_scrolled1 / scroll_menu_scrolled3 / selection_russia
+```
