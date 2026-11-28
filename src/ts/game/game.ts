@@ -102,6 +102,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let startedAt = performance.now();
   let gameOver = false;
   let growthUntil = 0;
+  let streak = 0;
+  let streakUntil = 0;
   let nextAttackUntil = 0;
   const flights: { from: number; to: number; t0: number; tex: string }[] = [];
   const floats: { x: number; y: number; text: string; color: string; t0: number }[] = [];
@@ -354,8 +356,13 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       owner[to] = 2;
       troops[to] = send - troops[to];
       troops[from] = 1;
-      floats.push({ x: px, y: py - 16, text: "占领", color: "#2e7d32", t0: performance.now() });
-      logEvent(`占领 #${to}`, "#2e7d32");
+      const now2 = performance.now();
+      if (now2 < streakUntil) streak += 1; else streak = 1;
+      streakUntil = now2 + 6000;
+      const combo = Math.min(3, streak - 1);
+      if (combo > 0) troops[to] = Math.min(80, troops[to] + combo);
+      floats.push({ x: px, y: py - 16, text: combo > 0 ? `占领 · 连击 x${streak}` : "占领", color: "#2e7d32", t0: now2 });
+      logEvent(`占领 #${to}${combo > 0 ? ` · 连击 x${streak}` : ""}`, "#2e7d32");
       flashes.push({ id: to, until: performance.now() + 260 });
       troops[to] = Math.min(80, troops[to] + 1);
     } else {
@@ -608,10 +615,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       cardButtons[i].disabled = left > 0 || gameOver;
     });
     const bonusLeft = Math.max(0, bonusUntil - tNow) / 1000;
+    const comboLeft = Math.max(0, streakUntil - tNow) / 1000;
+    const comboStr = streak > 1 && comboLeft > 0 ? ` · 连击 x${streak}` : "";
     const timeLeft = mode === "timed" ? Math.max(0, timeLimit - (tNow - startedAt) / 1000) : 0;
     const timeStr = mode === "timed" ? ` · ⏱ ${Math.floor(timeLeft / 60)}:${String(Math.floor(timeLeft % 60)).padStart(2, "0")}` : "";
     const selInfo = selected >= 0 ? ` · 选中 #${selected} ${Math.round(troops[selected])}兵/${map.adjacency[selected].length}邻` : "";
-    hud.textContent = `play · ${country} · AI ${aiLevel}${timeStr} · player ${red} · enemy ${blue}${third ? ` · third ${third}` : ""}${bonusLeft > 0 ? ` · 攻击+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} · 拖拽出兵 · 右键拖动 · 滚轮缩放`;
+    hud.textContent = `play · ${country} · AI ${aiLevel}${timeStr}${comboStr} · player ${red} · enemy ${blue}${third ? ` · third ${third}` : ""}${bonusLeft > 0 ? ` · 攻击+50% ${bonusLeft.toFixed(0)}s` : ""}${selInfo} · 拖拽出兵 · 右键拖动 · 滚轮缩放`;
     if (!gameOver && (red === 0 || (blue === 0 && third === 0))) showEnd(red > 0);
     if (mode === "timed" && !gameOver) {
       const left = timeLimit - (performance.now() - startedAt) / 1000;
