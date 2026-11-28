@@ -27,30 +27,14 @@ for (const d of scene.draws) {
   for (let i = 0; i < n; i++) { const o = off + i * stride; if (o + 12 > pb.length) break; const [x, y] = xf(m, dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)); const sx = (x * 0.5 + 0.5) * 960, sy = (1 - (y * 0.5 + 0.5)) * 600; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
   if (x1 - x0 < 8 || y1 - y0 < 8) continue;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, size = Math.max(x1 - x0, y1 - y0);
-  // screen-space point-in-triangle test; prefer colored (non-white) provinces
-  const posArr = new Float32Array(bin.buffer, bin.byteOffset, map.vertexFloatCount);
-  const idxArr = new Uint16Array(bin.buffer, bin.byteOffset + map.vertexFloatCount * 4, map.indexCount);
-  let best = -1;
-  let bestColored = -1;
-  for (const p of map.provinces) {
-    let inside = false;
-    for (let i = 0; i < p.indexCount && !inside; i += 3) {
-      const ia = idxArr[p.indexOffset + i], ib = idxArr[p.indexOffset + i + 1], ic = idxArr[p.indexOffset + i + 2];
-      const [ax, ay] = w2s(posArr[ia * 2], posArr[ia * 2 + 1]);
-      const [bx2, by2] = w2s(posArr[ib * 2], posArr[ib * 2 + 1]);
-      const [cx2, cy2] = w2s(posArr[ic * 2], posArr[ic * 2 + 1]);
-      const d1 = (cx - bx2) * (ay - by2) - (ax - bx2) * (cy - by2);
-      const d2 = (cx - cx2) * (by2 - cy2) - (bx2 - cx2) * (cy - cy2);
-      const d3 = (cx - ax) * (cy2 - ay) - (cx2 - ax) * (cy - ay);
-      const neg = d1 < 0 || d2 < 0 || d3 < 0, pos2 = d1 > 0 || d2 > 0 || d3 > 0;
-      if (!(neg && pos2)) inside = true;
-    }
-    if (!inside) continue;
-    if (best < 0) best = p.id;
-    const c = p.color;
-    if (!(c[0] > 0.99 && c[1] > 0.99 && c[2] > 0.99)) { bestColored = p.id; break; }
+  // nearest colored province centroid (no strict containment)
+  const colored = map.provinces.filter((p) => !(p.color[0] > 0.99 && p.color[1] > 0.99 && p.color[2] > 0.99));
+  let best = -1, bd = 1e9;
+  for (const p of colored) {
+    if (p.id in anchors) continue;
+    const d = (p.centroid[0] - cx) ** 2 + (p.centroid[1] - cy) ** 2;
+    if (d < bd) { bd = d; best = p.id; }
   }
-  if (bestColored >= 0) best = bestColored;
   if (best < 0) {
     // fallback: nearest centroid in screen space
     let bd = 1e9;
