@@ -78,7 +78,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   // Static background layer from the captured gameplay frame (white land + gray borders only).
   let bgReplay: SceneReplay | null = null;
   let bgSkip: number[] = [];
-  const bgExtra: { replay: SceneReplay; skip: number[] }[] = [];
+  const bgExtra: { replay: SceneReplay; skip: number[]; at: number }[] = [];
   let bgStart = 0;
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
   let anchorsLoaded = false;
@@ -100,12 +100,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       void (async () => {
-        for (const n of ["gp300", "gp900"]) {
+        for (const n of ["gp300", "gp600", "gp900", "gp1800"]) {
           try {
             const a = await loadScene(`${base}/scene/${n}`);
             const r = new SceneReplay(gl, a, { skipClear: true });
             await r.loadTextures(`${base}/scene/${n}`);
-            bgExtra.push({ replay: r, skip: [] });
+            bgExtra.push({ replay: r, skip: [], at: { gp300: 3, gp600: 8, gp900: 13, gp1800: 45 }[n] || 0 });
           } catch { /* optional time-slice */ }
         }
       })();
@@ -681,10 +681,11 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
     let activeSkip = bgSkip;
-    if (bgExtra.length === 2) {
+    if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1000;
-      if (el >= 10) { activeReplay = bgExtra[1].replay; activeSkip = bgExtra[1].skip; }
-      else if (el >= 3) { activeReplay = bgExtra[0].replay; activeSkip = bgExtra[0].skip; }
+      let pick: (typeof bgExtra)[number] | null = null;
+      for (const e of bgExtra) if (el >= (e.at || 0) && (!pick || (e.at || 0) >= (pick.at || 0))) pick = e;
+      if (pick) { activeReplay = pick.replay; activeSkip = pick.skip; }
     }
     if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
     renderer.draw(colors, changedSet);

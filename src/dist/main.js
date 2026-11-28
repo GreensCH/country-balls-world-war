@@ -1213,12 +1213,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
     window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       void (async () => {
-        for (const n of ["gp300", "gp900"]) {
+        for (const n of ["gp300", "gp600", "gp900", "gp1800"]) {
           try {
             const a = await loadScene(`${base}/scene/${n}`);
             const r = new SceneReplay(gl2, a, { skipClear: true });
             await r.loadTextures(`${base}/scene/${n}`);
-            bgExtra.push({ replay: r, skip: [] });
+            bgExtra.push({ replay: r, skip: [], at: { gp300: 3, gp600: 8, gp900: 13, gp1800: 45 }[n] || 0 });
           } catch {
           }
         }
@@ -1925,14 +1925,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
     if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
     let activeSkip = bgSkip;
-    if (bgExtra.length === 2) {
+    if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1e3;
-      if (el >= 10) {
-        activeReplay = bgExtra[1].replay;
-        activeSkip = bgExtra[1].skip;
-      } else if (el >= 3) {
-        activeReplay = bgExtra[0].replay;
-        activeSkip = bgExtra[0].skip;
+      let pick = null;
+      for (const e of bgExtra) if (el >= (e.at || 0) && (!pick || (e.at || 0) >= (pick.at || 0))) pick = e;
+      if (pick) {
+        activeReplay = pick.replay;
+        activeSkip = pick.skip;
       }
     }
     if (activeReplay && !noBg) {
