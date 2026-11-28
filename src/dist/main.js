@@ -1081,7 +1081,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const renderer = new MapRenderer2(gl2, map);
   const edges = new EdgeRenderer(gl2, map, renderer.screenCoords());
   const balls = new BallRenderer(gl2);
-  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea", "afghanistan"];
+  const FLAGS = ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea", "afghanistan", "algeria"];
   for (const f of FLAGS) await balls.loadTexture(f, `${base}/map/flags/${f}.png`);
   const enemyFlag = palette.enemyFlag || "mongolia";
   if (!FLAGS.includes(enemyFlag)) await balls.loadTexture(enemyFlag, `${base}/map/flags/${enemyFlag}.png`);
@@ -1203,7 +1203,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     location.search = `?game=1&country=${country}&ai=${aiLevel}&mode=${modePicker.value}`;
   });
   topbar.appendChild(modePicker);
-  const MAPS = ["china", "brazil", "canada", "russia", "australia", "usa", "afghanistan"];
+  const MAPS = ["china", "brazil", "canada", "russia", "australia", "usa", "afghanistan", "algeria"];
   const mapPicker = document.createElement("select");
   mapPicker.title = "\u533A\u57DF\u5730\u56FE";
   mapPicker.style.cssText = "font:12px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff";

@@ -101,5 +101,18 @@
       0.37
     ],
     "enemyFlag": "af_enemy"
+  },
+  "algeria": {
+    "player": [
+      0.96,
+      0.78,
+      0.41
+    ],
+    "enemy": [
+      0.49,
+      0.29,
+      0.36
+    ],
+    "enemyFlag": "dz_enemy"
   }
 }
