@@ -321,3 +321,14 @@ united_states → usa        afghanistan → gp-af（场景）
 ```text
 1 格滚动 → 点 y=408（可见 Brazil 行）→ 选中 Brazil（与 menu_brazil 场景 0 差异）
 ```
+
+### 22. 滚动集成验收（Round 98）
+
+`accept.mjs` 新增两项“滚动 → 截图 vs 场景回放”的一致性检查：
+
+```text
+scroll_menu_scrolled1 (滚轮 1 格)  0 差异
+scroll_menu_scrolled3 (滚轮 25 格) 0 差异
+```
+
+即滚轮触发的画面切换与抓帧回放逐像素一致。

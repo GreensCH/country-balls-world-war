@@ -77,6 +77,16 @@ async function shotPage(url, actions, wait) {
   await page.close();
   return path;
 }
+for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
+  const flow = await shotPage("/src/?scene=menu", async (page) => {
+    await page.mouse.move(480, 470);
+    for (let i = 0; i < notches; i++) await page.mouse.wheel(0, 120);
+  }, 2200);
+  const ref = await shotPage(`/src/?scene=${name}`, null, 1200);
+  const metric = compare(ref, flow);
+  results.push({ name: `scroll_${name}`, ref, shot: flow, metric, errors: [] });
+  console.log(`scroll_${name}`, JSON.stringify(metric));
+}
 for (const [country, y] of [["china", 482], ["russia", 516]]) {
   const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 3200);
   const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);

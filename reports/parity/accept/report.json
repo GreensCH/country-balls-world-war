@@ -110,9 +110,31 @@
     "errors": []
   },
   {
+    "name": "scroll_menu_scrolled1",
+    "ref": "reports/parity/accept/tmp-1795903860153.png",
+    "shot": "reports/parity/accept/tmp-1795903858150.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "scroll_menu_scrolled3",
+    "ref": "reports/parity/accept/tmp-1795903879580.png",
+    "shot": "reports/parity/accept/tmp-1795903871230.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795903648404.png",
-    "shot": "reports/parity/accept/tmp-1795903646288.png",
+    "ref": "reports/parity/accept/tmp-1795903885700.png",
+    "shot": "reports/parity/accept/tmp-1795903883705.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -122,8 +144,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795903654548.png",
-    "shot": "reports/parity/accept/tmp-1795903652529.png",
+    "ref": "reports/parity/accept/tmp-1795903891696.png",
+    "shot": "reports/parity/accept/tmp-1795903889701.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
