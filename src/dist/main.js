@@ -1168,7 +1168,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
   const AI = {
     easy: { interval: 5, chance: 0.3, growth: 0.4 },
-    normal: { interval: 3, chance: 0.5, growth: 0.5 },
+    normal: { interval: 3.6, chance: 0.45, growth: 0.5 },
     hard: { interval: 1.6, chance: 0.8, growth: 0.7 }
   }[aiLevel];
   const wantedMap = new URLSearchParams(location.search).get("map") || country;
@@ -1872,8 +1872,10 @@ async function startGame(gl2, canvas2, base, country = "china") {
         if (!targets.length) continue;
         const t = aiLevel === "hard" ? targets.reduce((a, b) => troops[a] <= troops[b] ? a : b) : targets[Math.floor(rnd() * targets.length)];
         if (rnd() < AI.chance) {
-          if (!battles.some((b) => b.from === p.id && b.to === t)) {
-            battles.push({ from: p.id, to: t, rate: 3.5, press: 2 });
+          const eb = battles.find((b) => b.from === p.id && b.to === t);
+          if (eb) eb.press = (eb.press || 0) + 1;
+          else {
+            battles.push({ from: p.id, to: t, rate: 3.5, press: 1 });
             if (owner[t] === 2) {
               const [sx, sy] = renderer.screenOf(t);
               const [px, py] = renderer.project(sx, sy);
