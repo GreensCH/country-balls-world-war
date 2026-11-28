@@ -522,6 +522,12 @@ if (process.argv.includes('--play')) {
 } else {
   await page.evaluate((n) => window.__cg.pump(n), PUMP - 1);
 }
+const clickArg = process.argv.find(a => a.startsWith('--click='));
+if (clickArg) {
+  const [cx, cy] = clickArg.split('=')[1].split(',').map(Number);
+  await page.mouse.click(cx, cy);
+  await page.evaluate(() => window.__cg.pump(3));
+}
 const hoverArg = process.argv.find(a => a.startsWith('--hover='));
 if (hoverArg) {
   const [hx, hy] = hoverArg.split('=')[1].split(',').map(Number);

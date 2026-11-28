@@ -80,13 +80,25 @@ if (sceneName) {
   (window as unknown as { __REPLAY__: SceneReplay }).__REPLAY__ = replay;
   if (sceneName === "menu") {
     let selectedCountry = "china";
+    let selReplay: SceneReplay | null = null;
+    const drawSelected = async (name: string) => {
+      const selBase = `assets/scene/menu_${name}`;
+      try {
+        if (!selReplay) {
+          const a = await loadScene(selBase);
+          selReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+          await selReplay.loadTextures(selBase);
+        }
+        selReplay.draw();
+      } catch { /* no captured selection scene for this country */ }
+    };
     const rows: [number, number, string][] = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (960 / rect.width);
       const y = (e.clientY - rect.top) * (600 / rect.height);
       for (const [y0, y1, name] of rows) {
-        if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; return; }
+        if (x > 338 && x < 632 && y >= y0 && y <= y1) { selectedCountry = name; void drawSelected(name); return; }
       }
       if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }
     });
