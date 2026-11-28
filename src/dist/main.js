@@ -705,6 +705,25 @@ var MapRenderer2 = class {
       this.screen[i * 2] = x;
       this.screen[i * 2 + 1] = y;
     }
+    const inset = Number(new URLSearchParams(location.search).get("inset") || 1);
+    if (inset > 0) {
+      for (const p of map.provinces) {
+        let cx = 0, cy = 0;
+        for (let i = p.vertexOffset; i < p.vertexOffset + p.vertexCount; i++) {
+          cx += this.screen[i * 2];
+          cy += this.screen[i * 2 + 1];
+        }
+        cx /= p.vertexCount;
+        cy /= p.vertexCount;
+        for (let i = p.vertexOffset; i < p.vertexOffset + p.vertexCount; i++) {
+          const x = this.screen[i * 2], y = this.screen[i * 2 + 1];
+          const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+          const k = Math.max(0, d - inset) / d;
+          this.screen[i * 2] = cx + dx * k;
+          this.screen[i * 2 + 1] = cy + dy * k;
+        }
+      }
+    }
     this.vbo = gl2.createBuffer();
     gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
     gl2.bufferData(gl2.ARRAY_BUFFER, this.screen, gl2.STATIC_DRAW);
