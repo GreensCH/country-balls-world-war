@@ -77,3 +77,49 @@ tools/
 - 动画曲线未知：需要多帧采样拟合；
 - 粒子随机：允许统计相似，不逐像素；
 - 音频资源需从构建中提取。
+
+## 6. 当前验收快照（2026-11-29）
+
+### 6.1 指标
+
+| 状态 | 对照参考 | 差异像素 | MAD | PSNR |
+| --- | --- | ---: | ---: | ---: |
+| 菜单（静态单帧） | `reports/parity/ref/menu.png` | 14.29% | 3.68 | 23.38 |
+| 对局 1s | `play_0060.png` | 6.18% | 1.07 | 30.09 |
+| 对局 5s | `play_0300.png` | 5.66% | 1.13 | 27.81 |
+| 对局 15s | `play_0900.png` | 5.98% | 1.20 | 27.48 |
+
+菜单的 14.29% 已接近“单帧回放”的下限：球在菜单里是浮动动画，参考帧只是一个相位；
+按参考帧同帧数（ready + pump(45)）重抓回放为 15.85%，并不优于现有场景。
+
+### 6.2 场景数据
+
+| 场景 | 用途 |
+| --- | --- |
+| `scene/menu` | 菜单初始帧 |
+| `scene/menu_<country>` | 5 国选中态（地图展开 + 绿色 START + 国家标记） |
+| `scene/gameplay60` | 对局 1s |
+| `scene/gp300` / `scene/gp900` | 对局 5s / 15s（按时间自动切换） |
+
+纹理去重（选中态场景复用 `scene/menu/textures`）+ `buffers.bin.gz`，单场景约 3.3MB。
+
+### 6.3 规则对齐（行为反推）
+
+| 规则 | 观测 | 实现 |
+| --- | --- | --- |
+| 出手 | 两击（先点己方，再点目标） | ✅ |
+| 消耗 | 11 → 1 约 3s | 3.5 兵/秒 |
+| 僵持 | 单次进攻后停在 1 兵，≥15s 不翻转 | 需要多次进攻才翻转 |
+| 成长 | 玩家 10→38→50（封顶），敌方恒 11 | 玩家 0.67/s 上限 50；敌方不涨 |
+| 边界 | 60s 内不变 | AI 极低频（normal 20s / 0.2），白区不扩张 |
+| UI | 仅左下缩放按钮 | parity 视图隐藏所有自造 UI/弹窗/悬停提示 |
+
+### 6.4 复验命令
+
+```bash
+node tools/parity/compare.mjs reports/parity/ref/play_0060.png /tmp/ours.png
+node tools/research/capture_frame.mjs 45 /tmp/menu45            # 菜单帧
+node tools/research/capture_frame.mjs 420 /tmp/gp300 --play --play-pump=300
+node tools/research/capture_frame.mjs 420 /tmp/cs --play --play-pump=300 \
+  --clickseq=461,299,496,194 --repeat=3 --after=180             # 多次进攻
+```
