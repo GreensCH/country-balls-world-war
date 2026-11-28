@@ -458,6 +458,8 @@ await ctx.addInitScript(HOOK);
 const page = await ctx.newPage();
 await page.goto("http://127.0.0.1:8788/reference/index.html", { waitUntil: "domcontentloaded" });
 await page.waitForFunction(() => window.__UNITY_READY__ === true, null, { timeout: 120000, polling: 100 });
+const shotAfterPlay = (process.argv.find(a => a.startsWith('--shot-after=')) || '').split('=')[1];
+if (shotAfterPlay) { await page.screenshot({ path: shotAfterPlay }); process.exit(0); }
 await page.evaluate(() => window.__cap.setContext(document.getElementById('unity-canvas').getContext('webgl2')));
 if (process.argv.includes('--play')) {
   await page.evaluate(() => window.__cg.pump(45));

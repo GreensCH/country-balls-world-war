@@ -1,3 +1,4 @@
-html, body { margin: 0; height: 100%; background: #1d1d1d; display: grid; place-items: center; overflow: hidden; }
-#game { width: 960px; height: 600px; display: block; }
-#hud { position: fixed; left: 8px; bottom: 8px; color: #8a8a8a; font: 11px/1.4 ui-monospace, monospace; pointer-events: none; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#game { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+#hud { position: fixed; left: 8px; bottom: 6px; color: #8a8a8a; font: 11px/1.4 ui-monospace, monospace; pointer-events: none; }
+#hud:empty { display: none; }

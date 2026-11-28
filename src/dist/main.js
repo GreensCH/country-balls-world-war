@@ -1862,37 +1862,12 @@ if (params.get("game") === "1") {
       };
     }
     window.__REDRAW__ = (n) => replay.draw(n);
-    hud.textContent = `scene ${sceneName}: ${assets.scene.draws.length} draws \xB7 ${Object.keys(assets.textures).length} textures \xB7 ${Object.keys(assets.scene.programs).length} programs`;
+    hud.textContent = "";
     window.__READY__ = true;
     window.__REPLAY__ = replay;
     if (sceneName === "menu") {
       let selectedCountry = "china";
-      const marker = document.createElement("div");
-      marker.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;border:2px solid rgba(120,180,90,.9);border-radius:6px;display:none;z-index:4";
-      canvas.parentElement?.appendChild(marker);
-      const countrySelect = document.createElement("select");
-      countrySelect.style.cssText = "position:absolute;left:12px;top:10px;font:13px ui-monospace,monospace;padding:4px 6px;border-radius:6px;border:1px solid #bbb;background:#fff;z-index:6";
-      for (const c of ["china", "russia", "usa", "mongolia", "canada", "brazil", "australia", "turkey", "france", "southkorea"]) {
-        const o = document.createElement("option");
-        o.value = c;
-        o.textContent = c;
-        o.selected = c === "china";
-        countrySelect.appendChild(o);
-      }
-      countrySelect.addEventListener("change", () => {
-        selectedCountry = countrySelect.value;
-      });
-      canvas.parentElement?.appendChild(countrySelect);
       const rows = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
-      const placeMarker = (y0, y1) => {
-        const r = canvas.getBoundingClientRect();
-        const scale = r.height / 600;
-        marker.style.left = `${r.left - (canvas.parentElement?.getBoundingClientRect().left || 0) + 338 * (r.width / 960)}px`;
-        marker.style.top = `${r.top - (canvas.parentElement?.getBoundingClientRect().top || 0) + y0 * scale}px`;
-        marker.style.width = `${294 * (r.width / 960)}px`;
-        marker.style.height = `${(y1 - y0) * scale}px`;
-        marker.style.display = "block";
-      };
       canvas.addEventListener("pointerdown", (e) => {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) * (960 / rect.width);
@@ -1900,7 +1875,6 @@ if (params.get("game") === "1") {
         for (const [y0, y1, name] of rows) {
           if (x > 338 && x < 632 && y >= y0 && y <= y1) {
             selectedCountry = name;
-            placeMarker(y0, y1);
             return;
           }
         }
