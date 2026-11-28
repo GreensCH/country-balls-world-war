@@ -1,56 +1,12 @@
 [
   {
-    "name": "menu_scrolled",
-    "url": "/src/?scene=menu_scrolled",
-    "ref": "reports/parity/ref/menu_scrolled.png",
-    "wait": 800,
-    "shot": "reports/parity/accept-live/menu_scrolled.png",
+    "name": "scroll_menu_scrolled3",
+    "ref": "reports/parity/accept-live/tmp-1795909967757.png",
+    "shot": "reports/parity/accept-live/tmp-1795909962738.png",
     "metric": {
-      "diffPct": 9.97,
-      "mad": 3.44,
-      "psnr": 22.1
-    },
-    "errors": []
-  },
-  {
-    "name": "gameplay_2s",
-    "url": "/src/?game=1&country=china&new=1&tscene=gp120",
-    "ref": "reports/parity/ref/play_0120.png",
-    "wait": 2000,
-    "start": true,
-    "shot": "reports/parity/accept-live/gameplay_2s.png",
-    "metric": {
-      "diffPct": 6.44,
-      "mad": 1.29,
-      "psnr": 28.64
-    },
-    "errors": []
-  },
-  {
-    "name": "gameplay_10s",
-    "url": "/src/?game=1&country=china&new=1&tscene=gp600",
-    "ref": "reports/parity/ref/play_0600.png",
-    "wait": 10000,
-    "start": true,
-    "shot": "reports/parity/accept-live/gameplay_10s.png",
-    "metric": {
-      "diffPct": 5.83,
-      "mad": 1.08,
-      "psnr": 28.34
-    },
-    "errors": []
-  },
-  {
-    "name": "gameplay_15s",
-    "url": "/src/?game=1&country=china&new=1&tscene=gp900",
-    "ref": "reports/parity/ref/play_0900.png",
-    "wait": 15000,
-    "start": true,
-    "shot": "reports/parity/accept-live/gameplay_15s.png",
-    "metric": {
-      "diffPct": 5.98,
-      "mad": 1.2,
-      "psnr": 27.48
+      "diffPct": 7.42,
+      "mad": 7.08,
+      "psnr": 17.52
     },
     "errors": []
   }

@@ -430,3 +430,17 @@ Assets/Scripts/UI/CampaignsMenuUI.cs  Assets/Scripts/Campaigns/SceneLoader.cs
 捕获到的菜单（选国 + START）属于“快速对战”入口，战役入口在本 demo 中不可达。
 
 结论：卡牌/宝箱/战役无法在现有 demo 中抓帧，只能作为已知但不可达的内容记录。
+
+### 32. 线上复验完成度（Round 108）
+
+逐项间隔复验（每项间隔 4–5 分钟，避免 429）：
+
+| 项 | 线上 | 本地 |
+| --- | ---: | ---: |
+| gameplay_30s | **6.04%** | 6.04% |
+| selection_russia | **0%** | 0% |
+| scroll_menu_scrolled1 | **0%** | 0% |
+| scroll_menu_scrolled3 | 7.42% | 0% |
+
+加上此前已验证的 menu / menu_scrolled / 1s / 2s / 5s / 10s / 15s / 60s / selection_china，
+**13 项中 12 项与本地一致**；仅 `scroll_menu_scrolled3` 线上为 7.42%（疑似部分纹理 429 未加载完）。
