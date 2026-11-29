@@ -259,9 +259,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_27s.png",
     "metric": {
-      "diffPct": 6.02,
-      "mad": 1.17,
-      "psnr": 27.61
+      "diffPct": 5.96,
+      "mad": 1.09,
+      "psnr": 28.25
     },
     "errors": []
   },
@@ -287,9 +287,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_7s.png",
     "metric": {
-      "diffPct": 5.74,
-      "mad": 1.14,
-      "psnr": 27.7
+      "diffPct": 5.68,
+      "mad": 1.04,
+      "psnr": 28.52
     },
     "errors": []
   },
@@ -509,9 +509,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_10s.png",
     "metric": {
-      "diffPct": 5.84,
-      "mad": 1.11,
-      "psnr": 28.12
+      "diffPct": 5.74,
+      "mad": 1.09,
+      "psnr": 28.22
     },
     "errors": []
   },
@@ -523,9 +523,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_12s.png",
     "metric": {
-      "diffPct": 5.89,
-      "mad": 1.07,
-      "psnr": 28.34
+      "diffPct": 5.8,
+      "mad": 1.06,
+      "psnr": 28.4
     },
     "errors": []
   },
@@ -537,9 +537,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_15s.png",
     "metric": {
-      "diffPct": 5.99,
-      "mad": 1.22,
-      "psnr": 27.3
+      "diffPct": 5.93,
+      "mad": 1.13,
+      "psnr": 27.95
     },
     "errors": []
   },
@@ -551,9 +551,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_20s.png",
     "metric": {
-      "diffPct": 6.04,
+      "diffPct": 5.94,
       "mad": 1.08,
-      "psnr": 28.29
+      "psnr": 28.26
     },
     "errors": []
   },
@@ -565,9 +565,9 @@
     "start": true,
     "shot": "reports/parity/accept/gameplay_25s.png",
     "metric": {
-      "diffPct": 6.02,
-      "mad": 1.16,
-      "psnr": 27.66
+      "diffPct": 5.95,
+      "mad": 1.07,
+      "psnr": 28.35
     },
     "errors": []
   },
@@ -699,8 +699,8 @@
   },
   {
     "name": "scroll_menu_scrolled1",
-    "ref": "reports/parity/accept/tmp-1795964391107.png",
-    "shot": "reports/parity/accept/tmp-1795964388738.png",
+    "ref": "reports/parity/accept/tmp-1795964852606.png",
+    "shot": "reports/parity/accept/tmp-1795964850235.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -710,8 +710,8 @@
   },
   {
     "name": "scroll_menu_scrolled3",
-    "ref": "reports/parity/accept/tmp-1795964395933.png",
-    "shot": "reports/parity/accept/tmp-1795964393566.png",
+    "ref": "reports/parity/accept/tmp-1795964857430.png",
+    "shot": "reports/parity/accept/tmp-1795964855051.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -721,8 +721,8 @@
   },
   {
     "name": "zoom_ball_brazil",
-    "ref": "reports/parity/accept/tmp-1795964402714.png",
-    "shot": "reports/parity/accept/tmp-1795964400354.png",
+    "ref": "reports/parity/accept/tmp-1795964864222.png",
+    "shot": "reports/parity/accept/tmp-1795964861848.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -732,8 +732,8 @@
   },
   {
     "name": "zoom_menu",
-    "ref": "reports/parity/accept/tmp-1795964407075.png",
-    "shot": "reports/parity/accept/tmp-1795964404698.png",
+    "ref": "reports/parity/accept/tmp-1795964868595.png",
+    "shot": "reports/parity/accept/tmp-1795964866214.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -743,8 +743,8 @@
   },
   {
     "name": "ball_china",
-    "ref": "reports/parity/accept/tmp-1795964413881.png",
-    "shot": "reports/parity/accept/tmp-1795964411502.png",
+    "ref": "reports/parity/accept/tmp-1795964875411.png",
+    "shot": "reports/parity/accept/tmp-1795964873019.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -754,8 +754,8 @@
   },
   {
     "name": "ball_russia",
-    "ref": "reports/parity/accept/tmp-1795964420658.png",
-    "shot": "reports/parity/accept/tmp-1795964418279.png",
+    "ref": "reports/parity/accept/tmp-1795964882157.png",
+    "shot": "reports/parity/accept/tmp-1795964879793.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -765,8 +765,8 @@
   },
   {
     "name": "ball_canada",
-    "ref": "reports/parity/accept/tmp-1795964427430.png",
-    "shot": "reports/parity/accept/tmp-1795964425068.png",
+    "ref": "reports/parity/accept/tmp-1795964888910.png",
+    "shot": "reports/parity/accept/tmp-1795964886563.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -776,8 +776,8 @@
   },
   {
     "name": "ball_united_states",
-    "ref": "reports/parity/accept/tmp-1795964434227.png",
-    "shot": "reports/parity/accept/tmp-1795964431840.png",
+    "ref": "reports/parity/accept/tmp-1795964895680.png",
+    "shot": "reports/parity/accept/tmp-1795964893298.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -787,8 +787,8 @@
   },
   {
     "name": "ball_brazil",
-    "ref": "reports/parity/accept/tmp-1795964440993.png",
-    "shot": "reports/parity/accept/tmp-1795964438640.png",
+    "ref": "reports/parity/accept/tmp-1795964902453.png",
+    "shot": "reports/parity/accept/tmp-1795964900095.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -798,8 +798,8 @@
   },
   {
     "name": "ball_australia",
-    "ref": "reports/parity/accept/tmp-1795964447747.png",
-    "shot": "reports/parity/accept/tmp-1795964445381.png",
+    "ref": "reports/parity/accept/tmp-1795964909234.png",
+    "shot": "reports/parity/accept/tmp-1795964906881.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -809,8 +809,8 @@
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795964454509.png",
-    "shot": "reports/parity/accept/tmp-1795964452131.png",
+    "ref": "reports/parity/accept/tmp-1795964915971.png",
+    "shot": "reports/parity/accept/tmp-1795964913617.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -820,8 +820,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795964461282.png",
-    "shot": "reports/parity/accept/tmp-1795964458912.png",
+    "ref": "reports/parity/accept/tmp-1795964922743.png",
+    "shot": "reports/parity/accept/tmp-1795964920363.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
