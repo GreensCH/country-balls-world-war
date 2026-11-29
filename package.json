@@ -18,7 +18,8 @@
     "pages:live": "node tools/live_check.mjs https://blog.yourenlv.top/country-balls-world-war/ reports/pages-live.png",
     "deploy": "node tools/deploy.mjs",
     "accept": "node tools/parity/accept.mjs",
-    "contact": "node tools/parity/contact.mjs"
+    "contact": "node tools/parity/contact.mjs",
+    "test:rules": "node tools/test_rules.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",
