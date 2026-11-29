@@ -5,6 +5,6 @@ const ONLY = [
   "menu", "menu_scrolled", "scroll_menu_scrolled1", "zoom_menu", "ball_china", "ball_russia",
   "selection_china", "selection_russia", "gameplay_1s", "gameplay_5s", "gameplay_30s",
   "gameplay_120s", "gameplay_240s", "brazil_1s", "canada_1s", "australia_1s",
-  "russia_1s", "zoom_ball_brazil",
+  "russia_1s", "usa_1s", "zoom_ball_brazil",
 ].join(",");
 execFileSync("node", ["tools/parity/accept.mjs", BASE, "reports/parity/accept-live", `--only=${ONLY}`, "--pace=4000"], { stdio: "inherit" });
