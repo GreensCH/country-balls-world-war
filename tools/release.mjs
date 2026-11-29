@@ -18,6 +18,7 @@ step("game", "node", ["tools/test_game.mjs"]);
 step("rules", "node", ["tools/test_rules.mjs"]);
 step("ui", "node", ["tools/test_ui.mjs"]);
 step("play", "node", ["tools/test_play.mjs"]);
+step("arch", "node", ["tools/test_arch.mjs"]);
 if (live) step("live gate", "node", ["tools/parity/live_gate.mjs"]);
 
 if (dry) { console.log("\n[dry-run] skipped deploy"); process.exit(0); }

@@ -1207,3 +1207,32 @@ MAD 同步从 ~1.13 降到 ~1.06–1.09。
 切片 55 个 · 最大空档 15s · 无 >15s 空档
 验收 74 项 · 对局均值 5.90% · 最大 6.18%
 ```
+
+### 98. 架构重构第一轮（Round 181）
+
+按用户提出的三项优先级完成第一轮：
+
+**1) 同一份状态 + 同一台镜头**
+- 新增显式 `replayMode`（`?mode=replay` 或 `?tscene=`）：仅该模式使用烘焙底图做像素验收；
+- 默认（live）模式**完全实时绘制**：省份填充、边界、球、数字、命中检测共用同一个 `MapRenderer` 相机；
+- 滚轮缩放改为**围绕光标缩放**（原实现里 `* 0` 是死代码），缩放后 `pick(project(screenOf(id)))` 仍命中同一省份。
+
+**2) 模拟与渲染分离**
+- 抽出 `simStep(1/60)`：增长、战斗、AI、事件、存档全部在固定步长里推进；
+- `requestAnimationFrame` 只负责累加时间并调用固定步进，然后渲染；
+- 事件队列 `events[]`（order / capture）供动画消费；`simTime` 取代逻辑里的 `performance.now()`；
+- 新增测试钩子：`advance(sec)`、`setPaused`、`?autopause=1`、`?noevents=1`、`?seed=`。
+
+**3) 界面开关与玩法解耦**
+- `hideUi` 只影响 DOM/提示层；AI 与事件由 `replayMode` 决定，不再受界面开关影响；
+- 验收中的国家状态显式加 `&mode=replay`，与发布入口（live）分离。
+
+**验收（新增 `npm run test:arch`，3 项全过）**
+
+| 检查 | 结果 |
+| --- | --- |
+| zoom-hit-alignment：缩放后点击仍命中同一省份 | ✅ id=78 → pick=78（zoom 1.21） |
+| deterministic-sim：同脚本出兵→占领，owner/troops/events 完全一致 | ✅ events=1 |
+| ui-independent-ai：有无界面时 AI 结果一致 | ✅ diffs=0 |
+
+回归：accept 74 项全绿、game 8/8、rules 5/5、play PASS、ui 3/3（基线已按实时渲染重建）。

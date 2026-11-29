@@ -1314,6 +1314,8 @@ var FACE_MASKS = new URLSearchParams(location.search).get("fm") === "1";
 async function startGame(gl2, canvas2, base, country = "china") {
   const hideUi = new URLSearchParams(location.search).get("ui") !== "1";
   const noBg = new URLSearchParams(location.search).get("nobg") === "1";
+  const replayMode = new URLSearchParams(location.search).get("mode") === "replay" || new URLSearchParams(location.search).has("tscene");
+  const noEvents = new URLSearchParams(location.search).has("noevents");
   const aiLevel = new URLSearchParams(location.search).get("ai") || "normal";
   const mode = new URLSearchParams(location.search).get("mode") || "conquest";
   const timeLimit = Math.max(10, Number(new URLSearchParams(location.search).get("limit") || 180));
@@ -1359,8 +1361,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   try {
     const SCENE_ALIAS = { usa: "usa60", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
-    bgImage = noBg ? null : await loadBackground(gl2, `${base}/scene/${bgScene}`);
-    const sceneAssets = bgImage || noBg ? null : await loadScene(`${base}/scene/${bgScene}`);
+    bgImage = !replayMode || noBg ? null : await loadBackground(gl2, `${base}/scene/${bgScene}`);
+    const sceneAssets = bgImage || noBg || !replayMode ? null : await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
     if (sceneAssets) {
       bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
@@ -1372,7 +1374,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     } else {
       window.__BGINFO__ = { total: 0, skip: 0, baked: true };
     }
-    if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
+    if (replayMode && !new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       const SLICES = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85], ["gp7200", 110], ["gp10800", 150], ["gp14400", 200], ["gp18000", 260], ["gp21600", 320], ["gp420", 6], ["gp1020", 14], ["gp1620", 23], ["gp2520", 36], ["gp5700", 81], ["gp1980", 28], ["gp5100", 72], ["gp10500", 149], ["gp13800", 196], ["gp5880", 90], ["gp7800", 120], ["gp10380", 160], ["gp17400", 275], ["gp12900", 202], ["gp14700", 232], ["gp16500", 262], ["gp18300", 292], ["gp9000", 135], ["gp12000", 190], ["gp15600", 248], ["gp19200", 305], ["gp20400", 322], ["gp9600", 148], ["gp6600", 100], ["gp9660", 152], ["gp11400", 182], ["gp8400", 132], ["gp19800", 315], ["gp21000", 342]];
       const loading = /* @__PURE__ */ new Set();
       const loadSlice = async (n, at) => {
@@ -1489,7 +1491,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   let hover = null;
   let bonusUntil = 0;
   let eventOpen = false;
-  let nextEventAt = performance.now() + 2e4;
+  const events = [];
+  let nextEventAt = 20;
   let startedAt = performance.now();
   let gameOver = false;
   let growthUntil = 0;
@@ -1716,7 +1719,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       nextAttackUntil = performance.now() + (8e3 + 4e3 * cards[1].level);
     } },
     { name: "\u589E\u957F", cd: 3e4, last: -1e9, icon: "assets/map/ui/star.png", invert: true, level: 1, run: () => {
-      growthUntil = performance.now() + (12e3 + 8e3 * cards[2].level);
+      growthUntil = simTime + (12e3 + 8e3 * cards[2].level) / 1e3;
     } }
   ];
   if (savedCardLevels) cards.forEach((c, i) => {
@@ -1843,7 +1846,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const openEvent = () => {
     if (eventOpen) return;
     eventOpen = true;
-    const events = [
+    const events2 = [
       { title: "\u5F81\u5175\u4EE4", a: { label: "\u5168\u56FD +3 \u5175", run: () => applyAll(3) }, b: { label: "\u653B\u51FB +50%\uFF0812 \u79D2\uFF09", run: () => {
         bonusUntil = performance.now() + 12e3;
       } } },
@@ -1854,7 +1857,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
         bonusUntil = performance.now() + 15e3;
       } }, b: { label: "\u5168\u56FD +4 \u5175", run: () => applyAll(4) } }
     ];
-    const ev = events[Math.floor(rnd() * events.length)];
+    const ev = events2[Math.floor(rnd() * events2.length)];
     modal.innerHTML = "";
     const h = document.createElement("div");
     h.textContent = ev.title;
@@ -1969,46 +1972,37 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const rect = canvas2.getBoundingClientRect();
     const mx = (e.clientX - rect.left) * (960 / rect.width);
     const my = (e.clientY - rect.top) * (600 / rect.height);
-    const before = renderer.project(mx, my);
-    const next = Math.min(4, Math.max(0.6, renderer.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
-    renderer.zoom = next;
-    const after = renderer.project(mx, my);
-    renderer.pan = [renderer.pan[0] + (before[0] - after[0]) * 0, renderer.pan[1]];
+    const z0 = renderer.zoom;
+    const z1 = Math.min(4, Math.max(0.6, z0 * (e.deltaY < 0 ? 1.1 : 0.9)));
+    const sx = (mx - renderer.center[0] - renderer.pan[0]) / z0 + renderer.center[0];
+    const sy = (my - renderer.center[1] - renderer.pan[1]) / z0 + renderer.center[1];
+    renderer.zoom = z1;
+    renderer.pan = [mx - renderer.center[0] - (sx - renderer.center[0]) * z1, my - renderer.center[1] - (sy - renderer.center[1]) * z1];
   }, { passive: false });
-  let last = performance.now();
-  let acc = 0;
-  let aiAcc = 0;
-  const loop = (now) => {
-    if (document.hidden) {
-      last = now;
-      requestAnimationFrame(loop);
-      return;
-    }
-    const dt = Math.min(0.1, (now - last) / 1e3);
-    last = now;
-    const tNow = performance.now();
-    acc += dt;
-    aiAcc += dt;
-    while (acc >= 1) {
-      acc -= 1;
+  let simTime = 0;
+  let paused = new URLSearchParams(location.search).has("autopause");
+  let aiTimer = 0;
+  let saveTimer = 0;
+  const simStep = (dtSim) => {
+    simTime += dtSim;
+    if (eventOpen || gameOver) return;
+    saveTimer += dtSim;
+    if (saveTimer >= 1) {
+      saveTimer -= 1;
       save();
-      if (eventOpen || gameOver) continue;
-      const playerRate = tNow < growthUntil ? 1.2 : 0.67;
-      for (const p of map.provinces) {
-        if (owner[p.id] === 2) troops[p.id] = Math.min(50, troops[p.id] + playerRate);
-      }
     }
+    const rate = simTime < growthUntil ? 1.2 : 0.67;
+    for (const p of map.provinces) if (owner[p.id] === 2) troops[p.id] = Math.min(50, troops[p.id] + rate * dtSim);
     for (let i = battles.length - 1; i >= 0; i--) {
       const b = battles[i];
       if (owner[b.from] === 0 || owner[b.to] === owner[b.from]) {
         battles.splice(i, 1);
         continue;
       }
-      const step = b.rate * dt;
-      if (troops[b.to] > 1.05) {
-        troops[b.to] = Math.max(1, troops[b.to] - step);
-      } else {
-        b.hold = (b.hold || 0) + dt;
+      const step = b.rate * dtSim;
+      if (troops[b.to] > 1.05) troops[b.to] = Math.max(1, troops[b.to] - step);
+      else {
+        b.hold = (b.hold || 0) + dtSim;
         if ((b.press || 0) < 2) continue;
       }
       if (troops[b.to] <= 1.05 && (b.press || 0) >= 2) {
@@ -2016,42 +2010,43 @@ async function startGame(gl2, canvas2, base, country = "china") {
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
         battles.splice(i, 1);
+        events.push({ kind: "capture", province: b.to, owner: owner[b.to], at: simTime });
         if (!hideUi) {
-          const [sx, sy] = renderer.screenOf(b.to);
-          const [px, py] = renderer.project(sx, sy);
-          floats.push({ x: px, y: py - 16, text: "\u5360\u9886", color: "#2e7d32", t0: performance.now() });
+          const [sx2, sy2] = renderer.screenOf(b.to);
+          const [px2, py2] = renderer.project(sx2, sy2);
+          floats.push({ x: px2, y: py2 - 16, text: "\u5360\u9886", color: "#2e7d32", t0: performance.now() });
           logEvent(`\u5360\u9886 #${b.to}`, "#2e7d32");
         }
         flashes.push({ id: b.to, until: performance.now() + 260 });
         refresh();
       }
     }
-    if (!hideUi && tNow > nextEventAt && !eventOpen) {
-      nextEventAt = tNow + 25e3 + rnd() * 15e3;
-      openEvent();
-    }
-    if (!hideUi && aiAcc >= AI.interval && !eventOpen) {
-      aiAcc = 0;
-      for (const p of map.provinces) {
-        const me = owner[p.id];
-        if (me !== 1 && me !== 3) continue;
-        const targets = map.adjacency[p.id].filter((q) => owner[q] !== me && owner[q] !== 0);
-        if (!targets.length) continue;
-        const t = aiLevel === "hard" ? targets.reduce((a, b) => troops[a] <= troops[b] ? a : b) : targets[Math.floor(rnd() * targets.length)];
-        if (rnd() < AI.chance) {
-          const eb = battles.find((b) => b.from === p.id && b.to === t);
-          if (eb) eb.press = (eb.press || 0) + 1;
-          else {
-            battles.push({ from: p.id, to: t, rate: 3.5, press: 1 });
-            if (owner[t] === 2) {
-              const [sx, sy] = renderer.screenOf(t);
-              const [px, py] = renderer.project(sx, sy);
-              floats.push({ x: px, y: py - 16, text: "\u906D\u5230\u8FDB\u653B", color: "#b3261e", t0: performance.now() });
-              logEvent(`#${t} \u906D\u5230\u8FDB\u653B`, "#b3261e");
-              sfx("attack");
+    if (!replayMode) {
+      aiTimer += dtSim;
+      if (aiTimer >= AI.interval && !eventOpen) {
+        aiTimer = 0;
+        for (const p of map.provinces) {
+          const me = owner[p.id];
+          if (me !== 1 && me !== 3) continue;
+          const targets = map.adjacency[p.id].filter((q) => owner[q] !== me && owner[q] !== 0);
+          if (!targets.length) continue;
+          const t = aiLevel === "hard" ? targets.reduce((a, b) => troops[a] <= troops[b] ? a : b) : targets[Math.floor(rnd() * targets.length)];
+          if (rnd() < AI.chance) {
+            const eb = battles.find((b) => b.from === p.id && b.to === t);
+            if (eb) eb.press = (eb.press || 0) + 1;
+            else {
+              battles.push({ from: p.id, to: t, rate: 3.5, press: 1 });
+              events.push({ kind: "order", from: p.id, to: t, at: simTime });
+              if (owner[t] === 2) {
+                const [sx3, sy3] = renderer.screenOf(t);
+                const [px3, py3] = renderer.project(sx3, sy3);
+                floats.push({ x: px3, y: py3 - 16, text: "\u906D\u5230\u8FDB\u653B", color: "#b3261e", t0: performance.now() });
+                logEvent(`#${t} \u906D\u5230\u8FDB\u653B`, "#b3261e");
+                sfx("attack");
+              }
             }
+            refresh();
           }
-          refresh();
         }
       }
       for (const q of map.provinces) {
@@ -2066,10 +2061,36 @@ async function startGame(gl2, canvas2, base, country = "china") {
         if (send <= 0) continue;
         troops[q.id] -= send;
         troops[front] += send;
-        const [fsx, fsy] = renderer.screenOf(front);
-        const [fpx, fpy] = renderer.project(fsx, fsy);
-        floats.push({ x: fpx, y: fpy - 14, text: `+${send}`, color: "#285a9c", t0: performance.now() });
+        if (!hideUi) {
+          const [fsx, fsy] = renderer.screenOf(front);
+          const [fpx, fpy] = renderer.project(fsx, fsy);
+          floats.push({ x: fpx, y: fpy - 14, text: `+${send}`, color: "#285a9c", t0: performance.now() });
+        }
       }
+      if (!noEvents && simTime > nextEventAt && !eventOpen) {
+        nextEventAt = simTime + 25e3 + rnd() * 15e3;
+        openEvent();
+      }
+    }
+  };
+  let last = performance.now();
+  let acc = 0;
+  let aiAcc = 0;
+  const loop = (now) => {
+    if (document.hidden) {
+      last = now;
+      requestAnimationFrame(loop);
+      return;
+    }
+    const dt = Math.min(0.1, (now - last) / 1e3);
+    last = now;
+    const tNow = performance.now();
+    acc += dt;
+    const FIXED = 1 / 60;
+    let guard = 0;
+    if (!paused) while (acc >= FIXED && guard++ < 240) {
+      acc -= FIXED;
+      simStep(FIXED);
     }
     for (let i = shakes.length - 1; i >= 0; i--) if (tNow > shakes[i].until) shakes.splice(i, 1);
     for (let i = flashes.length - 1; i >= 0; i--) {
@@ -2143,12 +2164,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
         window.__BG_DRAWN__ = true;
       }
     }
-    renderer.draw(colors, bgReplay || bgImage ? changedSet : void 0);
+    renderer.draw(colors, replayMode && (bgReplay || bgImage) ? changedSet : void 0);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
       if (owner[p.id] === 0) continue;
-      if (!changedSet.has(p.id)) continue;
+      if (replayMode && !changedSet.has(p.id)) continue;
       const anchor = ballAnchors.get(p.id);
       const [sx, sy] = anchor ? [anchor.x, anchor.y] : renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
@@ -2251,7 +2272,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const [sx, sy] = renderer.screenOf(p.id);
       const [px, py] = renderer.project(sx, sy);
       if (px < -20 || py < -20 || px > 980 || py > 620) continue;
-      if (!changedSet.has(p.id) && !NUM_ALL) continue;
+      if (replayMode && !changedSet.has(p.id) && !NUM_ALL) continue;
       const label = String(Math.round(troops[p.id]));
       const size = Math.min(34, Math.max(16, Math.sqrt(p.tris) * 3));
       const ny = py + size * 0.95 + NY_OFF;
@@ -2371,6 +2392,14 @@ async function startGame(gl2, canvas2, base, country = "china") {
     },
     battles,
     initialOwner,
+    events,
+    simTime: () => simTime,
+    advance: (sec) => {
+      for (let i = 0; i < Math.round(sec * 60); i++) simStep(1 / 60);
+    },
+    setPaused: (v) => {
+      paused = v;
+    },
     ai: AI,
     aiAcc: () => aiAcc,
     eventOpen: () => eventOpen,

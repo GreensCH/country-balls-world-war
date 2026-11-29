@@ -24,7 +24,8 @@
     "test:play": "node tools/test_play.mjs",
     "test:ui": "node tools/test_ui.mjs",
     "accept:live": "node tools/parity/live_gate.mjs",
-    "release": "node tools/release.mjs"
+    "release": "node tools/release.mjs",
+    "test:arch": "node tools/test_arch.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",
