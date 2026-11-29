@@ -182,9 +182,15 @@ export class SceneReplay {
           gl.uniformMatrix4fv(loc, false, m);
           break;
         }
-        case GL_TYPES.VEC4:
-          gl.uniform4fv(loc, new Float32Array(v));
+        case GL_TYPES.VEC4: {
+          const m = new Float32Array(v);
+          if (name.startsWith("hlslcc_mtx4x4unity_MatrixVP") && m.length >= 16 && (this.panX !== 0 || this.panY !== 0)) {
+            m[12] += (2 * this.panX) / 960;
+            m[13] -= (2 * this.panY) / 600;
+          }
+          gl.uniform4fv(loc, m);
           break;
+        }
         case GL_TYPES.VEC3:
           gl.uniform3fv(loc, new Float32Array(v));
           break;

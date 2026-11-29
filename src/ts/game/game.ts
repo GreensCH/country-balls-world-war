@@ -72,6 +72,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   const renderer = new MapRenderer(gl, map);
   // Static background layer from the captured gameplay frame (white land + gray borders only).
   let bgReplay: SceneReplay | null = null;
+  let bgSceneName = "";
+  const SCENE_PAN: Record<string, [number, number]> = { canada60: [-4, -1] };
   let bgSkip: number[] = [];
   const bgExtra: { replay: SceneReplay; skip: number[]; at: number }[] = [];
   let bgStart = 0;
@@ -88,6 +90,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
+    bgSceneName = bgScene;
     bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = new Set<number>();
@@ -694,7 +697,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
           panX = d[0] * k; panY = d[1] * k;
         }
       }
+      if (activeReplay && !bgExtra.length && SCENE_PAN[bgSceneName]) {
+        panX = SCENE_PAN[bgSceneName][0]; panY = SCENE_PAN[bgSceneName][1];
+      }
       if (activeReplay) activeReplay.setPan(panX, panY);
+    } else if (activeReplay && SCENE_PAN[bgSceneName]) {
+      activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
     }
     if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
     renderer.draw(colors, bgReplay ? changedSet : undefined);

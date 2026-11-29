@@ -347,9 +347,15 @@ var SceneReplay = class {
           gl2.uniformMatrix4fv(loc, false, m);
           break;
         }
-        case GL_TYPES.VEC4:
-          gl2.uniform4fv(loc, new Float32Array(v));
+        case GL_TYPES.VEC4: {
+          const m = new Float32Array(v);
+          if (name.startsWith("hlslcc_mtx4x4unity_MatrixVP") && m.length >= 16 && (this.panX !== 0 || this.panY !== 0)) {
+            m[12] += 2 * this.panX / 960;
+            m[13] -= 2 * this.panY / 600;
+          }
+          gl2.uniform4fv(loc, m);
           break;
+        }
         case GL_TYPES.VEC3:
           gl2.uniform3fv(loc, new Float32Array(v));
           break;
@@ -1247,6 +1253,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   }
   const renderer = new MapRenderer2(gl2, map);
   let bgReplay = null;
+  let bgSceneName = "";
+  const SCENE_PAN = { canada60: [-4, -1] };
   let bgSkip = [];
   const bgExtra = [];
   let bgStart = 0;
@@ -1264,6 +1272,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
+    bgSceneName = bgScene;
     bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
     await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
     const keep = /* @__PURE__ */ new Set();
@@ -1999,7 +2008,13 @@ async function startGame(gl2, canvas2, base, country = "china") {
           panY = d[1] * k;
         }
       }
+      if (activeReplay && !bgExtra.length && SCENE_PAN[bgSceneName]) {
+        panX = SCENE_PAN[bgSceneName][0];
+        panY = SCENE_PAN[bgSceneName][1];
+      }
       if (activeReplay) activeReplay.setPan(panX, panY);
+    } else if (activeReplay && SCENE_PAN[bgSceneName]) {
+      activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
     }
     if (activeReplay && !noBg) {
       activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);

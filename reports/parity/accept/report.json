@@ -7,9 +7,9 @@
     "start": true,
     "shot": "reports/parity/accept/canada_1s.png",
     "metric": {
-      "diffPct": 11.93,
-      "mad": 2.78,
-      "psnr": 28.03
+      "diffPct": 5.91,
+      "mad": 1.59,
+      "psnr": 26.61
     },
     "errors": []
   },
