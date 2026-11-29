@@ -8,7 +8,7 @@
   - meta 玩法（卡牌/事件/AI/占领）：`?game=1&country=china&ui=1`
 - 本地：`npm run proto:build && node tools/serve.mjs 8788 .`
 
-## 验收（本地 50 项全绿）
+## 验收（本地 66 项全绿）
 
 | 状态 | 差异 | MAD | PSNR |
 | --- | ---: | ---: | ---: |
