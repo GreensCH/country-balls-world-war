@@ -43,15 +43,19 @@ if (sceneName) {
     (window as unknown as { __REPLAY__: unknown }).__REPLAY__ = { setPan() {}, draw() { baked.draw(); }, probeRegion() { return []; } };
     (window as unknown as { __READY__: boolean }).__READY__ = true;
   } else {
-  const assets = await loadScene(base);
-  const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
-  await replay.loadTextures(base);
+  const menuBaked = sceneName === "menu" ? await loadBackground(gl, base) : null;
+  const assets = menuBaked ? { scene: { draws: [] as unknown[] }, textures: {}, bufferIndex: {}, buffers: new Uint8Array() } as unknown as Awaited<ReturnType<typeof loadScene>> : await loadScene(base);
+  const replay = menuBaked
+    ? ({ draw() { menuBaked.draw(); }, setPan() {}, setUseStencil() {}, probeRegion() { return []; } } as unknown as import("./replay/renderer").SceneReplay)
+    : new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
+  if (!menuBaked) await replay.loadTextures(base);
+  if (menuBaked) menuBaked.draw();
   const only = params.get("only");
   const from = params.get("from"), to = params.get("to");
   const texFilter = params.get("tex");
   const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
   const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-  if (sceneName === "gameplay" && params.has("tint")) {
+  if (sceneName === "gameplay" && params.has("tint") && !menuBaked) {
     const draws = assets.scene.draws;
     let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
     if (split < 0) split = draws.length;

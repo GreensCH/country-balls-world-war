@@ -35,7 +35,7 @@ function sfx(kind: "click" | "attack" | "capture" | "warn") {
   else gameAudio.play("damage1", 0.4);
 }
 
-const SHOW_EDGES = false;
+const SHOW_EDGES = new URLSearchParams(location.search).get("edges") === "1";
 const BALL_SHADE = false;
 const BALL_OUTLINE = true;
 const BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
@@ -91,8 +91,8 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   try {
     const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
-    bgImage = await loadBackground(gl, `${base}/scene/${bgScene}`);
-    const sceneAssets = bgImage ? null : await loadScene(`${base}/scene/${bgScene}`);
+    bgImage = noBg ? null : await loadBackground(gl, `${base}/scene/${bgScene}`);
+    const sceneAssets = (bgImage || noBg) ? null : await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
     if (sceneAssets) {
       bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });

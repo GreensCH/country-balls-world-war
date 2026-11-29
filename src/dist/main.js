@@ -1304,7 +1304,7 @@ function sfx(kind) {
   else if (kind === "capture") gameAudio.play("get", 0.5);
   else gameAudio.play("damage1", 0.4);
 }
-var SHOW_EDGES = false;
+var SHOW_EDGES = new URLSearchParams(location.search).get("edges") === "1";
 var BALL_SHADE = false;
 var BALL_SCALE = Number(new URLSearchParams(location.search).get("bs") || 1);
 var NY_OFF = Number(new URLSearchParams(location.search).get("ny") || 6);
@@ -1359,8 +1359,8 @@ async function startGame(gl2, canvas2, base, country = "china") {
   try {
     const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
-    bgImage = await loadBackground(gl2, `${base}/scene/${bgScene}`);
-    const sceneAssets = bgImage ? null : await loadScene(`${base}/scene/${bgScene}`);
+    bgImage = noBg ? null : await loadBackground(gl2, `${base}/scene/${bgScene}`);
+    const sceneAssets = bgImage || noBg ? null : await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
     if (sceneAssets) {
       bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
@@ -2423,15 +2423,23 @@ if (params.get("game") === "1") {
       } };
       window.__READY__ = true;
     } else {
-      const assets = await loadScene(base);
-      const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
-      await replay.loadTextures(base);
+      const menuBaked = sceneName === "menu" ? await loadBackground(gl, base) : null;
+      const assets = menuBaked ? { scene: { draws: [] }, textures: {}, bufferIndex: {}, buffers: new Uint8Array() } : await loadScene(base);
+      const replay = menuBaked ? { draw() {
+        menuBaked.draw();
+      }, setPan() {
+      }, setUseStencil() {
+      }, probeRegion() {
+        return [];
+      } } : new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
+      if (!menuBaked) await replay.loadTextures(base);
+      if (menuBaked) menuBaked.draw();
       const only = params.get("only");
       const from = params.get("from"), to = params.get("to");
       const texFilter = params.get("tex");
       const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
       const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-      if (sceneName === "gameplay" && params.has("tint")) {
+      if (sceneName === "gameplay" && params.has("tint") && !menuBaked) {
         const draws = assets.scene.draws;
         let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
         if (split < 0) split = draws.length;
