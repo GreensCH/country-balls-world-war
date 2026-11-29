@@ -1,5 +1,19 @@
 [
   {
+    "name": "canada_1s",
+    "url": "/src/?game=1&country=canada&new=1",
+    "ref": "reports/parity/ref/canada_0060.png",
+    "wait": 1200,
+    "start": true,
+    "shot": "reports/parity/accept/canada_1s.png",
+    "metric": {
+      "diffPct": 11.93,
+      "mad": 2.78,
+      "psnr": 28.03
+    },
+    "errors": []
+  },
+  {
     "name": "brazil_1s",
     "url": "/src/?game=1&country=brazil&new=1",
     "ref": "reports/parity/ref/brazil_0060.png",
