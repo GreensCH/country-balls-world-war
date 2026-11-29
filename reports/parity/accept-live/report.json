@@ -1,12 +1,23 @@
 [
   {
-    "name": "scroll_menu_scrolled3",
-    "ref": "reports/parity/accept-live/tmp-1795909967757.png",
-    "shot": "reports/parity/accept-live/tmp-1795909962738.png",
+    "name": "zoom_ball_brazil",
+    "ref": "reports/parity/accept-live/tmp-1795918353183.png",
+    "shot": "reports/parity/accept-live/tmp-1795918348844.png",
     "metric": {
-      "diffPct": 7.42,
-      "mad": 7.08,
-      "psnr": 17.52
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "zoom_menu",
+    "ref": "reports/parity/accept-live/tmp-1795918363061.png",
+    "shot": "reports/parity/accept-live/tmp-1795918358590.png",
+    "metric": {
+      "diffPct": 15.68,
+      "mad": 18.81,
+      "psnr": 12.67
     },
     "errors": []
   }

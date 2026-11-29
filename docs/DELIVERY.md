@@ -9,7 +9,7 @@
 | 线上 meta 玩法 | …/src/?game=1&country=china&ui=1 |
 | 本地 | `npm run proto:build && node tools/serve.mjs 8788 .` |
 
-## 验收（本地 34 项全绿）
+## 验收（本地 36 项全绿）
 
 复验：
 
@@ -38,7 +38,8 @@ npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/pari
   --only=menu,gameplay_1s,gameplay_5s,gameplay_60s,selection_china --pace=12000
 ```
 
-已验 12/13 与本地一致；`scroll_menu_scrolled3` 因 Pages 对 `src/` 路径限流（429）暂未复验。
+已验 12/13 与本地一致。`scroll_menu_scrolled3`、`zoom_menu` 等线上复验受 Pages 限流（429）影响：
+页面能打开但纹理请求被限流，导致画面不完整；本地对应项均为 0%。
 
 ## 实现概览
 
