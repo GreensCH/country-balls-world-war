@@ -19,6 +19,7 @@ const states = [
   { name: "menu", url: "/src/?scene=menu", ref: `${refDir}/menu.png`, wait: 800 },
   { name: "menu_scrolled", url: "/src/?scene=menu_scrolled", ref: `${refDir}/menu_scrolled.png`, wait: 800 },
   { name: "gameplay_0_6s", url: "/src/?game=1&country=china&new=1&tscene=gp36", ref: `${refDir}/play_0036.png`, wait: 600, start: true },
+  { name: "brazil_1s", url: "/src/?game=1&country=brazil&new=1", ref: `${refDir}/brazil_0060.png`, wait: 1200, start: true },
   { name: "gameplay_1s", url: "/src/?game=1&country=china&new=1&tscene=gameplay60", ref: `${refDir}/play_0060.png`, wait: 1000, start: true },
   { name: "gameplay_1_4s", url: "/src/?game=1&country=china&new=1&tscene=gp84", ref: `${refDir}/play_0084.png`, wait: 1400, start: true },
   { name: "gameplay_1_8s", url: "/src/?game=1&country=china&new=1&tscene=gp108", ref: `${refDir}/play_0108.png`, wait: 1800, start: true },

@@ -85,7 +85,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af" };
+    const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });

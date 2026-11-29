@@ -1,12 +1,15 @@
 [
   {
-    "name": "zoom_ball_brazil",
-    "ref": "reports/parity/accept/tmp-1795918259051.png",
-    "shot": "reports/parity/accept/tmp-1795918256575.png",
+    "name": "brazil_1s",
+    "url": "/src/?game=1&country=brazil&new=1",
+    "ref": "reports/parity/ref/brazil_0060.png",
+    "wait": 1200,
+    "start": true,
+    "shot": "reports/parity/accept/brazil_1s.png",
     "metric": {
-      "diffPct": 0,
-      "mad": 0,
-      "psnr": 99
+      "diffPct": 2.74,
+      "mad": 0.8,
+      "psnr": 29.62
     },
     "errors": []
   }
