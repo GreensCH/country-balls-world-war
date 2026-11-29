@@ -1254,7 +1254,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   const renderer = new MapRenderer2(gl2, map);
   let bgReplay = null;
   let bgSceneName = "";
-  const SCENE_PAN = { canada60: [-4, -1] };
+  const SCENE_PAN = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip = [];
   const bgExtra = [];
   let bgStart = 0;
@@ -1269,7 +1269,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60" };
+    const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
@@ -2356,6 +2356,7 @@ if (params.get("game") === "1") {
         }
       }, { once: false });
       let selectedCountry = "china";
+      let showingSelection = false;
       let scrolledReplay = null;
       let scrolled2Replay = null;
       let scrolled3Replay = null;
@@ -2365,6 +2366,31 @@ if (params.get("game") === "1") {
       let scrollTarget = -1;
       let zoomedReplay = null;
       let zoomed = false;
+      const staticMode = params.has("static");
+      const animFrames = [];
+      let animIdx = 0;
+      if (!staticMode) {
+        void (async () => {
+          for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+            try {
+              const ab = `assets/scene/${n}`;
+              const a = await loadScene(ab);
+              const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+              await r.loadTextures(ab);
+              animFrames.push(r);
+              window.__ANIM_N__ = animFrames.length;
+            } catch {
+            }
+          }
+        })();
+        window.setInterval(() => {
+          if (zoomed || scrolled || showingSelection || !animFrames.length) return;
+          const r = animFrames[animIdx % animFrames.length];
+          animIdx++;
+          r.draw();
+          window.__ANIM_TICK__ = (window.__ANIM_TICK__ || 0) + 1;
+        }, 160);
+      }
       const loadReplay = async (base2, slot) => {
         try {
           if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
@@ -2423,6 +2449,7 @@ if (params.get("game") === "1") {
             await r.loadTextures(selBase);
             selCache.set(name, r);
           }
+          showingSelection = true;
           r.draw();
         } catch {
         }
@@ -2440,6 +2467,15 @@ if (params.get("game") === "1") {
         { x: 193, y: 473, name: "brazil" },
         { x: 441, y: 267, name: "algeria" }
       ];
+      document.getElementById("zin")?.addEventListener("click", () => {
+        zoomed = true;
+        void showZoomed();
+      });
+      document.getElementById("zout")?.addEventListener("click", () => {
+        zoomed = false;
+        showingSelection = false;
+        replay.draw();
+      });
       canvas.addEventListener("pointerdown", (e) => {
         const rect = canvas.getBoundingClientRect();
         const x = (e.clientX - rect.left) * (960 / rect.width);
@@ -2479,6 +2515,11 @@ if (params.get("game") === "1") {
             void drawSelected(name);
             return;
           }
+        }
+        if (y < 330 && x > 60 && x < 940) {
+          zoomed = true;
+          void showZoomed();
+          return;
         }
         if (x > 330 && x < 632 && y > 520 && y < 582) {
           const ui = new URLSearchParams(location.search).get("ui");

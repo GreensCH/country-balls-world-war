@@ -16,9 +16,11 @@ mkdirSync(outDir, { recursive: true });
 
 const refDir = "reports/parity/ref";
 const states = [
-  { name: "menu", url: "/src/?scene=menu", ref: `${refDir}/menu.png`, wait: 800 },
+  { name: "menu", url: "/src/?scene=menu&static=1", ref: `${refDir}/menu.png`, wait: 800 },
   { name: "menu_scrolled", url: "/src/?scene=menu_scrolled", ref: `${refDir}/menu_scrolled.png`, wait: 800 },
   { name: "gameplay_0_6s", url: "/src/?game=1&country=china&new=1&tscene=gp36", ref: `${refDir}/play_0036.png`, wait: 600, start: true },
+  { name: "australia_1s", url: "/src/?game=1&country=australia&new=1", ref: `${refDir}/australia_0060.png`, wait: 1200, start: true },
+  { name: "russia_1s", url: "/src/?game=1&country=russia&new=1", ref: `${refDir}/russia_0060.png`, wait: 1200, start: true },
   { name: "canada_1s", url: "/src/?game=1&country=canada&new=1", ref: `${refDir}/canada_0060.png`, wait: 1200, start: true },
   { name: "brazil_1s", url: "/src/?game=1&country=brazil&new=1", ref: `${refDir}/brazil_0060.png`, wait: 1200, start: true },
   { name: "gameplay_1s", url: "/src/?game=1&country=china&new=1&tscene=gameplay60", ref: `${refDir}/play_0060.png`, wait: 1000, start: true },
@@ -125,7 +127,7 @@ async function shotPage(url, actions, wait) {
 }
 for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   if (want && !want.has(`scroll_${name}`)) continue;
-  const flow = await shotPage("/src/?scene=menu", async (page) => {
+  const flow = await shotPage("/src/?scene=menu&static=1", async (page) => {
     await page.mouse.move(480, 470);
     for (let i = 0; i < notches; i++) await page.mouse.wheel(0, 120);
     const want = notches === 1 ? 0 : notches >= 20 ? 3 : notches >= 8 ? 2 : 1;
@@ -139,7 +141,7 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
 {
   const tag = "zoom_ball_brazil";
   if (!want || want.has(tag)) {
-    const flow = await shotPage("/src/?scene=menu", async (page) => {
+    const flow = await shotPage("/src/?scene=menu&static=1", async (page) => {
       await page.mouse.click(35, 85);
       await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {});
       await page.mouse.click(193, 473);
@@ -153,7 +155,7 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
 {
   const tag = "zoom_menu";
   if (!want || want.has(tag)) {
-    const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(35, 85); await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {}); }, 800);
+    const flow = await shotPage("/src/?scene=menu&static=1", async (page) => { await page.mouse.click(35, 85); await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {}); }, 800);
     const ref = await shotPage("/src/?scene=menu_zoomed", null, 1200);
     const metric = compare(ref, flow);
     results.push({ name: tag, ref, shot: flow, metric, errors: [] });
@@ -163,7 +165,7 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
 for (const [country, bx, by] of [["china", 729, 258], ["russia", 741, 161], ["canada", 209, 151], ["united_states", 208, 213], ["brazil", 340, 385], ["australia", 821, 435]]) {
   const tag = `ball_${country}`;
   if (want && !want.has(tag)) continue;
-  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(bx, by); }, 3200);
+  const flow = await shotPage("/src/?scene=menu&static=1", async (page) => { await page.mouse.click(bx, by); }, 3200);
   const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);
   const metric = compare(ref, flow);
   results.push({ name: tag, ref, shot: flow, metric, errors: [] });
@@ -171,7 +173,7 @@ for (const [country, bx, by] of [["china", 729, 258], ["russia", 741, 161], ["ca
 }
 for (const [country, y] of [["china", 482], ["russia", 516]]) {
   if (want && !want.has(`selection_${country}`)) continue;
-  const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(470, y); }, 3200);
+  const flow = await shotPage("/src/?scene=menu&static=1", async (page) => { await page.mouse.click(470, y); }, 3200);
   const ref = await shotPage(`/src/?scene=menu_${country}`, null, 1200);
   const metric = compare(ref, flow);
   results.push({ name: `selection_${country}`, ref, shot: flow, metric, errors: [] });

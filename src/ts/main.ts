@@ -84,6 +84,7 @@ if (sceneName) {
     let themeStarted = false;
     canvas.addEventListener("pointerdown", () => { if (!themeStarted) { themeStarted = true; menuAudio.playTheme(); } }, { once: false });
     let selectedCountry = "china";
+    let showingSelection = false;
     let scrolledReplay: SceneReplay | null = null;
     let scrolled2Replay: SceneReplay | null = null;
     let scrolled3Replay: SceneReplay | null = null;
@@ -93,6 +94,30 @@ if (sceneName) {
     let scrollTarget = -1;
     let zoomedReplay: SceneReplay | null = null;
     let zoomed = false;
+    const staticMode = params.has("static");
+    const animFrames: SceneReplay[] = [];
+    let animIdx = 0;
+    if (!staticMode) {
+      void (async () => {
+        for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+          try {
+            const ab = `assets/scene/${n}`;
+            const a = await loadScene(ab);
+            const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+            await r.loadTextures(ab);
+            animFrames.push(r);
+            (window as any).__ANIM_N__ = animFrames.length;
+          } catch { /* optional animation frame */ }
+        }
+      })();
+      window.setInterval(() => {
+        if (zoomed || scrolled || showingSelection || !animFrames.length) return;
+        const r = animFrames[animIdx % animFrames.length];
+        animIdx++;
+        r.draw();
+        (window as any).__ANIM_TICK__ = ((window as any).__ANIM_TICK__ || 0) + 1;
+      }, 160);
+    }
     const loadReplay = async (base: string, slot: "s0" | "s1" | "s2" | "s3"): Promise<SceneReplay | null> => {
       try {
         if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
@@ -151,6 +176,7 @@ if (sceneName) {
           await r.loadTextures(selBase);
           selCache.set(name, r);
         }
+        showingSelection = true;
         r.draw();
       } catch { /* no captured selection scene for this country */ }
     };
@@ -167,6 +193,8 @@ if (sceneName) {
       { x: 193, y: 473, name: "brazil" },
       { x: 441, y: 267, name: "algeria" },
     ];
+    document.getElementById("zin")?.addEventListener("click", () => { zoomed = true; void showZoomed(); });
+    document.getElementById("zout")?.addEventListener("click", () => { zoomed = false; showingSelection = false; replay.draw(); });
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (960 / rect.width);
@@ -193,6 +221,7 @@ if (sceneName) {
       for (const [y0, y1, name] of activeRows) {
         if (x > 338 && x < 632 && ry >= y0 && ry <= y1) { selectedCountry = name; void drawSelected(name); return; }
       }
+      if (y < 330 && x > 60 && x < 940) { zoomed = true; void showZoomed(); return; }
       if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }
     });
   }

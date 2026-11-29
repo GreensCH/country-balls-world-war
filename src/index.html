@@ -6,7 +6,13 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<canvas id="game" width="960" height="600"></canvas>
+<div id="stage">
+  <canvas id="game" width="960" height="600"></canvas>
+  <div id="zoomui">
+    <button id="zin" aria-label="zoom in">+</button>
+    <button id="zout" aria-label="zoom out">−</button>
+  </div>
+</div>
 <div id="hud"></div>
 <script type="module" src="dist/main.js"></script>
 </body>

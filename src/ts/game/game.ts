@@ -73,7 +73,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   // Static background layer from the captured gameplay frame (white land + gray borders only).
   let bgReplay: SceneReplay | null = null;
   let bgSceneName = "";
-  const SCENE_PAN: Record<string, [number, number]> = { canada60: [-4, -1] };
+  const SCENE_PAN: Record<string, [number, number]> = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip: number[] = [];
   const bgExtra: { replay: SceneReplay; skip: number[]; at: number }[] = [];
   let bgStart = 0;
@@ -87,7 +87,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60" };
+    const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
