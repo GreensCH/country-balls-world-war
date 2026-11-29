@@ -857,3 +857,9 @@ tools/test_game.mjs  → ALL PASS (8 checks)
 tools/test_rules.mjs → ALL PASS (5 checks)
 验收抽样（菜单/对局/国家/交互）→ 全部保持原值
 ```
+
+### 67. 180 秒切片 + 可玩性复核（Round 151）
+
+- 新增 `gp10800`（180s，bg 87KB）→ 切点 150s，验收 **6.06%**；
+- 复核可玩性：胜利弹窗在 parity/meta 两种模式都会出现；默认模式可占领、可拖拽进攻；
+- 对局时间线：23 → **24 个时刻**（0.6s → 180s）。
