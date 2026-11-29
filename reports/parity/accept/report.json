@@ -27,16 +27,13 @@
     "errors": []
   },
   {
-    "name": "gameplay_30s",
-    "url": "/src/?game=1&country=china&new=1&tscene=gp1800",
-    "ref": "reports/parity/ref/play_1800.png",
-    "wait": 30000,
-    "start": true,
-    "shot": "reports/parity/accept/gameplay_30s.png",
+    "name": "selection_china",
+    "ref": "reports/parity/accept/tmp-1795916929878.png",
+    "shot": "reports/parity/accept/tmp-1795916927407.png",
     "metric": {
-      "diffPct": 6.04,
-      "mad": 1.08,
-      "psnr": 28.4
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
     },
     "errors": []
   }

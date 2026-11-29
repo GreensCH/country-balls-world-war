@@ -145,20 +145,31 @@ var MapRenderer = class {
 };
 
 // src/ts/replay/loader.ts
+async function fetchRetry(url, attempts = 3) {
+  let last = null;
+  for (let i = 0; i < attempts; i++) {
+    const r = await fetch(url, i === attempts - 1 ? { cache: "reload" } : void 0);
+    if (r.ok) return r;
+    last = r;
+    if (r.status !== 429 && r.status < 500) return r;
+    await new Promise((res) => setTimeout(res, 800 * (i + 1)));
+  }
+  return last;
+}
 async function loadScene(base) {
   const [scene, bufferIndex, textureIndex, buffers] = await Promise.all([
     (async () => {
-      const gz = await fetch(`${base}/scene.json.gz`);
+      const gz = await fetchRetry(`${base}/scene.json.gz`);
       if (gz.ok && typeof DecompressionStream !== "undefined") {
         const stream = gz.body.pipeThrough(new DecompressionStream("gzip"));
         return JSON.parse(await new Response(stream).text());
       }
       return fetch(`${base}/scene.json`).then((r) => r.json());
     })(),
-    fetch(`${base}/buffers.json`).then((r) => r.json()),
-    fetch(`${base}/textures.json`).then((r) => r.json()),
+    fetchRetry(`${base}/buffers.json`).then((r) => r.json()),
+    fetchRetry(`${base}/textures.json`).then((r) => r.json()),
     (async () => {
-      const gz = await fetch(`${base}/buffers.bin.gz`);
+      const gz = await fetchRetry(`${base}/buffers.bin.gz`);
       if (gz.ok && typeof DecompressionStream !== "undefined") {
         const stream = gz.body.pipeThrough(new DecompressionStream("gzip"));
         return new Uint8Array(await new Response(stream).arrayBuffer());
