@@ -9,7 +9,7 @@
 | 线上 meta 玩法 | …/src/?game=1&country=china&ui=1 |
 | 本地 | `npm run proto:build && node tools/serve.mjs 8788 .` |
 
-## 验收（本地 62 项全绿，3.5 分钟跑完）
+## 验收（本地 64 项全绿，约 3.5 分钟跑完）
 
 复验：
 
@@ -71,3 +71,17 @@ npm run accept -- https://blog.yourenlv.top/country-balls-world-war reports/pari
 3. 战役/卡牌/宝箱：构建中存在（Campaign*/Nuke*/Chest*），本 demo 只加载 DK 场景，入口不可达；
 4. 500+ 国家中仅 9 个有选中态（其余可滚动浏览）；
 5. 线上 1 项受 Pages 限流未复验（本地 0%）。
+
+## 复验速查
+
+```bash
+npm run accept        # 像素级 64 项（本地）
+npm run accept:live   # 线上 19 项门禁
+npm run test:game     # 8 项冒烟
+npm run test:rules    # 5 项规则
+npm run test:ui       # 3 项 UI 基线
+npm run test:play     # 两击占领
+npm run bake:report   # 烘焙资源校验
+npm run list_slices   # 切片清单（node tools/pipeline/list_slices.mjs）
+npm run release       # 全套 + 发布
+```
