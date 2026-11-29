@@ -21,7 +21,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true, args:
 const page = await browser.newPage({ viewport: { width: 960, height: 600 } });
 await page.goto(URL, { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 30000 });
-await page.waitForTimeout(800);
+await page.waitForTimeout(8000);
 
 const results = [];
 const snap = async (name) => {

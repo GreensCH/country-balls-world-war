@@ -464,6 +464,15 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   }
   // no auto-modal: the map must stay clickable on first load; 玩法 opens it on demand
 
+  const hint = document.createElement("div");
+  hint.textContent = "点自己的省份 → 点相邻敌方省份（连点两下）进攻；右上“玩法”看完整说明";
+  hint.style.cssText = "position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(20,22,26,.82);color:#fff;font:12px/1.5 system-ui;pointer-events:none;opacity:0;transition:opacity .4s;z-index:9";
+  canvas.parentElement?.appendChild(hint);
+  if (!hideUi) {
+    requestAnimationFrame(() => { hint.style.opacity = "1"; });
+    window.setTimeout(() => { hint.style.opacity = "0"; }, 7000);
+  }
+
   const openEvent = () => {
     if (eventOpen) return;
     eventOpen = true;

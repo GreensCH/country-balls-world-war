@@ -1828,6 +1828,18 @@ async function startGame(gl2, canvas2, base, country = "china") {
     });
     tutorial.appendChild(ok);
   }
+  const hint = document.createElement("div");
+  hint.textContent = "\u70B9\u81EA\u5DF1\u7684\u7701\u4EFD \u2192 \u70B9\u76F8\u90BB\u654C\u65B9\u7701\u4EFD\uFF08\u8FDE\u70B9\u4E24\u4E0B\uFF09\u8FDB\u653B\uFF1B\u53F3\u4E0A\u201C\u73A9\u6CD5\u201D\u770B\u5B8C\u6574\u8BF4\u660E";
+  hint.style.cssText = "position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:rgba(20,22,26,.82);color:#fff;font:12px/1.5 system-ui;pointer-events:none;opacity:0;transition:opacity .4s;z-index:9";
+  canvas2.parentElement?.appendChild(hint);
+  if (!hideUi) {
+    requestAnimationFrame(() => {
+      hint.style.opacity = "1";
+    });
+    window.setTimeout(() => {
+      hint.style.opacity = "0";
+    }, 7e3);
+  }
   const openEvent = () => {
     if (eventOpen) return;
     eventOpen = true;
