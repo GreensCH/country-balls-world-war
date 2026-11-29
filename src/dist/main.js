@@ -703,7 +703,7 @@ async function loadProvinces(base, mapName = "china") {
       }
     }
   }
-  return { vp: meta.vp, provinces, positions, indices, adjacency: adj.map((s) => [...s]) };
+  return { vp: meta.vp, screenSpace: meta.screenSpace === true, provinces, positions, indices, adjacency: adj.map((s) => [...s]) };
 }
 
 // src/ts/game/map-renderer.ts
@@ -748,7 +748,7 @@ var MapRenderer2 = class {
     const n = map.positions.length / 2;
     this.screen = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) {
-      const [x, y] = worldToScreen(map.vp, map.positions[i * 2], map.positions[i * 2 + 1]);
+      const [x, y] = map.screenSpace ? [map.positions[i * 2], map.positions[i * 2 + 1]] : worldToScreen(map.vp, map.positions[i * 2], map.positions[i * 2 + 1]);
       this.screen[i * 2] = x;
       this.screen[i * 2 + 1] = y;
     }
@@ -784,6 +784,7 @@ var MapRenderer2 = class {
   }
   screenOf(provinceId) {
     const p = this.map.provinces[provinceId];
+    if (this.map.screenSpace) return [(p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2];
     return worldToScreen(this.map.vp, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
   }
   setView(cx, cy, zoom2, panx, pany) {

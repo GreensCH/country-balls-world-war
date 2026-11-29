@@ -12,6 +12,7 @@ export interface ProvinceData {
 
 export interface ProvinceMap {
   vp: number[];
+  screenSpace?: boolean;
   provinces: ProvinceData[];
   positions: Float32Array;
   indices: Uint16Array;
@@ -59,5 +60,5 @@ export async function loadProvinces(base: string, mapName = "china"): Promise<Pr
       }
     }
   }
-  return { vp: meta.vp, provinces, positions, indices, adjacency: adj.map((s) => [...s]) };
+  return { vp: meta.vp, screenSpace: meta.screenSpace === true, provinces, positions, indices, adjacency: adj.map((s) => [...s]) };
 }

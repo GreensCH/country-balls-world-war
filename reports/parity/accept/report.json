@@ -12,5 +12,19 @@
       "psnr": 29.62
     },
     "errors": []
+  },
+  {
+    "name": "gameplay_1s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
+    "ref": "reports/parity/ref/play_0060.png",
+    "wait": 1000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_1s.png",
+    "metric": {
+      "diffPct": 6.18,
+      "mad": 1.07,
+      "psnr": 30.09
+    },
+    "errors": []
   }
 ]

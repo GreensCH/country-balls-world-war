@@ -42,7 +42,9 @@ export class MapRenderer {
     const n = map.positions.length / 2;
     this.screen = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) {
-      const [x, y] = worldToScreen(map.vp, map.positions[i * 2], map.positions[i * 2 + 1]);
+      const [x, y] = map.screenSpace
+        ? [map.positions[i * 2], map.positions[i * 2 + 1]]
+        : worldToScreen(map.vp, map.positions[i * 2], map.positions[i * 2 + 1]);
       this.screen[i * 2] = x; this.screen[i * 2 + 1] = y;
     }
     const inset = Number(new URLSearchParams(location.search).get("inset") || 1.0);
@@ -72,6 +74,7 @@ export class MapRenderer {
 
   screenOf(provinceId: number): [number, number] {
     const p = this.map.provinces[provinceId];
+    if (this.map.screenSpace) return [(p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2];
     return worldToScreen(this.map.vp, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
   }
 
