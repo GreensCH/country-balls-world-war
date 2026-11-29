@@ -96,12 +96,12 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       void (async () => {
-        for (const n of ["gp36", "gp84", "gp120", "gp150", "gp180", "gp240", "gp300", "gp600", "gp900", "gp1800", "gp3600", "gp5400"]) {
+        for (const n of ["gp36", "gp84", "gp108", "gp120", "gp150", "gp180", "gp240", "gp300", "gp360", "gp600", "gp900", "gp1800", "gp3600", "gp5400"]) {
           try {
             const a = await loadScene(`${base}/scene/${n}`);
             const r = new SceneReplay(gl, a, { skipClear: true });
             await r.loadTextures(`${base}/scene/${n}`);
-            bgExtra.push({ replay: r, skip: [], at: { gp36: 0.5, gp84: 1.2, gp120: 1.6, gp150: 2.2, gp180: 2.8, gp240: 3.5, gp300: 4.5, gp600: 8, gp900: 13, gp1800: 28, gp3600: 55, gp5400: 85 }[n] || 0 });
+            bgExtra.push({ replay: r, skip: [], at: { gp36: 0.5, gp84: 1.2, gp108: 1.6, gp120: 1.9, gp150: 2.2, gp180: 2.8, gp240: 3.5, gp300: 4.5, gp360: 5.8, gp600: 8, gp900: 13, gp1800: 28, gp3600: 55, gp5400: 85 }[n] || 0 });
           } catch { /* optional time-slice */ }
         }
       })();
