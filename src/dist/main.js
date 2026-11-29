@@ -2525,7 +2525,7 @@ if (params.get("game") === "1") {
         let animIdx = 0;
         if (!staticMode) {
           void (async () => {
-            for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+            for (const n of ["menu_f104", "menu_f108", "menu_f112", "menu_f116", "menu_f120", "menu_f124", "menu_f128"]) {
               const img = await bgFor(n);
               if (img) {
                 animNames.push(n);
@@ -2549,7 +2549,7 @@ if (params.get("game") === "1") {
             else paint("__none__", animFrames[animIdx % animFrames.length]);
             animIdx++;
             window.__ANIM_TICK__ = (window.__ANIM_TICK__ || 0) + 1;
-          }, 160);
+          }, 120);
         }
         const loadReplay = async (base2, slot) => {
           try {

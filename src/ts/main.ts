@@ -134,7 +134,7 @@ if (sceneName) {
     let animIdx = 0;
     if (!staticMode) {
       void (async () => {
-        for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+        for (const n of ["menu_f104", "menu_f108", "menu_f112", "menu_f116", "menu_f120", "menu_f124", "menu_f128"]) {
           const img = await bgFor(n);
           if (img) { animNames.push(n); (window as any).__ANIM_N__ = animNames.length; continue; }
           try {
@@ -153,7 +153,7 @@ if (sceneName) {
         else paint("__none__", animFrames[animIdx % animFrames.length]);
         animIdx++;
         (window as any).__ANIM_TICK__ = ((window as any).__ANIM_TICK__ || 0) + 1;
-      }, 160);
+      }, 120);
     }
     const loadReplay = async (base: string, slot: "s0" | "s1" | "s2" | "s3"): Promise<SceneReplay | null> => {
       try {
