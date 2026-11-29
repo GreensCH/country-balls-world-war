@@ -16,6 +16,8 @@ mkdirSync(outDir, { recursive: true });
 
 const refDir = "reports/parity/ref";
 const states = [
+  { name: "gameplay_95s", url: "/src/?game=1&country=china&new=1&tscene=gp5700", ref: `${refDir}/play_5700.png`, wait: 95000, start: true },
+  { name: "gameplay_42s", url: "/src/?game=1&country=china&new=1&tscene=gp2520", ref: `${refDir}/play_2520.png`, wait: 42000, start: true },
   { name: "gameplay_27s", url: "/src/?game=1&country=china&new=1&tscene=gp1620", ref: `${refDir}/play_1620.png`, wait: 27000, start: true },
   { name: "gameplay_17s", url: "/src/?game=1&country=china&new=1&tscene=gp1020", ref: `${refDir}/play_1020.png`, wait: 17000, start: true },
   { name: "gameplay_7s", url: "/src/?game=1&country=china&new=1&tscene=gp420", ref: `${refDir}/play_0420.png`, wait: 7000, start: true },

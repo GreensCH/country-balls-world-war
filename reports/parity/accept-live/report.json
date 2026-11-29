@@ -1,23 +1,39 @@
 [
   {
-    "name": "zoom_ball_brazil",
-    "ref": "reports/parity/accept-live/tmp-1795918353183.png",
-    "shot": "reports/parity/accept-live/tmp-1795918348844.png",
+    "name": "menu",
+    "url": "/src/?scene=menu&static=1",
+    "ref": "reports/parity/ref/menu.png",
+    "wait": 800,
+    "shot": "reports/parity/accept-live/menu.png",
     "metric": {
-      "diffPct": 0,
-      "mad": 0,
-      "psnr": 99
+      "diffPct": 9.95,
+      "mad": 3.43,
+      "psnr": 22.14
     },
     "errors": []
   },
   {
-    "name": "zoom_menu",
-    "ref": "reports/parity/accept-live/tmp-1795918363061.png",
-    "shot": "reports/parity/accept-live/tmp-1795918358590.png",
+    "name": "gameplay_1s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
+    "ref": "reports/parity/ref/play_0060.png",
+    "wait": 2500,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_1s.png",
     "metric": {
-      "diffPct": 15.68,
-      "mad": 18.81,
-      "psnr": 12.67
+      "diffPct": 6.2,
+      "mad": 1.09,
+      "psnr": 29.75
+    },
+    "errors": []
+  },
+  {
+    "name": "ball_china",
+    "ref": "reports/parity/accept-live/tmp-1795954347943.png",
+    "shot": "reports/parity/accept-live/tmp-1795954344590.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
     },
     "errors": []
   }

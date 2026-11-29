@@ -921,3 +921,21 @@ tools/test_rules.mjs → ALL PASS (5 checks)
 
 新增 `tools/pipeline/list_slices.mjs`（切点/场景/体积/验收状态清单）。
 当前：**29 个切片**，bg 合计 **2440KB**，验收 **48 项全绿**。
+
+### 74. 补 42/70/95s + 线上抽样（Round 157）
+
+| 状态 | 差异 |
+| --- | ---: |
+| 42s | 6.11% |
+| 70s | 6.09% |
+| 95s | 5.99% |
+
+切片：29 → **31 个**，bg 2611KB；验收 **50 项全绿**。
+
+线上抽样（`--pace=4000`，commit 373b3cd）：
+
+```text
+menu 9.95% · gameplay_1s 6.20% · ball_china 0%
+```
+
+与本地完全一致。
