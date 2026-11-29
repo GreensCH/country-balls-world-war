@@ -563,6 +563,12 @@ if (clickArg) {
   await page.mouse.click(cx, cy);
   await page.evaluate(() => window.__cg.pump(3));
 }
+const clicksArg = process.argv.find(a => a.startsWith('--clicks='));
+if (clicksArg) {
+  const [cx, cy, n] = clicksArg.split('=')[1].split(',').map(Number);
+  for (let i = 0; i < (n || 1); i++) { await page.mouse.click(cx, cy); await page.evaluate(() => window.__cg.pump(10)); }
+  await page.evaluate(() => window.__cg.pump(20));
+}
 const hoverArg = process.argv.find(a => a.startsWith('--hover='));
 if (hoverArg) {
   const [hx, hy] = hoverArg.split('=')[1].split(',').map(Number);

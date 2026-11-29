@@ -134,6 +134,16 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   results.push({ name: `scroll_${name}`, ref, shot: flow, metric, errors: [] });
   console.log(`scroll_${name}`, JSON.stringify(metric));
 }
+{
+  const tag = "zoom_menu";
+  if (!want || want.has(tag)) {
+    const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(35, 85); await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {}); }, 800);
+    const ref = await shotPage("/src/?scene=menu_zoomed", null, 1200);
+    const metric = compare(ref, flow);
+    results.push({ name: tag, ref, shot: flow, metric, errors: [] });
+    console.log(tag, JSON.stringify(metric));
+  }
+}
 for (const [country, bx, by] of [["china", 729, 258], ["russia", 741, 161], ["canada", 209, 151], ["united_states", 208, 213], ["brazil", 340, 385], ["australia", 821, 435]]) {
   const tag = `ball_${country}`;
   if (want && !want.has(tag)) continue;

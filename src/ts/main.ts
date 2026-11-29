@@ -91,6 +91,8 @@ if (sceneName) {
     let scrollNotches = 0;
     let scrolled = false;
     let scrollTarget = -1;
+    let zoomedReplay: SceneReplay | null = null;
+    let zoomed = false;
     const loadReplay = async (base: string, slot: "s0" | "s1" | "s2" | "s3"): Promise<SceneReplay | null> => {
       try {
         if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
@@ -116,6 +118,18 @@ if (sceneName) {
       if (scrollTarget !== which) return;
       r?.draw();
       (window as unknown as { __SCROLL_DRAWN__?: number }).__SCROLL_DRAWN__ = which;
+    };
+    const showZoomed = async () => {
+      try {
+        if (!zoomedReplay) {
+          const zb = "assets/scene/menu_zoomed";
+          const a = await loadScene(zb);
+          zoomedReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+          await zoomedReplay.loadTextures(zb);
+        }
+        zoomedReplay.draw();
+        (window as unknown as { __ZOOM_DRAWN__?: boolean }).__ZOOM_DRAWN__ = true;
+      } catch { /* no zoomed scene */ }
     };
     canvas.addEventListener("wheel", (e) => {
       scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
@@ -160,6 +174,9 @@ if (sceneName) {
         : scrolled
         ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]]
         : rows;
+      if (x > 22 && x < 50 && y > 68 && y < 104) { zoomed = true; void showZoomed(); return; }
+      if (x > 22 && x < 50 && y > 110 && y < 146) { zoomed = false; replay.draw(); return; }
+      if (zoomed) return;
       for (const b of BALL_HITS) {
         if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) { selectedCountry = b.name; void drawSelected(b.name); return; }
       }

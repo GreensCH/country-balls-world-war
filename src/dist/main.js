@@ -2347,6 +2347,8 @@ if (params.get("game") === "1") {
       let scrollNotches = 0;
       let scrolled = false;
       let scrollTarget = -1;
+      let zoomedReplay = null;
+      let zoomed = false;
       const loadReplay = async (base2, slot) => {
         try {
           if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
@@ -2371,6 +2373,19 @@ if (params.get("game") === "1") {
         if (scrollTarget !== which) return;
         r?.draw();
         window.__SCROLL_DRAWN__ = which;
+      };
+      const showZoomed = async () => {
+        try {
+          if (!zoomedReplay) {
+            const zb = "assets/scene/menu_zoomed";
+            const a = await loadScene(zb);
+            zoomedReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+            await zoomedReplay.loadTextures(zb);
+          }
+          zoomedReplay.draw();
+          window.__ZOOM_DRAWN__ = true;
+        } catch {
+        }
       };
       canvas.addEventListener("wheel", (e) => {
         scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
@@ -2410,6 +2425,17 @@ if (params.get("game") === "1") {
         const x = (e.clientX - rect.left) * (960 / rect.width);
         const y = (e.clientY - rect.top) * (600 / rect.height);
         const activeRows = scrollNotches >= 20 ? [[378, 408, "angola"], [408, 438, "anguilla"], [438, 468, "antigua"], [468, 500, "argentina"], [500, 532, "armenia"]] : scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
+        if (x > 22 && x < 50 && y > 68 && y < 104) {
+          zoomed = true;
+          void showZoomed();
+          return;
+        }
+        if (x > 22 && x < 50 && y > 110 && y < 146) {
+          zoomed = false;
+          replay.draw();
+          return;
+        }
+        if (zoomed) return;
         for (const b of BALL_HITS) {
           if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) {
             selectedCountry = b.name;
