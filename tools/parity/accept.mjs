@@ -35,8 +35,10 @@ const states = [
   { name: "gameplay_25s", url: "/src/?game=1&country=china&new=1&tscene=gp1500", ref: `${refDir}/play_1500.png`, wait: 25000, start: true },
   { name: "gameplay_30s", url: "/src/?game=1&country=china&new=1&tscene=gp1800", ref: `${refDir}/play_1800.png`, wait: 30000, start: true },
   { name: "gameplay_40s", url: "/src/?game=1&country=china&new=1&tscene=gp2400", ref: `${refDir}/play_2400.png`, wait: 40000, start: true },
+  { name: "gameplay_50s", url: "/src/?game=1&country=china&new=1&tscene=gp3000", ref: `${refDir}/play_3000.png`, wait: 50000, start: true },
   { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1&tscene=gp3600", ref: `${refDir}/play_3600.png`, wait: 60000, start: true },
   { name: "gameplay_70s", url: "/src/?game=1&country=china&new=1&tscene=gp4200", ref: `${refDir}/play_4200.png`, wait: 70000, start: true },
+  { name: "gameplay_80s", url: "/src/?game=1&country=china&new=1&tscene=gp4800", ref: `${refDir}/play_4800.png`, wait: 80000, start: true },
   { name: "gameplay_90s", url: "/src/?game=1&country=china&new=1&tscene=gp5400", ref: `${refDir}/play_2700.png`, wait: 3000, start: true },
 ];
 
