@@ -1,5 +1,5 @@
 {
-  "totalKb": 4461,
+  "totalKb": 4546,
   "scenes": [
     {
       "scene": "menu_zoomed",
@@ -203,6 +203,16 @@
     },
     {
       "scene": "gp10800",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp14400",
       "w": 960,
       "h": 600,
       "kb": 85,
