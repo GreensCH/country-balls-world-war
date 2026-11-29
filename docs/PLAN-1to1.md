@@ -444,3 +444,13 @@ Assets/Scripts/UI/CampaignsMenuUI.cs  Assets/Scripts/Campaigns/SceneLoader.cs
 
 加上此前已验证的 menu / menu_scrolled / 1s / 2s / 5s / 10s / 15s / 60s / selection_china，
 **13 项中 12 项与本地一致**；仅 `scroll_menu_scrolled3` 线上为 7.42%（疑似部分纹理 429 未加载完）。
+
+### 33. 点球选国验收扩到 6 国（Round 109）
+
+`accept` 新增 canada / united_states / brazil / australia 的点球检查（原已有 china / russia）：
+
+```text
+ball_china / ball_russia / ball_canada / ball_united_states / ball_brazil / ball_australia 全部 0 差异
+```
+
+本地验收项增至 **20 项**（14 状态 + 6 点球）。
