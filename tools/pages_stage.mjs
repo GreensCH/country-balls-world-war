@@ -47,7 +47,6 @@ const page = (title, note) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta http-equiv="refresh" content="0; url=./${ENTRY}">
 <style>
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; }
@@ -63,13 +62,15 @@ const page = (title, note) => `<!doctype html>
     background: #c1272d; color: #fff; font-weight: 600;
   }
   a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  a.ghost { background: transparent; color: #cfd4d6; border: 1px solid #3a3f45; margin-left: 10px; }
 </style>
 </head>
 <body>
 <main>
   <h1>${title}</h1>
   <p>${note}</p>
-  <a href="./${ENTRY}">进入游戏</a>
+  <a href="./src/?game=1&country=china">直接开打</a>
+  <a class="ghost" href="./${ENTRY}">进入菜单</a>
 </main>
 </body>
 </html>
