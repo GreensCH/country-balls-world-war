@@ -1259,17 +1259,24 @@ async function startGame(gl2, canvas2, base, country = "china") {
     bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
     window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
-      void (async () => {
-        for (const n of ["gp36", "gp84", "gp108", "gp120", "gp150", "gp180", "gp240", "gp300", "gp360", "gp600", "gp720", "gp900", "gp1200", "gp1500", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"]) {
-          try {
-            const a = await loadScene(`${base}/scene/${n}`);
-            const r = new SceneReplay(gl2, a, { skipClear: true });
-            await r.loadTextures(`${base}/scene/${n}`);
-            bgExtra.push({ replay: r, skip: [], at: { gp36: 0.5, gp84: 1.2, gp108: 1.6, gp120: 1.9, gp150: 2.2, gp180: 2.8, gp240: 3.5, gp300: 4.5, gp360: 5.8, gp600: 8, gp720: 11, gp900: 13, gp1200: 18, gp1500: 24, gp1800: 28, gp2400: 36, gp3000: 48, gp3600: 55, gp4200: 65, gp4800: 76, gp5400: 85 }[n] || 0 });
-          } catch {
-          }
+      const SLICES = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85]];
+      const loading = /* @__PURE__ */ new Set();
+      const loadSlice = async (n, at) => {
+        loading.add(n);
+        try {
+          const a = await loadScene(`${base}/scene/${n}`);
+          const r = new SceneReplay(gl2, a, { skipClear: true });
+          await r.loadTextures(`${base}/scene/${n}`);
+          bgExtra.push({ replay: r, skip: [], at });
+        } catch {
         }
-      })();
+      };
+      for (const [n, at] of SLICES.slice(0, 3)) void loadSlice(n, at);
+      window.__SLICE_KICK__ = (el) => {
+        for (const [n, at] of SLICES) {
+          if (at <= el + 4 && !loading.has(n) && !bgExtra.some((e) => e.at === at)) void loadSlice(n, at);
+        }
+      };
     }
     const mul4 = (a, b) => {
       const o = new Array(16).fill(0);
@@ -1957,6 +1964,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
     let panX = 0, panY = 0;
     if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1e3;
+      window.__SLICE_KICK__?.(el);
       const list = [{ name: "gameplay60", at: 0, replay: bgReplay, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, skip: e.skip }))];
       list.sort((a, b) => a.at - b.at);
       let idx = 0;
