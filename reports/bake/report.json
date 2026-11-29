@@ -1,0 +1,475 @@
+{
+  "totalKb": 4290,
+  "scenes": [
+    {
+      "scene": "menu_zoomed",
+      "w": 960,
+      "h": 600,
+      "kb": 178,
+      "balls": 39,
+      "named": 9,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_scrolled2",
+      "w": 960,
+      "h": 600,
+      "kb": 137,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_scrolled1",
+      "w": 960,
+      "h": 600,
+      "kb": 135,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_afghanistan",
+      "w": 960,
+      "h": 600,
+      "kb": 134,
+      "balls": 53,
+      "named": 18,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_albania",
+      "w": 960,
+      "h": 600,
+      "kb": 134,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_algeria",
+      "w": 960,
+      "h": 600,
+      "kb": 134,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_united_states",
+      "w": 960,
+      "h": 600,
+      "kb": 134,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_scrolled3",
+      "w": 960,
+      "h": 600,
+      "kb": 115,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_scrolled",
+      "w": 960,
+      "h": 600,
+      "kb": 113,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu",
+      "w": 960,
+      "h": 600,
+      "kb": 112,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_f104",
+      "w": 960,
+      "h": 600,
+      "kb": 112,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_f112",
+      "w": 960,
+      "h": 600,
+      "kb": 112,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_f116",
+      "w": 960,
+      "h": 600,
+      "kb": 112,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_f124",
+      "w": 960,
+      "h": 600,
+      "kb": 112,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "russia60",
+      "w": 960,
+      "h": 600,
+      "kb": 92,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp1200",
+      "w": 960,
+      "h": 600,
+      "kb": 86,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp1800",
+      "w": 960,
+      "h": 600,
+      "kb": 86,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp2400",
+      "w": 960,
+      "h": 600,
+      "kb": 86,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp900",
+      "w": 960,
+      "h": 600,
+      "kb": 86,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gameplay60",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp1500",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp3000",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp36",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp3600",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp4200",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp4800",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp5400",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp600",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp720",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gameplay",
+      "w": 960,
+      "h": 600,
+      "kb": 83,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp300",
+      "w": 960,
+      "h": 600,
+      "kb": 83,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp108",
+      "w": 960,
+      "h": 600,
+      "kb": 82,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp240",
+      "w": 960,
+      "h": 600,
+      "kb": 82,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp360",
+      "w": 960,
+      "h": 600,
+      "kb": 82,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp150",
+      "w": 960,
+      "h": 600,
+      "kb": 81,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp180",
+      "w": 960,
+      "h": 600,
+      "kb": 81,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp84",
+      "w": 960,
+      "h": 600,
+      "kb": 81,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp120",
+      "w": 960,
+      "h": 600,
+      "kb": 80,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp-af",
+      "w": 960,
+      "h": 600,
+      "kb": 76,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_russia",
+      "w": 960,
+      "h": 600,
+      "kb": 66,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_china",
+      "w": 960,
+      "h": 600,
+      "kb": 57,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_canada",
+      "w": 960,
+      "h": 600,
+      "kb": 55,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_australia",
+      "w": 960,
+      "h": 600,
+      "kb": 53,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "menu_brazil",
+      "w": 960,
+      "h": 600,
+      "kb": 52,
+      "balls": 53,
+      "named": 17,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "australia60",
+      "w": 960,
+      "h": 600,
+      "kb": 48,
+      "balls": 7,
+      "named": 7,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp-usa2",
+      "w": 960,
+      "h": 600,
+      "kb": 46,
+      "balls": 8,
+      "named": 8,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "brazil60",
+      "w": 960,
+      "h": 600,
+      "kb": 42,
+      "balls": 8,
+      "named": 8,
+      "outOfBounds": 0,
+      "ok": true
+    }
+  ]
+}

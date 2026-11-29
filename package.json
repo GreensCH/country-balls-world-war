@@ -19,7 +19,8 @@
     "deploy": "node tools/deploy.mjs",
     "accept": "node tools/parity/accept.mjs",
     "contact": "node tools/parity/contact.mjs",
-    "test:rules": "node tools/test_rules.mjs"
+    "test:rules": "node tools/test_rules.mjs",
+    "bake:report": "node tools/bake/report.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",
