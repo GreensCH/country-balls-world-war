@@ -11,30 +11,5 @@
       "psnr": 23.38
     },
     "errors": []
-  },
-  {
-    "name": "gameplay_1s",
-    "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
-    "ref": "reports/parity/ref/play_0060.png",
-    "wait": 1000,
-    "start": true,
-    "shot": "reports/parity/accept/gameplay_1s.png",
-    "metric": {
-      "diffPct": 6.18,
-      "mad": 1.07,
-      "psnr": 30.09
-    },
-    "errors": []
-  },
-  {
-    "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795916929878.png",
-    "shot": "reports/parity/accept/tmp-1795916927407.png",
-    "metric": {
-      "diffPct": 0,
-      "mad": 0,
-      "psnr": 99
-    },
-    "errors": []
   }
 ]

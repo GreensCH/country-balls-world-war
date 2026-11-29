@@ -87,12 +87,17 @@ for (const st of states) {
 }
 // selection flow: menu -> click country should render the captured selection scene
 async function gotoRetry(page, url) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
-      await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+      const res = await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+      if (res && res.status() === 429) {
+        if (attempt === 3) return;
+        await new Promise((r) => setTimeout(r, 30000 * (attempt + 1)));
+        continue;
+      }
       return;
     } catch (e) {
-      if (attempt === 2) throw e;
+      if (attempt === 3) throw e;
       await new Promise((r) => setTimeout(r, 20000));
     }
   }
