@@ -22,7 +22,8 @@
     "test:rules": "node tools/test_rules.mjs",
     "bake:report": "node tools/bake/report.mjs",
     "test:play": "node tools/test_play.mjs",
-    "test:ui": "node tools/test_ui.mjs"
+    "test:ui": "node tools/test_ui.mjs",
+    "accept:live": "node tools/parity/live_gate.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",

@@ -26,6 +26,20 @@
     "errors": []
   },
   {
+    "name": "australia_1s",
+    "url": "/src/?game=1&country=australia&new=1",
+    "ref": "reports/parity/ref/australia_0060.png",
+    "wait": 1200,
+    "start": true,
+    "shot": "reports/parity/accept-live/australia_1s.png",
+    "metric": {
+      "diffPct": 5.08,
+      "mad": 1.58,
+      "psnr": 27.12
+    },
+    "errors": []
+  },
+  {
     "name": "canada_1s",
     "url": "/src/?game=1&country=canada&new=1",
     "ref": "reports/parity/ref/canada_0060.png",
@@ -110,9 +124,42 @@
     "errors": []
   },
   {
+    "name": "scroll_menu_scrolled1",
+    "ref": "reports/parity/accept-live/tmp-1795955361170.png",
+    "shot": "reports/parity/accept-live/tmp-1795955357915.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
     "name": "zoom_menu",
-    "ref": "reports/parity/accept-live/tmp-1795955208489.png",
-    "shot": "reports/parity/accept-live/tmp-1795955204488.png",
+    "ref": "reports/parity/accept-live/tmp-1795955368353.png",
+    "shot": "reports/parity/accept-live/tmp-1795955365317.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "ball_china",
+    "ref": "reports/parity/accept-live/tmp-1795955377269.png",
+    "shot": "reports/parity/accept-live/tmp-1795955374368.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "ball_russia",
+    "ref": "reports/parity/accept-live/tmp-1795955386526.png",
+    "shot": "reports/parity/accept-live/tmp-1795955383470.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -122,8 +169,19 @@
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept-live/tmp-1795955218531.png",
-    "shot": "reports/parity/accept-live/tmp-1795955214978.png",
+    "ref": "reports/parity/accept-live/tmp-1795955395450.png",
+    "shot": "reports/parity/accept-live/tmp-1795955392468.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "selection_russia",
+    "ref": "reports/parity/accept-live/tmp-1795955404652.png",
+    "shot": "reports/parity/accept-live/tmp-1795955401603.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
