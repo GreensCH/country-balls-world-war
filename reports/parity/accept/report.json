@@ -194,6 +194,20 @@
     "errors": []
   },
   {
+    "name": "gameplay_20s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp1200",
+    "ref": "reports/parity/ref/play_1200.png",
+    "wait": 20000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_20s.png",
+    "metric": {
+      "diffPct": 6.03,
+      "mad": 1.06,
+      "psnr": 28.52
+    },
+    "errors": []
+  },
+  {
     "name": "gameplay_30s",
     "url": "/src/?game=1&country=china&new=1&tscene=gp1800",
     "ref": "reports/parity/ref/play_1800.png",
@@ -237,8 +251,8 @@
   },
   {
     "name": "scroll_menu_scrolled1",
-    "ref": "reports/parity/accept/tmp-1795913567196.png",
-    "shot": "reports/parity/accept/tmp-1795913564689.png",
+    "ref": "reports/parity/accept/tmp-1795913957322.png",
+    "shot": "reports/parity/accept/tmp-1795913954820.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -248,8 +262,8 @@
   },
   {
     "name": "scroll_menu_scrolled3",
-    "ref": "reports/parity/accept/tmp-1795913577912.png",
-    "shot": "reports/parity/accept/tmp-1795913572453.png",
+    "ref": "reports/parity/accept/tmp-1795913968600.png",
+    "shot": "reports/parity/accept/tmp-1795913963173.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -259,8 +273,8 @@
   },
   {
     "name": "ball_china",
-    "ref": "reports/parity/accept/tmp-1795913585127.png",
-    "shot": "reports/parity/accept/tmp-1795913582506.png",
+    "ref": "reports/parity/accept/tmp-1795913975662.png",
+    "shot": "reports/parity/accept/tmp-1795913973094.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -270,8 +284,8 @@
   },
   {
     "name": "ball_russia",
-    "ref": "reports/parity/accept/tmp-1795913592222.png",
-    "shot": "reports/parity/accept/tmp-1795913589751.png",
+    "ref": "reports/parity/accept/tmp-1795913982788.png",
+    "shot": "reports/parity/accept/tmp-1795913980226.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -281,8 +295,8 @@
   },
   {
     "name": "ball_canada",
-    "ref": "reports/parity/accept/tmp-1795913599340.png",
-    "shot": "reports/parity/accept/tmp-1795913596869.png",
+    "ref": "reports/parity/accept/tmp-1795913989723.png",
+    "shot": "reports/parity/accept/tmp-1795913987260.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -292,8 +306,8 @@
   },
   {
     "name": "ball_united_states",
-    "ref": "reports/parity/accept/tmp-1795913606306.png",
-    "shot": "reports/parity/accept/tmp-1795913603799.png",
+    "ref": "reports/parity/accept/tmp-1795913996867.png",
+    "shot": "reports/parity/accept/tmp-1795913994347.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -303,8 +317,8 @@
   },
   {
     "name": "ball_brazil",
-    "ref": "reports/parity/accept/tmp-1795913613349.png",
-    "shot": "reports/parity/accept/tmp-1795913610792.png",
+    "ref": "reports/parity/accept/tmp-1795914004043.png",
+    "shot": "reports/parity/accept/tmp-1795914001471.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -314,8 +328,8 @@
   },
   {
     "name": "ball_australia",
-    "ref": "reports/parity/accept/tmp-1795913620425.png",
-    "shot": "reports/parity/accept/tmp-1795913617977.png",
+    "ref": "reports/parity/accept/tmp-1795914010953.png",
+    "shot": "reports/parity/accept/tmp-1795914008505.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -325,8 +339,8 @@
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795913627374.png",
-    "shot": "reports/parity/accept/tmp-1795913624890.png",
+    "ref": "reports/parity/accept/tmp-1795914018100.png",
+    "shot": "reports/parity/accept/tmp-1795914015535.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -336,8 +350,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795913634432.png",
-    "shot": "reports/parity/accept/tmp-1795913631969.png",
+    "ref": "reports/parity/accept/tmp-1795914025164.png",
+    "shot": "reports/parity/accept/tmp-1795914022674.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
