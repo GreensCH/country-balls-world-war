@@ -39,7 +39,7 @@ if (!g.includes(`["${name}",`)) {
 const accPath = "tools/parity/accept.mjs";
 let a = readFileSync(accPath, "utf8");
 if (!a.includes(`name: "${state}"`)) {
-  const entry = `  { name: "${state}", url: "/src/?game=1&country=china&new=1&tscene=${name}", ref: ` + "`${refDir}/" + refName + "`, wait: " + sec * 1000 + ", start: true },\n";
+  const entry = `  { name: "${state}", url: "/src/?game=1&country=china&new=1&tscene=${name}", ref: ` + "`${refDir}/" + refName + "`, wait: 2500, start: true },\n";
   const idx = a.indexOf("const states");
   const at = a.indexOf("= [", idx) + 3;
   a = a.slice(0, at) + "\n" + entry.trimEnd() + a.slice(at);

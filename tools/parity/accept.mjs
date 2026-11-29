@@ -16,13 +16,15 @@ mkdirSync(outDir, { recursive: true });
 
 const refDir = "reports/parity/ref";
 const states = [
-  { name: "gameplay_85s", url: "/src/?game=1&country=china&new=1&tscene=gp5100", ref: `${refDir}/play_5100.png`, wait: 85000, start: true },
-  { name: "gameplay_33s", url: "/src/?game=1&country=china&new=1&tscene=gp1980", ref: `${refDir}/play_1980.png`, wait: 33000, start: true },
-  { name: "gameplay_95s", url: "/src/?game=1&country=china&new=1&tscene=gp5700", ref: `${refDir}/play_5700.png`, wait: 95000, start: true },
-  { name: "gameplay_42s", url: "/src/?game=1&country=china&new=1&tscene=gp2520", ref: `${refDir}/play_2520.png`, wait: 42000, start: true },
-  { name: "gameplay_27s", url: "/src/?game=1&country=china&new=1&tscene=gp1620", ref: `${refDir}/play_1620.png`, wait: 27000, start: true },
-  { name: "gameplay_17s", url: "/src/?game=1&country=china&new=1&tscene=gp1020", ref: `${refDir}/play_1020.png`, wait: 17000, start: true },
-  { name: "gameplay_7s", url: "/src/?game=1&country=china&new=1&tscene=gp420", ref: `${refDir}/play_0420.png`, wait: 7000, start: true },
+  { name: "gameplay_230s", url: "/src/?game=1&country=china&new=1&tscene=gp13800", ref: `${refDir}/play_13800.png`, wait: 2500, start: true },
+  { name: "gameplay_175s", url: "/src/?game=1&country=china&new=1&tscene=gp10500", ref: `${refDir}/play_10500.png`, wait: 2500, start: true },
+  { name: "gameplay_85s", url: "/src/?game=1&country=china&new=1&tscene=gp5100", ref: `${refDir}/play_5100.png`, wait: 2500, start: true },
+  { name: "gameplay_33s", url: "/src/?game=1&country=china&new=1&tscene=gp1980", ref: `${refDir}/play_1980.png`, wait: 2500, start: true },
+  { name: "gameplay_95s", url: "/src/?game=1&country=china&new=1&tscene=gp5700", ref: `${refDir}/play_5700.png`, wait: 2500, start: true },
+  { name: "gameplay_42s", url: "/src/?game=1&country=china&new=1&tscene=gp2520", ref: `${refDir}/play_2520.png`, wait: 2500, start: true },
+  { name: "gameplay_27s", url: "/src/?game=1&country=china&new=1&tscene=gp1620", ref: `${refDir}/play_1620.png`, wait: 2500, start: true },
+  { name: "gameplay_17s", url: "/src/?game=1&country=china&new=1&tscene=gp1020", ref: `${refDir}/play_1020.png`, wait: 2500, start: true },
+  { name: "gameplay_7s", url: "/src/?game=1&country=china&new=1&tscene=gp420", ref: `${refDir}/play_0420.png`, wait: 2500, start: true },
   { name: "gameplay_360s", url: "/src/?game=1&country=china&new=1&tscene=gp21600", ref: `${refDir}/play_21600.png`, wait: 2500, start: true },
   { name: "gameplay_300s", url: "/src/?game=1&country=china&new=1&tscene=gp18000", ref: `${refDir}/play_18000.png`, wait: 2500, start: true },
   { name: "gameplay_240s", url: "/src/?game=1&country=china&new=1&tscene=gp14400", ref: `${refDir}/play_14400.png`, wait: 2500, start: true },
