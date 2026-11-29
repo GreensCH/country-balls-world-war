@@ -1967,13 +1967,16 @@ async function startGame(gl2, canvas2, base, country = "china") {
         activeSkip = cur.skip;
       }
       const next = list[idx + 1];
-      const PAN = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
+      const DELTA = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
+      const CAPTURE = { gameplay60: 1, gp120: 2, gp300: 5, gp600: 10, gp900: 15, gp1800: 30, gp3600: 60, gp5400: 90 };
       if (next && cur.replay) {
-        const t = Math.max(0, Math.min(1, (el - cur.at) / Math.max(0.1, next.at - cur.at)));
-        const d = PAN[cur.name];
+        const d = DELTA[cur.name];
         if (d) {
-          panX = d[0] * t;
-          panY = d[1] * t;
+          const c = CAPTURE[cur.name] ?? cur.at;
+          const n = CAPTURE[next.name] ?? next.at;
+          const k = (el - c) / Math.max(0.1, n - c);
+          panX = d[0] * k;
+          panY = d[1] * k;
         }
       }
       if (activeReplay) activeReplay.setPan(panX, panY);

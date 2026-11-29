@@ -673,11 +673,17 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       const cur = list[idx];
       if (cur.replay) { activeReplay = cur.replay; activeSkip = cur.skip; }
       const next = list[idx + 1];
-      const PAN: Record<string, [number, number]> = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
+      // drift measured between consecutive captured frames (px), applied relative to each frame's own time
+      const DELTA: Record<string, [number, number]> = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
+      const CAPTURE: Record<string, number> = { gameplay60: 1, gp120: 2, gp300: 5, gp600: 10, gp900: 15, gp1800: 30, gp3600: 60, gp5400: 90 };
       if (next && cur.replay) {
-        const t = Math.max(0, Math.min(1, (el - cur.at) / Math.max(0.1, next.at - cur.at)));
-        const d = PAN[cur.name];
-        if (d) { panX = d[0] * t; panY = d[1] * t; }
+        const d = DELTA[cur.name];
+        if (d) {
+          const c = CAPTURE[cur.name] ?? cur.at;
+          const n = CAPTURE[next.name] ?? next.at;
+          const k = (el - c) / Math.max(0.1, n - c);
+          panX = d[0] * k; panY = d[1] * k;
+        }
       }
       if (activeReplay) activeReplay.setPan(panX, panY);
     }
