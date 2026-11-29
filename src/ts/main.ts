@@ -163,6 +163,10 @@ if (sceneName) {
       { x: 340, y: 385, name: "brazil" },
       { x: 821, y: 435, name: "australia" },
     ];
+    const ZOOM_BALL_HITS: { x: number; y: number; name: string }[] = [
+      { x: 193, y: 473, name: "brazil" },
+      { x: 441, y: 267, name: "algeria" },
+    ];
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (960 / rect.width);
@@ -176,7 +180,12 @@ if (sceneName) {
         : rows;
       if (x > 22 && x < 50 && y > 68 && y < 104) { zoomed = true; void showZoomed(); return; }
       if (x > 22 && x < 50 && y > 110 && y < 146) { zoomed = false; replay.draw(); return; }
-      if (zoomed) return;
+      if (zoomed) {
+        for (const b of ZOOM_BALL_HITS) {
+          if ((x - b.x) ** 2 + (y - b.y) ** 2 < 26 * 26) { selectedCountry = b.name; void drawSelected(b.name); return; }
+        }
+        return;
+      }
       for (const b of BALL_HITS) {
         if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) { selectedCountry = b.name; void drawSelected(b.name); return; }
       }

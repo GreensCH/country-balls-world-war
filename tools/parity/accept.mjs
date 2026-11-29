@@ -135,6 +135,20 @@ for (const [name, notches] of [["menu_scrolled1", 1], ["menu_scrolled3", 25]]) {
   console.log(`scroll_${name}`, JSON.stringify(metric));
 }
 {
+  const tag = "zoom_ball_brazil";
+  if (!want || want.has(tag)) {
+    const flow = await shotPage("/src/?scene=menu", async (page) => {
+      await page.mouse.click(35, 85);
+      await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {});
+      await page.mouse.click(193, 473);
+    }, 3200);
+    const ref = await shotPage("/src/?scene=menu_brazil", null, 1200);
+    const metric = compare(ref, flow);
+    results.push({ name: tag, ref, shot: flow, metric, errors: [] });
+    console.log(tag, JSON.stringify(metric));
+  }
+}
+{
   const tag = "zoom_menu";
   if (!want || want.has(tag)) {
     const flow = await shotPage("/src/?scene=menu", async (page) => { await page.mouse.click(35, 85); await page.waitForFunction(() => window.__ZOOM_DRAWN__ === true, null, { timeout: 15000 }).catch(() => {}); }, 800);
