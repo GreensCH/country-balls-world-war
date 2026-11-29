@@ -463,6 +463,18 @@ if (shotAfterPlay) { await page.screenshot({ path: shotAfterPlay }); process.exi
 const shotLive = (process.argv.find(a => a.startsWith('--shot-live=')) || '').split('=')[1];
 if (shotLive) await page.locator('#unity-canvas').screenshot({ path: shotLive });
 await page.evaluate(() => window.__cap.setContext(document.getElementById('unity-canvas').getContext('webgl2')));
+  const ballArg = process.argv.find(a => a.startsWith('--play-ball='));
+  if (ballArg) {
+    const [bx, by] = ballArg.split('=')[1].split(',').map(Number);
+    await page.evaluate(() => window.__cg.pump(100));
+    await page.mouse.click(bx, by);
+    await page.evaluate(() => window.__cg.pump(45));
+    await page.mouse.click(480, 551);
+    const playPumps = Number((process.argv.find(a => a.startsWith('--play-pump=')) || '').split('=')[1] || 60);
+    await page.evaluate((n) => window.__cg.pump(n), playPumps);
+    const shot = (process.argv.find(a => a.startsWith('--shot=')) || '').split('=')[1];
+    if (shot) { await page.screenshot({ path: shot }); process.exit(0); }
+  }
 if (process.argv.includes('--play')) {
   await page.evaluate(() => window.__cg.pump(45));
   const dragArg = process.argv.find(a => a.startsWith('--drag='));
