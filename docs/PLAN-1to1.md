@@ -839,3 +839,21 @@ gp7200（120s）→ 切点 110s
 ```
 
 本地验收 **41 项全绿**；烘焙报告：48 场景 / 4375KB / 0 异常。
+
+### 66. 可玩性修复（Round 150）
+
+用户反馈“点击没反应”，定位到两个原因：
+
+1. **首次进入弹出“玩法”模态**（`localStorage` 未记录时自动显示），整块面板挡住画布 → 所有点击都被吞；
+   改为**默认不弹**，需要时点右上“玩法”按钮。
+2. **默认对局（无 `ui=1`）不能占领**（capture 被 `hideUi` 门控），点了只会掉兵不会翻省；
+   改为**两种模式都可占领**，仅隐藏“占领”飘字。
+
+验证：
+
+```text
+tools/test_play.mjs  → PASS capture province 68: 1 → 2
+tools/test_game.mjs  → ALL PASS (8 checks)
+tools/test_rules.mjs → ALL PASS (5 checks)
+验收抽样（菜单/对局/国家/交互）→ 全部保持原值
+```

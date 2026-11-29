@@ -19,10 +19,12 @@ await page.mouse.click(480, 551);
 await page.waitForFunction(() => window.__GAME__, null, { timeout: 30000 });
 check("menu start with country", page.url().includes("country=china"), page.url());
 
-// 2. tutorial
-const hadTutorial = (await page.getByRole("button", { name: "开始" }).count()) === 1;
-if (hadTutorial) await page.getByRole("button", { name: "开始" }).click();
-check("tutorial shown once", hadTutorial);
+// 2. tutorial: hidden by default, opens from the 玩法 button
+const visibleTutorial = (await page.getByRole("button", { name: "开始" }).isVisible().catch(() => false));
+await page.locator('button[title="玩法说明"]').click();
+const opened = await page.getByRole("button", { name: "开始" }).isVisible().catch(() => false);
+if (opened) await page.getByRole("button", { name: "开始" }).click();
+check("tutorial on demand", !visibleTutorial && opened);
 await page.waitForTimeout(300);
 
 // 3. event

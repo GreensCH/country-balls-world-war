@@ -20,7 +20,8 @@
     "accept": "node tools/parity/accept.mjs",
     "contact": "node tools/parity/contact.mjs",
     "test:rules": "node tools/test_rules.mjs",
-    "bake:report": "node tools/bake/report.mjs"
+    "bake:report": "node tools/bake/report.mjs",
+    "test:play": "node tools/test_play.mjs"
   },
   "dependencies": {
     "pixelmatch": "^7.1.0",

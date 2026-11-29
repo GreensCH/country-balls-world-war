@@ -462,10 +462,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     ok.addEventListener("click", () => { tutorial.style.display = "none"; eventOpen = false; try { localStorage.setItem("cbww.seen", "1"); } catch { /* ignore */ } });
     tutorial.appendChild(ok);
   }
-  if (!hideUi && !localStorage.getItem("cbww.seen")) {
-    tutorial.style.display = "block";
-    eventOpen = true;
-  }
+  // no auto-modal: the map must stay clickable on first load; 玩法 opens it on demand
 
   const openEvent = () => {
     if (eventOpen) return;
@@ -611,15 +608,17 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
         b.hold = (b.hold || 0) + dt;
         if ((b.press || 0) < 2) continue;
       }
-      if (!hideUi && troops[b.to] <= 1.05 && (b.press || 0) >= 2) {
+      if (troops[b.to] <= 1.05 && (b.press || 0) >= 2) {
         owner[b.to] = owner[b.from];
         troops[b.to] = 1;
         troops[b.from] = Math.max(1, troops[b.from] - 1);
         battles.splice(i, 1);
-        const [sx, sy] = renderer.screenOf(b.to);
-        const [px, py] = renderer.project(sx, sy);
-        floats.push({ x: px, y: py - 16, text: "占领", color: "#2e7d32", t0: performance.now() });
-        logEvent(`占领 #${b.to}`, "#2e7d32");
+        if (!hideUi) {
+          const [sx, sy] = renderer.screenOf(b.to);
+          const [px, py] = renderer.project(sx, sy);
+          floats.push({ x: px, y: py - 16, text: "占领", color: "#2e7d32", t0: performance.now() });
+          logEvent(`占领 #${b.to}`, "#2e7d32");
+        }
         flashes.push({ id: b.to, until: performance.now() + 260 });
         refresh();
       }
