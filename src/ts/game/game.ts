@@ -697,7 +697,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
       if (activeReplay) activeReplay.setPan(panX, panY);
     }
     if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
-    renderer.draw(colors, changedSet);
+    renderer.draw(colors, bgReplay ? changedSet : undefined);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
     for (const p of map.provinces) {

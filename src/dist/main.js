@@ -2005,7 +2005,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
       window.__BG_DRAWN__ = true;
     }
-    renderer.draw(colors, changedSet);
+    renderer.draw(colors, bgReplay ? changedSet : void 0);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
