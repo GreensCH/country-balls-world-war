@@ -8,7 +8,7 @@
   - meta 玩法（卡牌/事件/AI/占领）：`?game=1&country=china&ui=1`
 - 本地：`npm run proto:build && node tools/serve.mjs 8788 .`
 
-## 验收（本地 14 项全绿）
+## 验收（本地 20 项全绿）
 
 | 状态 | 差异 | MAD | PSNR |
 | --- | ---: | ---: | ---: |
@@ -24,8 +24,10 @@
 | 对局 90s | 6.07% | 1.07 | 28.44 |
 | 滚动 1 格 / 25 格 | 0% / 0% | 0 | — |
 | 选国 China / Russia | 0% / 0% | 0 | — |
+| 点球选国（china/russia/canada/usa/brazil/australia） | 6×0% | 0 | — |
 
-复验：`npm run accept`（本地）、`npm run accept -- <线上地址> --pace=12000`（线上）。
+复验：`npm run accept`（本地 20 项）、`npm run accept -- <线上地址> --pace=12000`（线上，可加 `--only=...` 抽样）。
+线上：13 项中 12 项与本地一致（`scroll_menu_scrolled3` 受 Pages 限流影响，本地 0）。
 
 ## 实现要点
 
