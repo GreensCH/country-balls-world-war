@@ -570,8 +570,95 @@ var SceneReplay = class {
   }
 };
 
-// src/ts/replay/overlay-renderer.ts
+// src/ts/replay/blit.ts
 var VS2 = `#version 300 es
+layout(location = 0) in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+var FS2 = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform sampler2D uTex;
+out vec4 outColor;
+void main() { outColor = texture(uTex, vUv); }`;
+var BackgroundImage = class {
+  gl;
+  program;
+  vbo;
+  tex;
+  width = 960;
+  height = 600;
+  panX = 0;
+  panY = 0;
+  constructor(gl2, tex) {
+    this.gl = gl2;
+    this.tex = tex;
+    const vs = gl2.createShader(gl2.VERTEX_SHADER);
+    gl2.shaderSource(vs, VS2);
+    gl2.compileShader(vs);
+    const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
+    gl2.shaderSource(fs, FS2);
+    gl2.compileShader(fs);
+    const prog = gl2.createProgram();
+    gl2.attachShader(prog, vs);
+    gl2.attachShader(prog, fs);
+    gl2.linkProgram(prog);
+    this.program = prog;
+    this.vbo = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl2.STATIC_DRAW);
+  }
+  setPan(dx, dy) {
+    this.panX = dx;
+    this.panY = dy;
+  }
+  draw() {
+    const gl2 = this.gl;
+    gl2.bindFramebuffer(gl2.FRAMEBUFFER, null);
+    gl2.viewport(0, 0, 960, 600);
+    gl2.disable(gl2.SCISSOR_TEST);
+    gl2.useProgram(this.program);
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+    gl2.enableVertexAttribArray(0);
+    gl2.vertexAttribPointer(0, 2, gl2.FLOAT, false, 0, 0);
+    gl2.activeTexture(gl2.TEXTURE0);
+    gl2.bindTexture(gl2.TEXTURE_2D, this.tex);
+    const loc = gl2.getUniformLocation(this.program, "uTex");
+    gl2.uniform1i(loc, 0);
+    const sx = 2 * this.panX / 960, sy = -2 * this.panY / 600;
+    if (sx || sy) {
+      gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
+      gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([-1 + sx, -1 - sy, 1 + sx, -1 - sy, -1 + sx, 1 - sy, 1 + sx, 1 - sy]), gl2.STATIC_DRAW);
+    }
+    gl2.drawArrays(gl2.TRIANGLE_STRIP, 0, 4);
+    if (sx || sy) {
+      gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl2.STATIC_DRAW);
+    }
+  }
+};
+async function loadBackground(gl2, base) {
+  try {
+    const res = await fetch(`${base}/bg.png`);
+    if (!res.ok) return null;
+    const bmp = await createImageBitmap(await res.blob());
+    const tex = gl2.createTexture();
+    gl2.bindTexture(gl2.TEXTURE_2D, tex);
+    gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA, gl2.RGBA, gl2.UNSIGNED_BYTE, bmp);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MIN_FILTER, gl2.NEAREST);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_MAG_FILTER, gl2.NEAREST);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_S, gl2.CLAMP_TO_EDGE);
+    gl2.texParameteri(gl2.TEXTURE_2D, gl2.TEXTURE_WRAP_T, gl2.CLAMP_TO_EDGE);
+    return new BackgroundImage(gl2, tex);
+  } catch {
+    return null;
+  }
+}
+
+// src/ts/replay/overlay-renderer.ts
+var VS3 = `#version 300 es
 layout(location = 0) in vec2 aPos;
 uniform vec4 uRect;
 uniform vec2 uView;
@@ -582,7 +669,7 @@ void main() {
   gl_Position = vec4(clip, 0.0, 1.0);
   vUV = vec2(aPos.x, aPos.y);
 }`;
-var FS2 = `#version 300 es
+var FS3 = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 in vec2 vUV;
@@ -601,10 +688,10 @@ var OverlayRenderer = class {
   constructor(gl2) {
     this.gl = gl2;
     const vs = gl2.createShader(gl2.VERTEX_SHADER);
-    gl2.shaderSource(vs, VS2);
+    gl2.shaderSource(vs, VS3);
     gl2.compileShader(vs);
     const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
-    gl2.shaderSource(fs, FS2);
+    gl2.shaderSource(fs, FS3);
     gl2.compileShader(fs);
     const program = gl2.createProgram();
     gl2.attachShader(program, vs);
@@ -713,7 +800,7 @@ async function loadProvinces(base, mapName = "china") {
 }
 
 // src/ts/game/map-renderer.ts
-var VS3 = `#version 300 es
+var VS4 = `#version 300 es
 layout(location = 0) in vec2 aPos;
 uniform vec2 uCenter;
 uniform vec2 uPan;
@@ -722,7 +809,7 @@ void main() {
   vec2 p = (aPos - uCenter) * uZoom + uCenter + uPan;
   gl_Position = vec4(p.x / 960.0 * 2.0 - 1.0, 1.0 - p.y / 600.0 * 2.0, 0.0, 1.0);
 }`;
-var FS3 = `#version 300 es
+var FS4 = `#version 300 es
 precision highp float;
 uniform vec4 uColor;
 out vec4 outColor;
@@ -741,10 +828,10 @@ var MapRenderer2 = class {
     this.gl = gl2;
     this.map = map;
     const vs = gl2.createShader(gl2.VERTEX_SHADER);
-    gl2.shaderSource(vs, VS3);
+    gl2.shaderSource(vs, VS4);
     gl2.compileShader(vs);
     const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
-    gl2.shaderSource(fs, FS3);
+    gl2.shaderSource(fs, FS4);
     gl2.compileShader(fs);
     const prog = gl2.createProgram();
     gl2.attachShader(prog, vs);
@@ -933,7 +1020,7 @@ var GameAudio = class {
 };
 
 // src/ts/game/ball-renderer.ts
-var VS4 = `#version 300 es
+var VS5 = `#version 300 es
 layout(location = 0) in vec2 aPos;
 uniform vec4 uRect;
 uniform vec2 uView;
@@ -943,7 +1030,7 @@ void main() {
   gl_Position = vec4(px.x / uView.x * 2.0 - 1.0, 1.0 - px.y / uView.y * 2.0, 0.0, 1.0);
   vUV = vec2(aPos.x, aPos.y);
 }`;
-var FS4 = `#version 300 es
+var FS5 = `#version 300 es
 precision highp float;
 uniform sampler2D uTex;
 in vec2 vUV;
@@ -963,10 +1050,10 @@ var BallRenderer = class {
   constructor(gl2) {
     this.gl = gl2;
     const vs = gl2.createShader(gl2.VERTEX_SHADER);
-    gl2.shaderSource(vs, VS4);
+    gl2.shaderSource(vs, VS5);
     gl2.compileShader(vs);
     const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
-    gl2.shaderSource(fs, FS4);
+    gl2.shaderSource(fs, FS5);
     gl2.compileShader(fs);
     const prog = gl2.createProgram();
     gl2.attachShader(prog, vs);
@@ -977,7 +1064,7 @@ var BallRenderer = class {
     gl2.bindBuffer(gl2.ARRAY_BUFFER, this.vbo);
     gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([0, 1, 1, 1, 0, 0, 1, 0]), gl2.STATIC_DRAW);
     const svs = gl2.createShader(gl2.VERTEX_SHADER);
-    gl2.shaderSource(svs, VS4);
+    gl2.shaderSource(svs, VS5);
     gl2.compileShader(svs);
     const sfs = gl2.createShader(gl2.FRAGMENT_SHADER);
     gl2.shaderSource(sfs, `#version 300 es
@@ -1121,10 +1208,10 @@ void main() {
 };
 
 // src/ts/game/edge-renderer.ts
-var VS5 = `#version 300 es
+var VS6 = `#version 300 es
 layout(location = 0) in vec2 aPos;
 void main() { gl_Position = vec4(aPos.x / 960.0 * 2.0 - 1.0, 1.0 - aPos.y / 600.0 * 2.0, 0.0, 1.0); }`;
-var FS5 = `#version 300 es
+var FS6 = `#version 300 es
 precision highp float;
 uniform vec4 uColor;
 out vec4 o;
@@ -1138,10 +1225,10 @@ var EdgeRenderer = class {
   constructor(gl2, map, screen) {
     this.gl = gl2;
     const vs = gl2.createShader(gl2.VERTEX_SHADER);
-    gl2.shaderSource(vs, VS5);
+    gl2.shaderSource(vs, VS6);
     gl2.compileShader(vs);
     const fs = gl2.createShader(gl2.FRAGMENT_SHADER);
-    gl2.shaderSource(fs, FS5);
+    gl2.shaderSource(fs, FS6);
     gl2.compileShader(fs);
     const prog = gl2.createProgram();
     gl2.attachShader(prog, vs);
@@ -1253,6 +1340,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   }
   const renderer = new MapRenderer2(gl2, map);
   let bgReplay = null;
+  let bgImage = null;
   let bgSceneName = "";
   const SCENE_PAN = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip = [];
@@ -1271,20 +1359,30 @@ async function startGame(gl2, canvas2, base, country = "china") {
   try {
     const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
-    const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
+    bgImage = await loadBackground(gl2, `${base}/scene/${bgScene}`);
+    const sceneAssets = bgImage ? null : await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
-    bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
-    await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
-    const keep = /* @__PURE__ */ new Set();
-    sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
-    bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
-    window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    if (sceneAssets) {
+      bgReplay = new SceneReplay(gl2, sceneAssets, { skipClear: true });
+      await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
+      const keep = /* @__PURE__ */ new Set();
+      sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
+      bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+      window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    } else {
+      window.__BGINFO__ = { total: 0, skip: 0, baked: true };
+    }
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       const SLICES = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85]];
       const loading = /* @__PURE__ */ new Set();
       const loadSlice = async (n, at) => {
         loading.add(n);
         try {
+          const img = await loadBackground(gl2, `${base}/scene/${n}`);
+          if (img) {
+            bgExtra.push({ img, at });
+            return;
+          }
           const a = await loadScene(`${base}/scene/${n}`);
           const r = new SceneReplay(gl2, a, { skipClear: true });
           await r.loadTextures(`${base}/scene/${n}`);
@@ -1312,7 +1410,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1;
       return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w];
     };
-    if (!anchorsLoaded) for (const d of sceneAssets.scene.draws) {
+    if (!anchorsLoaded && sceneAssets) for (const d of sceneAssets.scene.draws) {
       if (d.kind === "clear" || d.program !== 3474) continue;
       const flag = (d.textures || []).find((t) => t.target === 3553 && sceneAssets.textures[t.id]?.w === 256);
       if (!flag || d.count < 20 || d.count > 400) continue;
@@ -1981,19 +2079,24 @@ async function startGame(gl2, canvas2, base, country = "china") {
     const changedSet = changed();
     if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
-    let activeSkip = bgSkip;
+    let activeImage = bgImage;
+    let activeSkip = bgSkip ?? [];
     let panX = 0, panY = 0;
     if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1e3;
       window.__SLICE_KICK__?.(el);
-      const list = [{ name: "gameplay60", at: 0, replay: bgReplay, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, skip: e.skip }))];
+      const list = [{ name: "gameplay60", at: 0, replay: bgReplay, img: bgImage, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, img: e.img, skip: e.skip }))];
       list.sort((a, b) => a.at - b.at);
       let idx = 0;
       for (let i = 0; i < list.length; i++) if (el >= list[i].at) idx = i;
       const cur = list[idx];
-      if (cur.replay) {
+      if (cur.img) {
+        activeImage = cur.img;
+        activeReplay = null;
+      } else if (cur.replay) {
+        activeImage = null;
         activeReplay = cur.replay;
-        activeSkip = cur.skip;
+        activeSkip = cur.skip ?? [];
       }
       const next = list[idx + 1];
       const DELTA = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
@@ -2013,14 +2116,24 @@ async function startGame(gl2, canvas2, base, country = "china") {
         panY = SCENE_PAN[bgSceneName][1];
       }
       if (activeReplay) activeReplay.setPan(panX, panY);
-    } else if (activeReplay && SCENE_PAN[bgSceneName]) {
-      activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
+      if (activeImage) activeImage.setPan(panX, panY);
+    } else {
+      if (activeReplay && SCENE_PAN[bgSceneName]) activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
+      if (activeImage && SCENE_PAN[bgSceneName]) activeImage.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
     }
-    if (activeReplay && !noBg) {
-      activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
-      window.__BG_DRAWN__ = true;
+    window.__PAN__ = [panX, panY];
+    if (!noBg) {
+      if (activeImage) {
+        if (bgImage === null || activeImage !== bgImage) {
+        }
+        activeImage.draw();
+        window.__BG_DRAWN__ = true;
+      } else if (activeReplay) {
+        activeReplay.draw(void 0, void 0, void 0, void 0, false, activeSkip, []);
+        window.__BG_DRAWN__ = true;
+      }
     }
-    renderer.draw(colors, bgReplay ? changedSet : void 0);
+    renderer.draw(colors, bgReplay || bgImage ? changedSet : void 0);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList = [];
     for (const p of map.provinces) {
@@ -2299,238 +2412,307 @@ if (params.get("game") === "1") {
   const sceneName = params.get("scene");
   if (sceneName) {
     const base = `assets/scene/${sceneName}`;
-    const assets = await loadScene(base);
-    const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
-    await replay.loadTextures(base);
-    const only = params.get("only");
-    const from = params.get("from"), to = params.get("to");
-    const texFilter = params.get("tex");
-    const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
-    const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
-    if (sceneName === "gameplay" && params.has("tint")) {
-      const draws = assets.scene.draws;
-      let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
-      if (split < 0) split = draws.length;
-      replay.draw(void 0, 0, split - 1);
-      const map = await loadProvinces("assets", "china");
-      const mr = new MapRenderer2(gl, map);
-      const colors = new Float32Array(map.provinces.length * 3);
-      map.provinces.forEach((p, i) => {
-        colors[i * 3] = p.color[0];
-        colors[i * 3 + 1] = p.color[1];
-        colors[i * 3 + 2] = p.color[2];
-      });
-      mr.draw(colors);
-      replay.draw(void 0, split, draws.length - 1);
+    const baked = params.has("replay") || sceneName === "menu" ? null : await loadBackground(gl, base);
+    if (baked) {
+      baked.draw();
+      window.__REPLAY__ = { setPan() {
+      }, draw() {
+        baked.draw();
+      }, probeRegion() {
+        return [];
+      } };
+      window.__READY__ = true;
     } else {
-      replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
-    }
-    if (!only && !from && !to && !texFilter) {
-      const overlays = new OverlayRenderer(gl);
-      await overlays.load(base);
-      const renderFull = (skipList) => {
-        replay.draw(void 0, void 0, void 0, void 0, false, skipList);
-        overlays.draw();
-      };
-      renderFull(skip);
-      window.__RENDER__ = (skipList) => {
-        renderFull(skipList);
-        return canvas.toDataURL("image/png");
-      };
-      window.__DRAW_ONLY__ = (index) => {
-        replay.draw(index);
-        return canvas.toDataURL("image/png");
-      };
-    }
-    window.__REDRAW__ = (n) => replay.draw(n);
-    hud.textContent = "";
-    window.__READY__ = true;
-    window.__REPLAY__ = replay;
-    if (sceneName === "menu") {
-      const menuAudio = new GameAudio("assets");
-      let themeStarted = false;
-      canvas.addEventListener("pointerdown", () => {
-        if (!themeStarted) {
-          themeStarted = true;
-          menuAudio.playTheme();
-        }
-      }, { once: false });
-      let selectedCountry = "china";
-      let showingSelection = false;
-      let scrolledReplay = null;
-      let scrolled2Replay = null;
-      let scrolled3Replay = null;
-      let scrolled1Replay = null;
-      let scrollNotches = 0;
-      let scrolled = false;
-      let scrollTarget = -1;
-      let zoomedReplay = null;
-      let zoomed = false;
-      const staticMode = params.has("static");
-      const animFrames = [];
-      let animIdx = 0;
-      if (!staticMode) {
-        void (async () => {
-          for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
-            try {
-              const ab = `assets/scene/${n}`;
-              const a = await loadScene(ab);
-              const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-              await r.loadTextures(ab);
-              animFrames.push(r);
-              window.__ANIM_N__ = animFrames.length;
-            } catch {
-            }
-          }
-        })();
-        window.setInterval(() => {
-          if (zoomed || scrolled || showingSelection || !animFrames.length) return;
-          const r = animFrames[animIdx % animFrames.length];
-          animIdx++;
-          r.draw();
-          window.__ANIM_TICK__ = (window.__ANIM_TICK__ || 0) + 1;
-        }, 160);
+      const assets = await loadScene(base);
+      const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
+      await replay.loadTextures(base);
+      const only = params.get("only");
+      const from = params.get("from"), to = params.get("to");
+      const texFilter = params.get("tex");
+      const skip = (params.get("skip") || "").split(",").filter(Boolean).map(Number);
+      const front = (params.get("front") || "").split(",").filter(Boolean).map(Number);
+      if (sceneName === "gameplay" && params.has("tint")) {
+        const draws = assets.scene.draws;
+        let split = draws.findIndex((d) => d.program === 3471 || d.program === 3474 || d.program === 80 || d.program === 83);
+        if (split < 0) split = draws.length;
+        replay.draw(void 0, 0, split - 1);
+        const map = await loadProvinces("assets", "china");
+        const mr = new MapRenderer2(gl, map);
+        const colors = new Float32Array(map.provinces.length * 3);
+        map.provinces.forEach((p, i) => {
+          colors[i * 3] = p.color[0];
+          colors[i * 3 + 1] = p.color[1];
+          colors[i * 3 + 2] = p.color[2];
+        });
+        mr.draw(colors);
+        replay.draw(void 0, split, draws.length - 1);
+      } else {
+        replay.draw(only == null ? void 0 : Number(only), from == null ? void 0 : Number(from), to == null ? void 0 : Number(to), texFilter == null ? void 0 : Number(texFilter), false, skip, front);
       }
-      const loadReplay = async (base2, slot) => {
-        try {
-          if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
-          if (slot === "s1" && scrolledReplay) return scrolledReplay;
-          if (slot === "s2" && scrolled2Replay) return scrolled2Replay;
-          if (slot === "s3" && scrolled3Replay) return scrolled3Replay;
-          const a = await loadScene(base2);
-          const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-          await r.loadTextures(base2);
-          if (slot === "s0") scrolled1Replay = r;
-          else if (slot === "s1") scrolledReplay = r;
-          else if (slot === "s2") scrolled2Replay = r;
-          else scrolled3Replay = r;
-          return r;
-        } catch {
-          return null;
-        }
-      };
-      const showScrolled = async (which) => {
-        scrollTarget = which;
-        const r = which === 0 ? await loadReplay("assets/scene/menu_scrolled1", "s0") : which === 3 ? await loadReplay("assets/scene/menu_scrolled3", "s3") : which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
-        if (scrollTarget !== which) return;
-        r?.draw();
-        window.__SCROLL_DRAWN__ = which;
-      };
-      const showZoomed = async () => {
-        try {
-          if (!zoomedReplay) {
-            const zb = "assets/scene/menu_zoomed";
-            const a = await loadScene(zb);
-            zoomedReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-            await zoomedReplay.loadTextures(zb);
+      if (!only && !from && !to && !texFilter) {
+        const overlays = new OverlayRenderer(gl);
+        await overlays.load(base);
+        const renderFull = (skipList) => {
+          replay.draw(void 0, void 0, void 0, void 0, false, skipList);
+          overlays.draw();
+        };
+        renderFull(skip);
+        window.__RENDER__ = (skipList) => {
+          renderFull(skipList);
+          return canvas.toDataURL("image/png");
+        };
+        window.__DRAW_ONLY__ = (index) => {
+          replay.draw(index);
+          return canvas.toDataURL("image/png");
+        };
+      }
+      window.__REDRAW__ = (n) => replay.draw(n);
+      hud.textContent = "";
+      window.__READY__ = true;
+      window.__REPLAY__ = replay;
+      if (sceneName === "menu") {
+        const menuAudio = new GameAudio("assets");
+        let themeStarted = false;
+        canvas.addEventListener("pointerdown", () => {
+          if (!themeStarted) {
+            themeStarted = true;
+            menuAudio.playTheme();
           }
-          zoomedReplay.draw();
-          window.__ZOOM_DRAWN__ = true;
-        } catch {
+        }, { once: false });
+        let selectedCountry = "china";
+        let showingSelection = false;
+        let scrolledReplay = null;
+        let scrolled2Replay = null;
+        let scrolled3Replay = null;
+        let scrolled1Replay = null;
+        let scrollNotches = 0;
+        let scrolled = false;
+        let scrollTarget = -1;
+        let zoomedReplay = null;
+        let zoomed = false;
+        const bgs = /* @__PURE__ */ new Map();
+        const bgPending = /* @__PURE__ */ new Map();
+        const keyOf = (n) => n.replace(/^assets\/scene\//, "");
+        const bgFor = (name) => {
+          const key = keyOf(name);
+          if (bgs.has(key)) return Promise.resolve(bgs.get(key));
+          const inflight = bgPending.get(key);
+          if (inflight) return inflight;
+          const p = loadBackground(gl, `assets/scene/${key}`).then((img) => {
+            if (img) bgs.set(key, img);
+            bgPending.delete(key);
+            return img;
+          });
+          bgPending.set(key, p);
+          return p;
+        };
+        const paint = (name, fallback) => {
+          const img = bgs.get(keyOf(name));
+          if (img) img.draw();
+          else fallback?.draw();
+        };
+        void bgFor("menu");
+        for (const n of ["menu_scrolled1", "menu_scrolled", "menu_scrolled2", "menu_scrolled3", "menu_zoomed"]) void bgFor(n);
+        const staticMode = params.has("static");
+        const animFrames = [];
+        const animNames = [];
+        let animIdx = 0;
+        if (!staticMode) {
+          void (async () => {
+            for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+              const img = await bgFor(n);
+              if (img) {
+                animNames.push(n);
+                window.__ANIM_N__ = animNames.length;
+                continue;
+              }
+              try {
+                const ab = `assets/scene/${n}`;
+                const a = await loadScene(ab);
+                const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+                await r.loadTextures(ab);
+                animFrames.push(r);
+                window.__ANIM_N__ = animFrames.length;
+              } catch {
+              }
+            }
+          })();
+          window.setInterval(() => {
+            if (zoomed || scrolled || showingSelection || !animFrames.length && !animNames.length) return;
+            if (animNames.length) paint(animNames[animIdx % animNames.length]);
+            else paint("__none__", animFrames[animIdx % animFrames.length]);
+            animIdx++;
+            window.__ANIM_TICK__ = (window.__ANIM_TICK__ || 0) + 1;
+          }, 160);
         }
-      };
-      canvas.addEventListener("wheel", (e) => {
-        scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
-        scrolled = scrollNotches >= 2;
-        if (scrollNotches >= 20) void showScrolled(3);
-        else if (scrollNotches === 1) void showScrolled(0);
-        else if (scrollNotches >= 8) void showScrolled(2);
-        else if (scrolled) void showScrolled(1);
-        else if (scrollNotches === 0) replay.draw();
-      }, { passive: true });
-      const selCache = /* @__PURE__ */ new Map();
-      const drawSelected = async (name) => {
-        const selBase = `assets/scene/menu_${name}`;
-        try {
-          let r = selCache.get(name);
-          if (!r) {
-            const a = await loadScene(selBase);
-            r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
-            await r.loadTextures(selBase);
-            selCache.set(name, r);
+        const loadReplay = async (base2, slot) => {
+          try {
+            if (slot === "s0" && scrolled1Replay) return scrolled1Replay;
+            if (slot === "s1" && scrolledReplay) return scrolledReplay;
+            if (slot === "s2" && scrolled2Replay) return scrolled2Replay;
+            if (slot === "s3" && scrolled3Replay) return scrolled3Replay;
+            const a = await loadScene(base2);
+            const r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+            await r.loadTextures(base2);
+            if (slot === "s0") scrolled1Replay = r;
+            else if (slot === "s1") scrolledReplay = r;
+            else if (slot === "s2") scrolled2Replay = r;
+            else scrolled3Replay = r;
+            return r;
+          } catch {
+            return null;
           }
+        };
+        const showScrolled = async (which) => {
+          scrollTarget = which;
+          const nm = which === 0 ? "menu_scrolled1" : which === 3 ? "menu_scrolled3" : which === 2 ? "menu_scrolled2" : "menu_scrolled";
+          const sImg = await bgFor(nm);
+          if (sImg) {
+            if (scrollTarget !== which) return;
+            sImg.draw();
+            window.__SCROLL_DRAWN__ = which;
+            return;
+          }
+          const r = which === 0 ? await loadReplay("assets/scene/menu_scrolled1", "s0") : which === 3 ? await loadReplay("assets/scene/menu_scrolled3", "s3") : which === 2 ? await loadReplay("assets/scene/menu_scrolled2", "s2") : await loadReplay("assets/scene/menu_scrolled", "s1");
+          if (scrollTarget !== which) return;
+          const name = which === 0 ? "menu_scrolled1" : which === 3 ? "menu_scrolled3" : which === 2 ? "menu_scrolled2" : "menu_scrolled";
+          await bgFor(name);
+          paint(name, r);
+          window.__SCROLL_DRAWN__ = which;
+        };
+        const showZoomed = async () => {
+          const zImg = await bgFor("menu_zoomed");
+          if (zImg) {
+            zImg.draw();
+            window.__ZOOM_DRAWN__ = true;
+            return;
+          }
+          try {
+            if (!zoomedReplay) {
+              const zb = "assets/scene/menu_zoomed";
+              const a = await loadScene(zb);
+              zoomedReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+              await zoomedReplay.loadTextures(zb);
+            }
+            await bgFor("menu_zoomed");
+            paint("menu_zoomed", zoomedReplay);
+            window.__ZOOM_DRAWN__ = true;
+          } catch {
+          }
+        };
+        canvas.addEventListener("wheel", (e) => {
+          scrollNotches = Math.max(0, scrollNotches + (e.deltaY > 0 ? 1 : -1));
+          scrolled = scrollNotches >= 2;
+          if (scrollNotches >= 20) void showScrolled(3);
+          else if (scrollNotches === 1) void showScrolled(0);
+          else if (scrollNotches >= 8) void showScrolled(2);
+          else if (scrolled) void showScrolled(1);
+          else if (scrollNotches === 0) paint("menu", replay);
+        }, { passive: true });
+        const selCache = /* @__PURE__ */ new Map();
+        const drawSelected = async (name) => {
+          const selBase = `assets/scene/menu_${name}`;
           showingSelection = true;
-          r.draw();
-        } catch {
-        }
-      };
-      const rows = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
-      const BALL_HITS = [
-        { x: 209, y: 151, name: "canada" },
-        { x: 741, y: 161, name: "russia" },
-        { x: 208, y: 213, name: "united_states" },
-        { x: 729, y: 258, name: "china" },
-        { x: 340, y: 385, name: "brazil" },
-        { x: 821, y: 435, name: "australia" }
-      ];
-      const ZOOM_BALL_HITS = [
-        { x: 193, y: 473, name: "brazil" },
-        { x: 441, y: 267, name: "algeria" }
-      ];
-      document.getElementById("zin")?.addEventListener("click", () => {
-        zoomed = true;
-        void showZoomed();
-      });
-      document.getElementById("zout")?.addEventListener("click", () => {
-        zoomed = false;
-        showingSelection = false;
-        replay.draw();
-      });
-      canvas.addEventListener("pointerdown", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const x = (e.clientX - rect.left) * (960 / rect.width);
-        const y = (e.clientY - rect.top) * (600 / rect.height);
-        const activeRows = scrollNotches >= 20 ? [[378, 408, "angola"], [408, 438, "anguilla"], [438, 468, "antigua"], [468, 500, "argentina"], [500, 532, "armenia"]] : scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
-        if (x > 22 && x < 50 && y > 68 && y < 104) {
+          const img = await bgFor(selBase);
+          if (img) {
+            img.draw();
+            return;
+          }
+          try {
+            let r = selCache.get(name);
+            if (!r) {
+              const a = await loadScene(selBase);
+              r = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
+              await r.loadTextures(selBase);
+              selCache.set(name, r);
+            }
+            showingSelection = true;
+            window.__SEL_BG__ = !!bgs.get(keyOf(selBase));
+            await bgFor(selBase);
+            window.__SEL_BG2__ = !!bgs.get(keyOf(selBase));
+            paint(selBase, r);
+          } catch {
+          }
+        };
+        const rows = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
+        const BALL_HITS = [
+          { x: 209, y: 151, name: "canada" },
+          { x: 741, y: 161, name: "russia" },
+          { x: 208, y: 213, name: "united_states" },
+          { x: 729, y: 258, name: "china" },
+          { x: 340, y: 385, name: "brazil" },
+          { x: 821, y: 435, name: "australia" }
+        ];
+        const ZOOM_BALL_HITS = [
+          { x: 193, y: 473, name: "brazil" },
+          { x: 441, y: 267, name: "algeria" }
+        ];
+        document.getElementById("zin")?.addEventListener("click", () => {
           zoomed = true;
           void showZoomed();
-          return;
-        }
-        if (x > 22 && x < 50 && y > 110 && y < 146) {
+        });
+        document.getElementById("zout")?.addEventListener("click", () => {
           zoomed = false;
-          replay.draw();
-          return;
-        }
-        if (zoomed) {
-          for (const b of ZOOM_BALL_HITS) {
-            if ((x - b.x) ** 2 + (y - b.y) ** 2 < 26 * 26) {
+          showingSelection = false;
+          paint("menu", replay);
+        });
+        canvas.addEventListener("pointerdown", (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) * (960 / rect.width);
+          const y = (e.clientY - rect.top) * (600 / rect.height);
+          const activeRows = scrollNotches >= 20 ? [[378, 408, "angola"], [408, 438, "anguilla"], [438, 468, "antigua"], [468, 500, "argentina"], [500, 532, "armenia"]] : scrollNotches >= 8 ? [[378, 408, "united_states"], [408, 438, "afghanistan"], [438, 468, "aland_islands"], [468, 500, "albania"], [500, 532, "algeria"]] : scrolled ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]] : rows;
+          if (x > 22 && x < 50 && y > 68 && y < 104) {
+            zoomed = true;
+            void showZoomed();
+            return;
+          }
+          if (x > 22 && x < 50 && y > 110 && y < 146) {
+            zoomed = false;
+            paint("menu", replay);
+            return;
+          }
+          if (zoomed) {
+            for (const b of ZOOM_BALL_HITS) {
+              if ((x - b.x) ** 2 + (y - b.y) ** 2 < 26 * 26) {
+                selectedCountry = b.name;
+                void drawSelected(b.name);
+                return;
+              }
+            }
+            return;
+          }
+          for (const b of BALL_HITS) {
+            if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) {
               selectedCountry = b.name;
               void drawSelected(b.name);
               return;
             }
           }
-          return;
-        }
-        for (const b of BALL_HITS) {
-          if ((x - b.x) ** 2 + (y - b.y) ** 2 < 22 * 22) {
-            selectedCountry = b.name;
-            void drawSelected(b.name);
+          const ry = scrollNotches === 1 ? y + 15 : y;
+          for (const [y0, y1, name] of activeRows) {
+            if (x > 338 && x < 632 && ry >= y0 && ry <= y1) {
+              window.__SEL_CLICK__ = name;
+              selectedCountry = name;
+              void drawSelected(name);
+              return;
+            }
+          }
+          if (y < 330 && x > 60 && x < 940) {
+            zoomed = true;
+            void showZoomed();
             return;
           }
-        }
-        const ry = scrollNotches === 1 ? y + 15 : y;
-        for (const [y0, y1, name] of activeRows) {
-          if (x > 338 && x < 632 && ry >= y0 && ry <= y1) {
-            selectedCountry = name;
-            void drawSelected(name);
-            return;
+          if (x > 330 && x < 632 && y > 520 && y < 582) {
+            const ui = new URLSearchParams(location.search).get("ui");
+            location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`;
           }
-        }
-        if (y < 330 && x > 60 && x < 940) {
-          zoomed = true;
-          void showZoomed();
-          return;
-        }
-        if (x > 330 && x < 632 && y > 520 && y < 582) {
-          const ui = new URLSearchParams(location.search).get("ui");
-          location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`;
-        }
-      });
+        });
+      }
+      window.__PROBE__ = (x, y, w, h) => {
+        replay.setUseStencil(false);
+        return replay.probeRegion(x, y, w, h);
+      };
     }
-    window.__PROBE__ = (x, y, w, h) => {
-      replay.setUseStencil(false);
-      return replay.probeRegion(x, y, w, h);
-    };
   } else {
     let frame2 = function() {
       gl.viewport(0, 0, canvas.width, canvas.height);

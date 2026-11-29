@@ -3,6 +3,7 @@ import { Camera2D } from "./engine/camera";
 import { MapRenderer, type MapMesh } from "./render/map-renderer";
 import { loadScene } from "./replay/loader";
 import { SceneReplay } from "./replay/renderer";
+import { BackgroundImage, loadBackground } from "./replay/blit";
 import { OverlayRenderer } from "./replay/overlay-renderer";
 import { startGame } from "./game/game";
 import { GameAudio } from "./game/audio";
@@ -36,6 +37,12 @@ if (params.get("game") === "1") {
 const sceneName = params.get("scene");
 if (sceneName) {
   const base = `assets/scene/${sceneName}`;
+  const baked = (params.has("replay") || sceneName === "menu") ? null : await loadBackground(gl, base);
+  if (baked) {
+    baked.draw();
+    (window as unknown as { __REPLAY__: unknown }).__REPLAY__ = { setPan() {}, draw() { baked.draw(); }, probeRegion() { return []; } };
+    (window as unknown as { __READY__: boolean }).__READY__ = true;
+  } else {
   const assets = await loadScene(base);
   const replay = new SceneReplay(gl, assets, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil"), overlayFaces: params.has("faces"), debugErrors: params.has("glerr"), samplerFix: params.has("samplerfix") });
   await replay.loadTextures(base);
@@ -94,12 +101,38 @@ if (sceneName) {
     let scrollTarget = -1;
     let zoomedReplay: SceneReplay | null = null;
     let zoomed = false;
+    const bgs = new Map<string, BackgroundImage>();
+    const bgPending = new Map<string, Promise<BackgroundImage | null>>();
+    const keyOf = (n: string) => n.replace(/^assets\/scene\//, "");
+    const bgFor = (name: string): Promise<BackgroundImage | null> => {
+      const key = keyOf(name);
+      if (bgs.has(key)) return Promise.resolve(bgs.get(key)!);
+      const inflight = bgPending.get(key);
+      if (inflight) return inflight;
+      const p = loadBackground(gl, `assets/scene/${key}`).then((img) => {
+        if (img) bgs.set(key, img);
+        bgPending.delete(key);
+        return img;
+      });
+      bgPending.set(key, p);
+      return p;
+    };
+    const paint = (name: string, fallback?: { draw(): void } | null) => {
+      const img = bgs.get(keyOf(name));
+      if (img) img.draw();
+      else fallback?.draw();
+    };
+    void bgFor("menu");
+    for (const n of ["menu_scrolled1", "menu_scrolled", "menu_scrolled2", "menu_scrolled3", "menu_zoomed"]) void bgFor(n);
     const staticMode = params.has("static");
     const animFrames: SceneReplay[] = [];
+    const animNames: string[] = [];
     let animIdx = 0;
     if (!staticMode) {
       void (async () => {
         for (const n of ["menu_f104", "menu_f112", "menu_f116", "menu_f124"]) {
+          const img = await bgFor(n);
+          if (img) { animNames.push(n); (window as any).__ANIM_N__ = animNames.length; continue; }
           try {
             const ab = `assets/scene/${n}`;
             const a = await loadScene(ab);
@@ -111,10 +144,10 @@ if (sceneName) {
         }
       })();
       window.setInterval(() => {
-        if (zoomed || scrolled || showingSelection || !animFrames.length) return;
-        const r = animFrames[animIdx % animFrames.length];
+        if (zoomed || scrolled || showingSelection || (!animFrames.length && !animNames.length)) return;
+        if (animNames.length) paint(animNames[animIdx % animNames.length]);
+        else paint("__none__", animFrames[animIdx % animFrames.length]);
         animIdx++;
-        r.draw();
         (window as any).__ANIM_TICK__ = ((window as any).__ANIM_TICK__ || 0) + 1;
       }, 160);
     }
@@ -133,6 +166,14 @@ if (sceneName) {
     };
     const showScrolled = async (which: 0 | 1 | 2 | 3) => {
       scrollTarget = which;
+      const nm = which === 0 ? "menu_scrolled1" : which === 3 ? "menu_scrolled3" : which === 2 ? "menu_scrolled2" : "menu_scrolled";
+      const sImg = await bgFor(nm);
+      if (sImg) {
+        if (scrollTarget !== which) return;
+        sImg.draw();
+        (window as unknown as { __SCROLL_DRAWN__?: number }).__SCROLL_DRAWN__ = which;
+        return;
+      }
       const r = which === 0
         ? await loadReplay("assets/scene/menu_scrolled1", "s0")
         : which === 3
@@ -141,10 +182,18 @@ if (sceneName) {
         ? await loadReplay("assets/scene/menu_scrolled2", "s2")
         : await loadReplay("assets/scene/menu_scrolled", "s1");
       if (scrollTarget !== which) return;
-      r?.draw();
+      const name = which === 0 ? "menu_scrolled1" : which === 3 ? "menu_scrolled3" : which === 2 ? "menu_scrolled2" : "menu_scrolled";
+      await bgFor(name);
+      paint(name, r);
       (window as unknown as { __SCROLL_DRAWN__?: number }).__SCROLL_DRAWN__ = which;
     };
     const showZoomed = async () => {
+      const zImg = await bgFor("menu_zoomed");
+      if (zImg) {
+        zImg.draw();
+        (window as unknown as { __ZOOM_DRAWN__?: boolean }).__ZOOM_DRAWN__ = true;
+        return;
+      }
       try {
         if (!zoomedReplay) {
           const zb = "assets/scene/menu_zoomed";
@@ -152,7 +201,8 @@ if (sceneName) {
           zoomedReplay = new SceneReplay(gl, a, { flipY: !params.has("noflip"), depth: params.has("depth"), stencil: !params.has("nostencil") });
           await zoomedReplay.loadTextures(zb);
         }
-        zoomedReplay.draw();
+        await bgFor("menu_zoomed");
+        paint("menu_zoomed", zoomedReplay);
         (window as unknown as { __ZOOM_DRAWN__?: boolean }).__ZOOM_DRAWN__ = true;
       } catch { /* no zoomed scene */ }
     };
@@ -163,11 +213,14 @@ if (sceneName) {
       else if (scrollNotches === 1) void showScrolled(0);
       else if (scrollNotches >= 8) void showScrolled(2);
       else if (scrolled) void showScrolled(1);
-      else if (scrollNotches === 0) replay.draw();
+      else if (scrollNotches === 0) paint("menu", replay);
     }, { passive: true });
     const selCache = new Map<string, SceneReplay>();
     const drawSelected = async (name: string) => {
       const selBase = `assets/scene/menu_${name}`;
+      showingSelection = true;
+      const img = await bgFor(selBase);
+      if (img) { img.draw(); return; }
       try {
         let r = selCache.get(name);
         if (!r) {
@@ -177,7 +230,10 @@ if (sceneName) {
           selCache.set(name, r);
         }
         showingSelection = true;
-        r.draw();
+        (window as any).__SEL_BG__ = !!(bgs.get(keyOf(selBase)));
+        await bgFor(selBase);
+        (window as any).__SEL_BG2__ = !!(bgs.get(keyOf(selBase)));
+        paint(selBase, r);
       } catch { /* no captured selection scene for this country */ }
     };
     const rows: [number, number, string][] = [[378, 408, "australia"], [408, 438, "brazil"], [438, 468, "canada"], [468, 500, "china"], [500, 532, "russia"]];
@@ -194,7 +250,7 @@ if (sceneName) {
       { x: 441, y: 267, name: "algeria" },
     ];
     document.getElementById("zin")?.addEventListener("click", () => { zoomed = true; void showZoomed(); });
-    document.getElementById("zout")?.addEventListener("click", () => { zoomed = false; showingSelection = false; replay.draw(); });
+    document.getElementById("zout")?.addEventListener("click", () => { zoomed = false; showingSelection = false; paint("menu", replay); });
     canvas.addEventListener("pointerdown", (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (960 / rect.width);
@@ -207,7 +263,7 @@ if (sceneName) {
         ? [[378, 408, "brazil"], [408, 438, "canada"], [438, 468, "china"], [468, 500, "russia"], [500, 532, "united_states"]]
         : rows;
       if (x > 22 && x < 50 && y > 68 && y < 104) { zoomed = true; void showZoomed(); return; }
-      if (x > 22 && x < 50 && y > 110 && y < 146) { zoomed = false; replay.draw(); return; }
+      if (x > 22 && x < 50 && y > 110 && y < 146) { zoomed = false; paint("menu", replay); return; }
       if (zoomed) {
         for (const b of ZOOM_BALL_HITS) {
           if ((x - b.x) ** 2 + (y - b.y) ** 2 < 26 * 26) { selectedCountry = b.name; void drawSelected(b.name); return; }
@@ -219,13 +275,14 @@ if (sceneName) {
       }
       const ry = scrollNotches === 1 ? y + 15 : y;
       for (const [y0, y1, name] of activeRows) {
-        if (x > 338 && x < 632 && ry >= y0 && ry <= y1) { selectedCountry = name; void drawSelected(name); return; }
+        if (x > 338 && x < 632 && ry >= y0 && ry <= y1) { (window as any).__SEL_CLICK__ = name; selectedCountry = name; void drawSelected(name); return; }
       }
       if (y < 330 && x > 60 && x < 940) { zoomed = true; void showZoomed(); return; }
       if (x > 330 && x < 632 && y > 520 && y < 582) { const ui = new URLSearchParams(location.search).get("ui"); location.href = `?game=1&country=${selectedCountry}${ui ? `&ui=${ui}` : ""}`; }
     });
   }
   (window as unknown as { __PROBE__: (x: number, y: number, w: number, h: number) => unknown }).__PROBE__ = (x, y, w, h) => { replay.setUseStencil(false); return replay.probeRegion(x, y, w, h); };
+  }
 } else {
 const mesh = await loadMesh("assets/extracted/vector-batch-1.json");
 if (flipY) for (let i = 1; i < mesh.verts.length; i += 2) mesh.verts[i] = -mesh.verts[i];

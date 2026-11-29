@@ -3,6 +3,7 @@ import { MapRenderer } from "./map-renderer";
 import { loadScene } from "../replay/loader";
 import { GameAudio } from "./audio";
 import { SceneReplay } from "../replay/renderer";
+import { BackgroundImage, loadBackground } from "../replay/blit";
 import { BallRenderer } from "./ball-renderer";
 import { EdgeRenderer } from "./edge-renderer";
 
@@ -72,10 +73,11 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   const renderer = new MapRenderer(gl, map);
   // Static background layer from the captured gameplay frame (white land + gray borders only).
   let bgReplay: SceneReplay | null = null;
+  let bgImage: BackgroundImage | null = null;
   let bgSceneName = "";
   const SCENE_PAN: Record<string, [number, number]> = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip: number[] = [];
-  const bgExtra: { replay: SceneReplay; skip: number[]; at: number }[] = [];
+  const bgExtra: { replay?: SceneReplay; img?: BackgroundImage; skip?: number[]; at: number }[] = [];
   let bgStart = 0;
   const ballAnchors = new Map<number, { x: number; y: number; size: number }>();
   let anchorsLoaded = false;
@@ -89,20 +91,27 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   try {
     const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
-    const sceneAssets = await loadScene(`${base}/scene/${bgScene}`);
+    bgImage = await loadBackground(gl, `${base}/scene/${bgScene}`);
+    const sceneAssets = bgImage ? null : await loadScene(`${base}/scene/${bgScene}`);
     bgSceneName = bgScene;
-    bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });
-    await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
-    const keep = new Set<number>();
-    sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
-    bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
-    (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    if (sceneAssets) {
+      bgReplay = new SceneReplay(gl, sceneAssets, { skipClear: true });
+      await bgReplay.loadTextures(`${base}/scene/${bgScene}`);
+      const keep = new Set<number>();
+      sceneAssets.scene.draws.forEach((_, i) => keep.add(i));
+      bgSkip = sceneAssets.scene.draws.map((_, i) => i).filter((i) => !keep.has(i));
+      (window as any).__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
+    } else {
+      (window as any).__BGINFO__ = { total: 0, skip: 0, baked: true };
+    }
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       const SLICES: [string, number][] = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85]];
       const loading = new Set<string>();
       const loadSlice = async (n: string, at: number) => {
         loading.add(n);
         try {
+          const img = await loadBackground(gl, `${base}/scene/${n}`);
+          if (img) { bgExtra.push({ img, at }); return; }
           const a = await loadScene(`${base}/scene/${n}`);
           const r = new SceneReplay(gl, a, { skipClear: true });
           await r.loadTextures(`${base}/scene/${n}`);
@@ -120,7 +129,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     // Ball anchors from the captured frame: exact original positions/sizes.
     const mul4 = (a: number[], b: number[]) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
     const xf4 = (m: number[], x: number, y: number, z: number) => { const w = m[3] * x + m[7] * y + m[11] * z + m[15] || 1; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; };
-    if (!anchorsLoaded) for (const d of sceneAssets.scene.draws) {
+    if (!anchorsLoaded && sceneAssets) for (const d of sceneAssets.scene.draws) {
       if (d.kind === "clear" || d.program !== 3474) continue;
       const flag = (d.textures || []).find((t) => t.target === 3553 && sceneAssets.textures[t.id]?.w === 256);
       if (!flag || d.count < 20 || d.count > 400) continue;
@@ -673,17 +682,19 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     const changedSet = changed();
     if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
-    let activeSkip = bgSkip;
+    let activeImage = bgImage;
+    let activeSkip = bgSkip ?? [];
     let panX = 0, panY = 0;
     if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1000;
       (window as any).__SLICE_KICK__?.(el);
-      const list = [{ name: "gameplay60", at: 0, replay: bgReplay, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, skip: e.skip }))];
+      const list = [{ name: "gameplay60", at: 0, replay: bgReplay, img: bgImage, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp2400", "gp3000", "gp3600", "gp4200", "gp4800", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, img: e.img, skip: e.skip }))];
       list.sort((a, b) => a.at - b.at);
       let idx = 0;
       for (let i = 0; i < list.length; i++) if (el >= list[i].at) idx = i;
       const cur = list[idx];
-      if (cur.replay) { activeReplay = cur.replay; activeSkip = cur.skip; }
+      if (cur.img) { activeImage = cur.img; activeReplay = null; }
+      else if (cur.replay) { activeImage = null; activeReplay = cur.replay; activeSkip = cur.skip ?? []; }
       const next = list[idx + 1];
       // drift measured between consecutive captured frames (px), applied relative to each frame's own time
       const DELTA: Record<string, [number, number]> = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
@@ -701,11 +712,17 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
         panX = SCENE_PAN[bgSceneName][0]; panY = SCENE_PAN[bgSceneName][1];
       }
       if (activeReplay) activeReplay.setPan(panX, panY);
-    } else if (activeReplay && SCENE_PAN[bgSceneName]) {
-      activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
+      if (activeImage) activeImage.setPan(panX, panY);
+    } else {
+      if (activeReplay && SCENE_PAN[bgSceneName]) activeReplay.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
+      if (activeImage && SCENE_PAN[bgSceneName]) activeImage.setPan(SCENE_PAN[bgSceneName][0], SCENE_PAN[bgSceneName][1]);
     }
-    if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
-    renderer.draw(colors, bgReplay ? changedSet : undefined);
+    (window as any).__PAN__ = [panX, panY];
+    if (!noBg) {
+      if (activeImage) { if (bgImage === null || activeImage !== bgImage) { /* slice */ } activeImage.draw(); (window as any).__BG_DRAWN__ = true; }
+      else if (activeReplay) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
+    }
+    renderer.draw(colors, (bgReplay || bgImage) ? changedSet : undefined);
     if (SHOW_EDGES) edges.draw(0.55);
     const ballsList: { x: number; y: number; size: number; tex: string }[] = [];
     for (const p of map.provinces) {
