@@ -13,6 +13,47 @@
     "errors": []
   },
   {
+    "name": "menu_scrolled",
+    "url": "/src/?scene=menu_scrolled",
+    "ref": "reports/parity/ref/menu_scrolled.png",
+    "wait": 800,
+    "shot": "reports/parity/accept-live/menu_scrolled.png",
+    "metric": {
+      "diffPct": 9.97,
+      "mad": 3.44,
+      "psnr": 22.11
+    },
+    "errors": []
+  },
+  {
+    "name": "canada_1s",
+    "url": "/src/?game=1&country=canada&new=1",
+    "ref": "reports/parity/ref/canada_0060.png",
+    "wait": 1200,
+    "start": true,
+    "shot": "reports/parity/accept-live/canada_1s.png",
+    "metric": {
+      "diffPct": 5.93,
+      "mad": 1.61,
+      "psnr": 26.49
+    },
+    "errors": []
+  },
+  {
+    "name": "brazil_1s",
+    "url": "/src/?game=1&country=brazil&new=1",
+    "ref": "reports/parity/ref/brazil_0060.png",
+    "wait": 1200,
+    "start": true,
+    "shot": "reports/parity/accept-live/brazil_1s.png",
+    "metric": {
+      "diffPct": 2.75,
+      "mad": 0.82,
+      "psnr": 29.37
+    },
+    "errors": []
+  },
+  {
     "name": "gameplay_1s",
     "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
     "ref": "reports/parity/ref/play_0060.png",
@@ -27,9 +68,62 @@
     "errors": []
   },
   {
-    "name": "ball_china",
-    "ref": "reports/parity/accept-live/tmp-1795954347943.png",
-    "shot": "reports/parity/accept-live/tmp-1795954344590.png",
+    "name": "gameplay_5s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp300",
+    "ref": "reports/parity/ref/play_0300.png",
+    "wait": 2500,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_5s.png",
+    "metric": {
+      "diffPct": 5.67,
+      "mad": 1.16,
+      "psnr": 27.61
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_30s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp1800",
+    "ref": "reports/parity/ref/play_1800.png",
+    "wait": 2500,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_30s.png",
+    "metric": {
+      "diffPct": 6.05,
+      "mad": 1.1,
+      "psnr": 28.18
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_120s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp7200",
+    "ref": "reports/parity/ref/play_7200.png",
+    "wait": 2500,
+    "start": true,
+    "shot": "reports/parity/accept-live/gameplay_120s.png",
+    "metric": {
+      "diffPct": 6.08,
+      "mad": 1.09,
+      "psnr": 28.21
+    },
+    "errors": []
+  },
+  {
+    "name": "zoom_menu",
+    "ref": "reports/parity/accept-live/tmp-1795955208489.png",
+    "shot": "reports/parity/accept-live/tmp-1795955204488.png",
+    "metric": {
+      "diffPct": 0,
+      "mad": 0,
+      "psnr": 99
+    },
+    "errors": []
+  },
+  {
+    "name": "selection_china",
+    "ref": "reports/parity/accept-live/tmp-1795955218531.png",
+    "shot": "reports/parity/accept-live/tmp-1795955214978.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,

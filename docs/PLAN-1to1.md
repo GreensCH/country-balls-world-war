@@ -939,3 +939,14 @@ menu 9.95% · gameplay_1s 6.20% · ball_china 0%
 ```
 
 与本地完全一致。
+
+### 75. 线上 10 项抽样（Round 158）
+
+| 项 | 线上 | 本地 |
+| --- | ---: | ---: |
+| menu / menu_scrolled | 9.95 / 9.97 | 一致 |
+| gameplay 1s / 5s / 30s / 120s | 6.20 / 5.67 / 6.05 / 6.08 | 一致 |
+| brazil / canada | 2.75 / 5.93 | 一致 |
+| selection_china / zoom_menu | 0 / 0 | 一致 |
+
+10/10 与本地完全相同；`DELIVERY.md` 更新到 50 项 / 31 时刻。
