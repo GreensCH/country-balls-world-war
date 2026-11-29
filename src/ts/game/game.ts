@@ -75,7 +75,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
   let bgReplay: SceneReplay | null = null;
   let bgImage: BackgroundImage | null = null;
   let bgSceneName = "";
-  const SCENE_PAN: Record<string, [number, number]> = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
+  const SCENE_PAN: Record<string, [number, number]> = { canada60: [0, 0], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip: number[] = [];
   const bgExtra: { replay?: SceneReplay; img?: BackgroundImage; skip?: number[]; at: number }[] = [];
   let bgStart = 0;
@@ -89,7 +89,7 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     }
   } catch { /* no anchors for this map */ }
   try {
-    const SCENE_ALIAS: Record<string, string> = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
+    const SCENE_ALIAS: Record<string, string> = { usa: "usa60", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     bgImage = noBg ? null : await loadBackground(gl, `${base}/scene/${bgScene}`);
     const sceneAssets = (bgImage || noBg) ? null : await loadScene(`${base}/scene/${bgScene}`);

@@ -594,6 +594,8 @@ const assets = await page.evaluate(() => {
   return window.__cap.listAssets();
 });
 console.log(`draws=${assets.draws.length} buffers=${assets.buffers.length} textures=${assets.textures.length} programs=${assets.programs.length}`);
+const shotSameRun = (process.argv.find(a => a.startsWith('--shot-after-capture=')) || '').split('=')[1];
+if (shotSameRun) { await page.locator('#unity-canvas').screenshot({ path: shotSameRun }); console.log('same-run shot ->', shotSameRun); }
 writeFileSync(`${OUT}/scene.json`, JSON.stringify({ draws: assets.draws, programs: assets.programs }, null, 0));
 
 const bufferIndex = {};

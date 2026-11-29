@@ -1342,7 +1342,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   let bgReplay = null;
   let bgImage = null;
   let bgSceneName = "";
-  const SCENE_PAN = { canada60: [-4, -1], russia60: [0, 0], australia60: [0, 0] };
+  const SCENE_PAN = { canada60: [0, 0], russia60: [0, 0], australia60: [0, 0] };
   let bgSkip = [];
   const bgExtra = [];
   let bgStart = 0;
@@ -1357,7 +1357,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
   } catch {
   }
   try {
-    const SCENE_ALIAS = { usa: "gp-usa2", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
+    const SCENE_ALIAS = { usa: "usa60", afghanistan: "gp-af", brazil: "brazil60", canada: "canada60", russia: "russia60", australia: "australia60" };
     const bgScene = new URLSearchParams(location.search).get("tscene") || (mapName === "china" ? "gameplay60" : SCENE_ALIAS[mapName] || mapName);
     bgImage = noBg ? null : await loadBackground(gl2, `${base}/scene/${bgScene}`);
     const sceneAssets = bgImage || noBg ? null : await loadScene(`${base}/scene/${bgScene}`);
