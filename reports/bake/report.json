@@ -1,5 +1,5 @@
 {
-  "totalKb": 4290,
+  "totalKb": 4375,
   "scenes": [
     {
       "scene": "menu_zoomed",
@@ -283,6 +283,16 @@
     },
     {
       "scene": "gp720",
+      "w": 960,
+      "h": 600,
+      "kb": 85,
+      "balls": 11,
+      "named": 11,
+      "outOfBounds": 0,
+      "ok": true
+    },
+    {
+      "scene": "gp7200",
       "w": 960,
       "h": 600,
       "kb": 85,

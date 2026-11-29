@@ -43,6 +43,7 @@ const states = [
   { name: "gameplay_60s", url: "/src/?game=1&country=china&new=1&tscene=gp3600", ref: `${refDir}/play_3600.png`, wait: 60000, start: true },
   { name: "gameplay_70s", url: "/src/?game=1&country=china&new=1&tscene=gp4200", ref: `${refDir}/play_4200.png`, wait: 70000, start: true },
   { name: "gameplay_80s", url: "/src/?game=1&country=china&new=1&tscene=gp4800", ref: `${refDir}/play_4800.png`, wait: 80000, start: true },
+  { name: "gameplay_120s", url: "/src/?game=1&country=china&new=1&tscene=gp7200", ref: `${refDir}/play_7200.png`, wait: 120000, start: true },
   { name: "gameplay_90s", url: "/src/?game=1&country=china&new=1&tscene=gp5400", ref: `${refDir}/play_2700.png`, wait: 3000, start: true },
 ];
 
