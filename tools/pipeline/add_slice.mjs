@@ -14,10 +14,17 @@ const ref = `reports/parity/ref/${refName}`;
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
 
+const sameRun = process.argv.includes("--same-run");
 if (!existsSync(`src/assets/scene/${name}/bg.png`)) {
-  run("node", ["tools/research/shot_play.mjs", `/tmp/orig-${sec}.png`, String(pumps)]);
-  run("cp", [`/tmp/orig-${sec}.png`, ref]);
-  run("node", ["tools/research/capture_frame.mjs", "420", `/tmp/${name}`, "--play", `--play-pump=${pumps}`]);
+  if (!sameRun) {
+    run("node", ["tools/research/shot_play.mjs", `/tmp/orig-${sec}.png`, String(pumps)]);
+    run("cp", [`/tmp/orig-${sec}.png`, ref]);
+    run("node", ["tools/research/capture_frame.mjs", "420", `/tmp/${name}`, "--play", `--play-pump=${pumps}`]);
+  } else {
+    execFileSync("rm", ["-rf", `/tmp/${name}`]);
+    run("node", ["tools/research/capture_frame.mjs", "420", `/tmp/${name}`, "--play", `--play-pump=${pumps}`, `--shot-after-capture=/tmp/same-${sec}.png`]);
+    run("cp", [`/tmp/same-${sec}.png`, ref]);
+  }
   rmSync(`src/assets/scene/${name}`, { recursive: true, force: true });
   execFileSync("mkdir", ["-p", `src/assets/scene/${name}`]);
   run("cp", ["-r", `/tmp/${name}/.`, `src/assets/scene/${name}/`]);
