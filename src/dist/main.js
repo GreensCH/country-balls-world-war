@@ -1260,12 +1260,12 @@ async function startGame(gl2, canvas2, base, country = "china") {
     window.__BGINFO__ = { total: sceneAssets.scene.draws.length, skip: bgSkip.length };
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
       void (async () => {
-        for (const n of ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp3600", "gp5400"]) {
+        for (const n of ["gp84", "gp120", "gp300", "gp600", "gp900", "gp1800", "gp3600", "gp5400"]) {
           try {
             const a = await loadScene(`${base}/scene/${n}`);
             const r = new SceneReplay(gl2, a, { skipClear: true });
             await r.loadTextures(`${base}/scene/${n}`);
-            bgExtra.push({ replay: r, skip: [], at: { gp120: 1.5, gp300: 3, gp600: 8, gp900: 13, gp1800: 28, gp3600: 55, gp5400: 85 }[n] || 0 });
+            bgExtra.push({ replay: r, skip: [], at: { gp84: 1.2, gp120: 1.6, gp300: 3, gp600: 8, gp900: 13, gp1800: 28, gp3600: 55, gp5400: 85 }[n] || 0 });
           } catch {
           }
         }
