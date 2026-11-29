@@ -1373,7 +1373,7 @@ async function startGame(gl2, canvas2, base, country = "china") {
       window.__BGINFO__ = { total: 0, skip: 0, baked: true };
     }
     if (!new URLSearchParams(location.search).get("tscene") && mapName === "china") {
-      const SLICES = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85], ["gp7200", 110], ["gp10800", 150], ["gp14400", 200], ["gp18000", 260]];
+      const SLICES = [["gp36", 0.5], ["gp84", 1.2], ["gp108", 1.6], ["gp120", 1.9], ["gp150", 2.2], ["gp180", 2.8], ["gp240", 3.5], ["gp300", 4.5], ["gp360", 5.8], ["gp600", 8], ["gp720", 11], ["gp900", 13], ["gp1200", 18], ["gp1500", 24], ["gp1800", 28], ["gp2400", 36], ["gp3000", 48], ["gp3600", 55], ["gp4200", 65], ["gp4800", 76], ["gp5400", 85], ["gp7200", 110], ["gp10800", 150], ["gp14400", 200], ["gp18000", 260], ["gp21600", 320]];
       const loading = /* @__PURE__ */ new Set();
       const loadSlice = async (n, at) => {
         loading.add(n);
