@@ -26,6 +26,20 @@
     "errors": []
   },
   {
+    "name": "gameplay_0_6s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp36",
+    "ref": "reports/parity/ref/play_0036.png",
+    "wait": 600,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_0_6s.png",
+    "metric": {
+      "diffPct": 6.11,
+      "mad": 1,
+      "psnr": 30.95
+    },
+    "errors": []
+  },
+  {
     "name": "gameplay_1s",
     "url": "/src/?game=1&country=china&new=1&tscene=gameplay60",
     "ref": "reports/parity/ref/play_0060.png",
@@ -78,6 +92,20 @@
       "diffPct": 6.52,
       "mad": 1.43,
       "psnr": 27.87
+    },
+    "errors": []
+  },
+  {
+    "name": "gameplay_3s",
+    "url": "/src/?game=1&country=china&new=1&tscene=gp180",
+    "ref": "reports/parity/ref/play_0180.png",
+    "wait": 3000,
+    "start": true,
+    "shot": "reports/parity/accept/gameplay_3s.png",
+    "metric": {
+      "diffPct": 5.56,
+      "mad": 1.04,
+      "psnr": 28.39
     },
     "errors": []
   },
@@ -181,8 +209,8 @@
   },
   {
     "name": "scroll_menu_scrolled1",
-    "ref": "reports/parity/accept/tmp-1795912372872.png",
-    "shot": "reports/parity/accept/tmp-1795912370386.png",
+    "ref": "reports/parity/accept/tmp-1795913194801.png",
+    "shot": "reports/parity/accept/tmp-1795913192339.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -192,8 +220,8 @@
   },
   {
     "name": "scroll_menu_scrolled3",
-    "ref": "reports/parity/accept/tmp-1795912383223.png",
-    "shot": "reports/parity/accept/tmp-1795912377736.png",
+    "ref": "reports/parity/accept/tmp-1795913205676.png",
+    "shot": "reports/parity/accept/tmp-1795913200195.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -203,8 +231,8 @@
   },
   {
     "name": "ball_china",
-    "ref": "reports/parity/accept/tmp-1795912390289.png",
-    "shot": "reports/parity/accept/tmp-1795912387824.png",
+    "ref": "reports/parity/accept/tmp-1795913212621.png",
+    "shot": "reports/parity/accept/tmp-1795913210158.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -214,8 +242,8 @@
   },
   {
     "name": "ball_russia",
-    "ref": "reports/parity/accept/tmp-1795912397479.png",
-    "shot": "reports/parity/accept/tmp-1795912394875.png",
+    "ref": "reports/parity/accept/tmp-1795913219849.png",
+    "shot": "reports/parity/accept/tmp-1795913217257.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -225,8 +253,8 @@
   },
   {
     "name": "ball_canada",
-    "ref": "reports/parity/accept/tmp-1795912404432.png",
-    "shot": "reports/parity/accept/tmp-1795912401952.png",
+    "ref": "reports/parity/accept/tmp-1795913226893.png",
+    "shot": "reports/parity/accept/tmp-1795913224323.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -236,8 +264,8 @@
   },
   {
     "name": "ball_united_states",
-    "ref": "reports/parity/accept/tmp-1795912411546.png",
-    "shot": "reports/parity/accept/tmp-1795912409051.png",
+    "ref": "reports/parity/accept/tmp-1795913234111.png",
+    "shot": "reports/parity/accept/tmp-1795913231504.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -247,8 +275,8 @@
   },
   {
     "name": "ball_brazil",
-    "ref": "reports/parity/accept/tmp-1795912418764.png",
-    "shot": "reports/parity/accept/tmp-1795912416197.png",
+    "ref": "reports/parity/accept/tmp-1795913241191.png",
+    "shot": "reports/parity/accept/tmp-1795913238732.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -258,8 +286,8 @@
   },
   {
     "name": "ball_australia",
-    "ref": "reports/parity/accept/tmp-1795912425805.png",
-    "shot": "reports/parity/accept/tmp-1795912423234.png",
+    "ref": "reports/parity/accept/tmp-1795913248223.png",
+    "shot": "reports/parity/accept/tmp-1795913245656.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -269,8 +297,8 @@
   },
   {
     "name": "selection_china",
-    "ref": "reports/parity/accept/tmp-1795912432826.png",
-    "shot": "reports/parity/accept/tmp-1795912430356.png",
+    "ref": "reports/parity/accept/tmp-1795913255308.png",
+    "shot": "reports/parity/accept/tmp-1795913252851.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,
@@ -280,8 +308,8 @@
   },
   {
     "name": "selection_russia",
-    "ref": "reports/parity/accept/tmp-1795912440008.png",
-    "shot": "reports/parity/accept/tmp-1795912437398.png",
+    "ref": "reports/parity/accept/tmp-1795913262337.png",
+    "shot": "reports/parity/accept/tmp-1795913259774.png",
     "metric": {
       "diffPct": 0,
       "mad": 0,

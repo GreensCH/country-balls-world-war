@@ -124,12 +124,12 @@ export class SceneReplay {
         try {
           let response = await fetch(`${base}/textures/${meta.file}`);
           if (!response.ok) {
-            const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
+            const fallbackBase = base.replace(/\/[^/]+$/, "/menu");
             if (fallbackBase !== base) response = await fetch(`${fallbackBase}/textures/${meta.file}`);
           }
           if (!response.ok) {
             await new Promise((r) => setTimeout(r, 400));
-            const fallbackBase = base.replace(/menu_[a-z]+$/, "menu");
+            const fallbackBase = base.replace(/\/[^/]+$/, "/menu");
             response = await fetch(`${fallbackBase === base ? base : fallbackBase}/textures/${meta.file}`, { cache: "reload" });
           }
           if (!response.ok) return;
