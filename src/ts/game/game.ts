@@ -663,11 +663,23 @@ export async function startGame(gl: WebGL2RenderingContext, canvas: HTMLCanvasEl
     if (bgStart === 0) bgStart = performance.now();
     let activeReplay = bgReplay;
     let activeSkip = bgSkip;
+    let panX = 0, panY = 0;
     if (bgExtra.length) {
       const el = (performance.now() - bgStart) / 1000;
-      let pick: (typeof bgExtra)[number] | null = null;
-      for (const e of bgExtra) if (el >= (e.at || 0) && (!pick || (e.at || 0) >= (pick.at || 0))) pick = e;
-      if (pick) { activeReplay = pick.replay; activeSkip = pick.skip; }
+      const list = [{ name: "gameplay60", at: 0, replay: bgReplay, skip: bgSkip }, ...bgExtra.map((e, i) => ({ name: ["gp120", "gp300", "gp600", "gp900", "gp1800", "gp3600", "gp5400"][i] || `x${i}`, at: e.at, replay: e.replay, skip: e.skip }))];
+      list.sort((a, b) => a.at - b.at);
+      let idx = 0;
+      for (let i = 0; i < list.length; i++) if (el >= list[i].at) idx = i;
+      const cur = list[idx];
+      if (cur.replay) { activeReplay = cur.replay; activeSkip = cur.skip; }
+      const next = list[idx + 1];
+      const PAN: Record<string, [number, number]> = { gameplay60: [-14, 12], gp120: [-14, 11.5] };
+      if (next && cur.replay) {
+        const t = Math.max(0, Math.min(1, (el - cur.at) / Math.max(0.1, next.at - cur.at)));
+        const d = PAN[cur.name];
+        if (d) { panX = d[0] * t; panY = d[1] * t; }
+      }
+      if (activeReplay) activeReplay.setPan(panX, panY);
     }
     if (activeReplay && !noBg) { activeReplay.draw(undefined, undefined, undefined, undefined, false, activeSkip, []); (window as any).__BG_DRAWN__ = true; }
     renderer.draw(colors, changedSet);

@@ -454,3 +454,18 @@ ball_china / ball_russia / ball_canada / ball_united_states / ball_brazil / ball
 ```
 
 本地验收项增至 **20 项**（14 状态 + 6 点球）。
+
+### 34. 开场相机漂移与平移插值（Round 110）
+
+用球体位置差分测出前 5 秒存在相机漂移：
+
+```text
+gameplay60 → gp120 : (-14, +12) px
+gp120 → gp300      : (-14, +11.5) px
+gp300 之后         : ≈ (0, 0)（相机已稳定）
+```
+
+实现：`SceneReplay.setPan(dx,dy)` 在 VP 矩阵上叠加像素级平移；时间切片在切到下一场景前，
+把当前场景按比例平移趋近下一帧的偏移，减少跳变。
+
+验收用 `tscene` 钉住场景（pan=0），指标不变（20 项全绿）。

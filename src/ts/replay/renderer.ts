@@ -33,6 +33,8 @@ export class SceneReplay {
   private debugErrors = false;
   private samplerFix = false;
   private skipClear = false;
+  private panX = 0;
+  private panY = 0;
 
   constructor(gl: WebGL2RenderingContext, assets: SceneAssets, options: { flipY?: boolean; depth?: boolean; stencil?: boolean; overlayFaces?: boolean; debugErrors?: boolean; samplerFix?: boolean; skipClear?: boolean } = {}) {
     this.gl = gl;
@@ -159,6 +161,11 @@ export class SceneReplay {
     return program.locations.get(name) ?? null;
   }
 
+  setPan(dxPixels: number, dyPixels: number): void {
+    this.panX = dxPixels;
+    this.panY = dyPixels;
+  }
+
   private applyUniforms(program: GpuProgram, draw: SceneDraw): void {
     const gl = this.gl;
     for (const [name, uniform] of Object.entries(draw.uniforms)) {
@@ -166,9 +173,15 @@ export class SceneReplay {
       if (!loc) continue;
       const v = uniform.value;
       switch (uniform.type) {
-        case GL_TYPES.MAT4:
-          gl.uniformMatrix4fv(loc, false, new Float32Array(v));
+        case GL_TYPES.MAT4: {
+          const m = new Float32Array(v);
+          if (name.startsWith("hlslcc_mtx4x4unity_MatrixVP") && (this.panX !== 0 || this.panY !== 0)) {
+            m[12] += (2 * this.panX) / 960;
+            m[13] -= (2 * this.panY) / 600;
+          }
+          gl.uniformMatrix4fv(loc, false, m);
           break;
+        }
         case GL_TYPES.VEC4:
           gl.uniform4fv(loc, new Float32Array(v));
           break;
